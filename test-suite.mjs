@@ -90,7 +90,7 @@ async function runTestSuite() {
     'receiptTracking', 'receiptAmount', 'receiptPin', 'receiptGpsInfo', 'receiptMapsLink', 'receiptEscrowBadge',
     'receiptPodInfo', 'receiptVendorName', 'receiptVendorMtn', 'receiptVendorAirtel', 'receiptVendorPref',
     'cartList', 'subtotal', 'delivery', 'total',
-    'subscriptionModal', 'subTierSelect', 'subPaymentLine', 'subTxRef', 'subSubmitBtn',
+    'guideTabAll', 'guideTabBuyer', 'guideTabSeller', 'guideBuyerSection', 'guideSellerSection',
     'sellerProducts', 'sellerViews', 'sellerProductCount', 'sellerAdCount',
     'sellerAvailablePayout', 'sellerEscrowHeld', 'sellerOrdersCount', 'sellerFulfillmentList',
     'catalogSyncCard', 'copySyncLinkBtn', 'copySyncCodeBtn', 'downloadCatalogJsonBtn',
@@ -125,6 +125,9 @@ async function runTestSuite() {
   assert(indexHtml.includes('window.syncStorefrontNow'), 'syncStorefrontNow exported to window');
   assert(indexHtml.includes('window.BILA_CONFIG'), 'BILA_CONFIG exported to window');
   assert(indexHtml.includes('window.afriBayBila'), 'afriBayBila exported to window');
+  assert(indexHtml.includes('window.switchGuideTab'), 'switchGuideTab exported to window');
+  assert(!indexHtml.includes('id="subscriptionModal"'), 'Subscription modal removed from HTML');
+  assert(!indexHtml.includes('id="contactModal"'), 'Message Store Owner contact modal removed from HTML');
   assert(indexHtml.includes('hydrateStaticCatalog()'), 'hydrateStaticCatalog invoked at page startup');
   assert(fs.existsSync(path.join(__dirname, 'catalog.json')), 'catalog.json public storefront catalog file exists');
 

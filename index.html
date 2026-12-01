@@ -308,16 +308,15 @@
             <div class="menu-label">My AfriBay</div>
             <div id="guestMenu">
               <button onclick="showPanel('account')">◎ &nbsp; Account</button>
-              <button onclick="showPanel('howToBuy')">📖 &nbsp; How to Buy Guide</button>
+              <button onclick="showPanel('howToBuy')">📖 &nbsp; How to Buy &amp; Sell</button>
               <button onclick="openModal('signinModal')">↳ &nbsp; Sign in</button>
               <button onclick="openModal('signupModal')">＋ &nbsp; Create account</button>
               <button onclick="startSelling()">▦ &nbsp; Open a shop</button>
             </div>
             <div id="memberMenu" style="display:none">
               <button onclick="showPanel('account')">◎ &nbsp; Account</button>
-              <button onclick="showPanel('howToBuy')">📖 &nbsp; How to Buy Guide</button>
+              <button onclick="showPanel('howToBuy')">📖 &nbsp; How to Buy &amp; Sell</button>
               <button id="ownerShopMenuBtn" onclick="showPanel('shop')">▦ &nbsp; Your shop</button>
-              <button onclick="openContactModal()">💬 &nbsp; Contact Store</button>
               <button onclick="showPanel('settings')">⚙ &nbsp; Settings</button>
               <button onclick="logout()">↪ &nbsp; Sign out</button>
             </div>
@@ -363,7 +362,7 @@
           <div>
             <div class="eyebrow">A better way to thrift</div>
             <h1>Find your next <em>favourite.</em></h1>
-            <p class="hero-copy">Handpicked, verified finds directly from AfriBay Store. Authentic fashion, electronics, cars, and goods with secure Zambian Mobile Money escrow.</p>
+            <p class="hero-copy">Handpicked, verified finds from independent sellers and local shops across Zambia with secure Mobile Money escrow.</p>
             <button class="button" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Explore the market →</button>
           </div>
           <div class="hero-visual" aria-label="Featured marketplace items">
@@ -385,22 +384,27 @@
             <button class="category" data-category="New Goods" onclick="setCategory('New Goods', this)">✦ New goods</button>
           </div>
           <div class="promo">
-            <div><strong>Sell on AfriBay · 5-Day Free Trial</strong><p>Anyone can create a shop and list products seen live by buyers everywhere.</p></div>
+            <div><strong>Sell on AfriBay · Free Shop Setup</strong><p>Anyone can create a shop for free and list products seen live by buyers everywhere.</p></div>
             <button class="button light" onclick="startSelling()">Start a shop →</button>
           </div>
-          <!-- How to Buy Banner Card -->
+          <!-- How to Buy & Sell Banner Card -->
           <div class="auth-card" style="margin:20px 0;background:linear-gradient(135deg,#eff6ff,#f0fdf4);border:1px solid #bfdbfe;padding:16px 20px;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
               <div>
-                <div class="eyebrow" style="color:#1d4ed8;font-weight:800;margin-bottom:4px;">First Time Ordering on AfriBay?</div>
-                <h3 style="margin:0 0 4px;font-size:16px;color:#1e3a8a;">Step-by-Step Buying &amp; Button Guide</h3>
+                <div class="eyebrow" style="color:#1d4ed8;font-weight:800;margin-bottom:4px;">Marketplace Guide</div>
+                <h3 style="margin:0 0 4px;font-size:16px;color:#1e3a8a;">How to Buy &amp; Sell on AfriBay</h3>
                 <p style="margin:0;font-size:12px;color:var(--muted);line-height:1.4;">
-                  Learn how ordering works, how to pick delivery zones, Mobile Money escrow checkout, and what every button does.
+                  Step-by-step instructions split clearly into two parts: <strong>For Buyers</strong> and <strong>For Sellers</strong>.
                 </p>
               </div>
-              <button class="button" onclick="showPanel('howToBuy')" style="background:#2563eb;color:white;font-weight:700;font-size:12px;padding:9px 15px;">
-                📖 Read Buying Guide →
-              </button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="button" onclick="showPanel('howToBuy');switchGuideTab('buyer')" style="background:#2563eb;color:white;font-weight:700;font-size:12px;padding:9px 14px;">
+                  🛍️ For Buyers →
+                </button>
+                <button class="button" onclick="showPanel('howToBuy');switchGuideTab('seller')" style="background:var(--green-deep);color:white;font-weight:700;font-size:12px;padding:9px 14px;">
+                  🏬 For Sellers →
+                </button>
+              </div>
             </div>
           </div>
           <div id="products">
@@ -468,7 +472,7 @@
       <section id="shopPanel" class="panel">
         <div class="page-title"><div class="eyebrow">Seller Dashboard</div><h1>Your <em>Shop.</em></h1></div>
         <div class="section">
-          <div id="shopGuestState" class="empty">Sign in or create an account to open your shop, claim your 5-day free trial, and publish products seen by all buyers.<br /><button class="button ghost" style="margin-top:15px" onclick="openModal('signinModal')">Sign in to continue</button></div>
+          <div id="shopGuestState" class="empty">Sign in or create an account to open your free shop and publish products seen by all buyers.<br /><button class="button ghost" style="margin-top:15px" onclick="openModal('signinModal')">Sign in to continue</button></div>
           <div id="shopNonOwnerNotice" class="empty" style="display:none;padding:40px 16px;"></div>
           <div id="shopMemberState" class="member-only">
             <div id="publisherDeviceLockBanner" class="auth-card" style="margin-bottom:16px;padding:12px 16px;font-size:13px;line-height:1.5;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:linear-gradient(135deg,#ecfdf5,#f0fdf4);border-color:#86efac;">
@@ -515,22 +519,6 @@
                   <strong id="sellerOrdersCount">0</strong>
                   <small>Shop Orders</small>
                 </div>
-              </div>
-            </div>
-
-            <!-- Vendor Subscription & Billing Status Card -->
-            <div class="auth-card" style="margin-top:18px;border:1px solid #fed7aa;background:#fffdfa;">
-              <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
-                <div>
-                  <div class="eyebrow" style="color:var(--orange)">Vendor Subscription & Billing</div>
-                  <h3 style="margin:4px 0 2px;font-size:18px;" id="vendorSubTitle">Free Trial (Active)</h3>
-                  <p id="vendorSubDetails" style="color:var(--muted);font-size:12px;margin:0;">
-                    5-Day Free Trial. After 5 days, keep your store active for K20/week or K100/month.
-                  </p>
-                </div>
-                <button class="button" type="button" onclick="openSubscriptionModal()" style="background:var(--orange)">
-                  Manage Subscription →
-                </button>
               </div>
             </div>
 
@@ -656,11 +644,10 @@
             </div>
             <div class="auth-card">
               <h3 style="margin-top:0">Your AfriBay access</h3>
-              <div class="feature-row"><div class="feature-icon">📖</div><div><strong>How to Buy Guide</strong><small>Step-by-step walkthrough of ordering and button purposes.</small></div><button class="link-btn" onclick="showPanel('howToBuy')">Read</button></div>
+              <div class="feature-row"><div class="feature-icon">📖</div><div><strong>How to Buy &amp; Sell Guide</strong><small>Step-by-step guide split for Buyers and Sellers.</small></div><button class="link-btn" onclick="showPanel('howToBuy')">Read</button></div>
               <div class="feature-row" id="accountShopRow" style="display:flex;"><div class="feature-icon">▦</div><div><strong>Your Shop &amp; Listings</strong><small>Create your shop, add products, and manage orders.</small></div><button class="link-btn" onclick="showPanel('shop')">Open</button></div>
               <div class="feature-row"><div class="feature-icon">🛒</div><div><strong>Cart &amp; checkout</strong><small>Complete purchases with saved session access.</small></div><button class="link-btn" onclick="showPanel('cart')">Open</button></div>
               <div class="feature-row"><div class="feature-icon">📦</div><div><strong>Your orders</strong><small>Track purchase history and order receipts.</small></div><button class="link-btn" onclick="openOrdersModal()">Open</button></div>
-              <div class="feature-row"><div class="feature-icon">💬</div><div><strong>Contact Store</strong><small>Send inquiries directly to the store owner.</small></div><button class="link-btn" onclick="openContactModal()">Message</button></div>
             </div>
           </div>
         </div>
@@ -668,293 +655,153 @@
 
       <section id="howToBuyPanel" class="panel">
         <div class="page-title">
-          <div class="eyebrow" style="color:var(--green-deep);font-weight:900;">Shopper Guide &amp; Instructions</div>
-          <h1>How to <em>Buy.</em></h1>
-          <p style="color:var(--muted);font-size:15px;max-width:720px;line-height:1.6;margin:10px 0 0;">
-            Welcome to the official AfriBay purchasing guide! Here is a transparent, step-by-step walkthrough of how the buying process works, how delivery zones and Mobile Money escrow work, and an explanation of every button in the app.
+          <div class="eyebrow" style="color:var(--green-deep);font-weight:900;">Marketplace Guide</div>
+          <h1>How to <em>Buy &amp; Sell.</em></h1>
+          <p style="color:var(--muted);font-size:15px;max-width:740px;line-height:1.6;margin:10px 0 0;">
+            Step-by-step instructions split into two clear guides: <strong>For Buyers</strong> (shopping, delivery zones &amp; escrow PIN) and <strong>For Sellers</strong> (opening a free shop, publishing products &amp; fulfilling orders).
           </p>
         </div>
 
         <div class="section">
-          <!-- Quick Action Shortcuts -->
-          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px;">
-            <button class="button" onclick="showPanel('home')">⌂ Start Browsing Finds →</button>
-            <button class="button ghost" onclick="showPanel('cart')">🛒 View Cart</button>
-            <button class="button ghost" onclick="openContactModal()">💬 Message Store Owner</button>
+          <!-- 2-Part Role Switcher -->
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px;align-items:center;">
+            <button type="button" id="guideTabAll" class="button" onclick="switchGuideTab('all')">📖 Both Guides</button>
+            <button type="button" id="guideTabBuyer" class="button ghost" onclick="switchGuideTab('buyer')">🛍️ For Buyers (How to Buy)</button>
+            <button type="button" id="guideTabSeller" class="button ghost" onclick="switchGuideTab('seller')">🏬 For Sellers (How to Sell)</button>
           </div>
 
-          <!-- Section 1: The 5-Step Order & Delivery Process -->
-          <div class="section-head" style="margin-top:0">
-            <div>
-              <h2>The 5-Step Buying Process</h2>
-              <p>From discovering items to doorstep courier delivery with escrow protection.</p>
-            </div>
-          </div>
-
-          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:16px;margin-bottom:32px;">
-            <!-- Step 1 -->
-            <div class="auth-card" style="padding:18px;border-top:4px solid var(--green);">
-              <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
-                <span style="width:32px;height:32px;border-radius:50%;background:var(--green);color:white;display:grid;place-items:center;font-weight:900;font-size:14px;">1</span>
-                <h3 style="margin:0;font-size:16px;">Browse &amp; Pick Your Items</h3>
+          <!-- PART 1: FOR BUYERS -->
+          <div id="guideBuyerSection">
+            <div class="section-head" style="margin-top:0">
+              <div>
+                <div class="eyebrow" style="color:#2563eb;font-weight:800;">Part 1 · Shopper Guide</div>
+                <h2>🛍️ For Buyers — How to Buy</h2>
+                <p>From finding verified products to doorstep delivery protected by your 6-digit confirmation PIN.</p>
               </div>
-              <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 10px;">
-                Explore handpicked fashion, electronics, cars, and goods on the home screen. Use the category pills (👕 Clothes, 🚙 Cars, 📷 Electronics, ✦ New goods) or the search bar (⌕) to filter items.
-              </p>
-              <div style="font-size:12px;background:#f8faf8;padding:10px;border-radius:8px;border:1px solid #e2ece5;">
-                👉 <strong>Action:</strong> Click on any product card to view full images and description, then click the green <strong>"＋ Add to Cart"</strong> button.
-              </div>
+              <button class="button" onclick="showPanel('home')">⌂ Browse Products →</button>
             </div>
 
-            <!-- Step 2 -->
-            <div class="auth-card" style="padding:18px;border-top:4px solid var(--orange);">
-              <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
-                <span style="width:32px;height:32px;border-radius:50%;background:var(--orange);color:white;display:grid;place-items:center;font-weight:900;font-size:14px;">2</span>
-                <h3 style="margin:0;font-size:16px;">Review Your Cart</h3>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:16px;margin-bottom:28px;">
+              <div class="auth-card" style="padding:18px;border-top:4px solid var(--green);">
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+                  <span style="width:32px;height:32px;border-radius:50%;background:var(--green);color:white;display:grid;place-items:center;font-weight:900;font-size:14px;">1</span>
+                  <h3 style="margin:0;font-size:16px;">Browse &amp; Inspect Items</h3>
+                </div>
+                <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 10px;">
+                  Browse live listings on the Home screen. Filter by category (👕 Clothes, 🚙 Cars, 📷 Electronics, ✦ New goods) or search by keyword. Tap <strong>🔄 Sync Live</strong> anytime for the newest drops.
+                </p>
+                <div style="font-size:12px;background:#f8faf8;padding:10px;border-radius:8px;border:1px solid #e2ece5;">
+                  👉 <strong>Action:</strong> Tap any product to view photo slides, seller shop details (<strong>🏬 View Shop</strong>), and click <strong>"Add to cart →"</strong>.
+                </div>
               </div>
-              <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 10px;">
-                Tap the 🛒 Cart icon in the top header or bottom menu to view your chosen items, adjust quantities, or remove items.
-              </p>
-              <div style="font-size:12px;background:#fdf9f4;padding:10px;border-radius:8px;border:1px solid #f9e2cd;">
-                👉 <strong>Action:</strong> Review your items subtotal in Zambian Kwacha (ZMW) and click the <strong>"Continue to checkout →"</strong> button.
-              </div>
-            </div>
 
-            <!-- Step 3 -->
-            <div class="auth-card" style="padding:18px;border-top:4px solid #3b82f6;">
-              <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
-                <span style="width:32px;height:32px;border-radius:50%;background:#3b82f6;color:white;display:grid;place-items:center;font-weight:900;font-size:14px;">3</span>
-                <h3 style="margin:0;font-size:16px;">Select Delivery Zone &amp; Address</h3>
+              <div class="auth-card" style="padding:18px;border-top:4px solid var(--orange);">
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+                  <span style="width:32px;height:32px;border-radius:50%;background:var(--orange);color:white;display:grid;place-items:center;font-weight:900;font-size:14px;">2</span>
+                  <h3 style="margin:0;font-size:16px;">Review Cart &amp; Delivery Zone</h3>
+                </div>
+                <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 10px;">
+                  Open 🛒 Cart to adjust quantities and click <strong>"Continue to checkout →"</strong>. Choose your delivery zone and pin your drop-off location or write your landmark:
+                </p>
+                <ul style="margin:0;padding-left:18px;font-size:12px;color:var(--text);line-height:1.6;">
+                  <li><strong>Lusaka Local:</strong> K45 (Same-day courier)</li>
+                  <li><strong>Intercity Courier:</strong> K80 (Ndola, Kitwe, Kabwe &amp; provincial towns)</li>
+                  <li><strong>Free Delivery:</strong> Automatically K0 on orders <strong>K500+</strong></li>
+                  <li><strong>Self Pickup:</strong> K0 at Lusaka Hub</li>
+                </ul>
               </div>
-              <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 10px;">
-                Select your delivery destination from the dropdown. Shipping is automatically calculated:
-              </p>
-              <ul style="margin:0 0 10px 0;padding-left:18px;font-size:12px;color:var(--text);line-height:1.6;">
-                <li><strong>Lusaka Local Delivery (K45):</strong> Same-day motorcycle/courier across Lusaka.</li>
-                <li><strong>Intercity Courier / Bus Parcel (K80):</strong> Copperbelt (Ndola, Kitwe), Kabwe &amp; provincial towns.</li>
-                <li><strong>Free Delivery:</strong> Automatically applied if cart subtotal is <strong>K500 or more</strong>!</li>
-                <li><strong>Self Pickup (K0):</strong> Collect directly at our Lusaka hub.</li>
-              </ul>
-              <div style="font-size:12px;background:#eff6ff;padding:10px;border-radius:8px;border:1px solid #bfdbfe;">
-                👉 <strong>Action:</strong> Type your <strong>City</strong>, <strong>WhatsApp Phone Number</strong>, and <strong>Area/Landmark</strong> (e.g. <em>"Woodlands, near Crossroads Mall"</em>). You can also click <strong>"📍 Pin Live GPS Location"</strong> so the courier can navigate directly to your gate.
-              </div>
-            </div>
 
-            <!-- Step 4 -->
-            <div class="auth-card" style="padding:18px;border-top:4px solid #10b981;">
-              <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
-                <span style="width:32px;height:32px;border-radius:50%;background:#10b981;color:white;display:grid;place-items:center;font-weight:900;font-size:14px;">4</span>
-                <h3 style="margin:0;font-size:16px;">Pay with Mobile Money</h3>
+              <div class="auth-card" style="padding:18px;border-top:4px solid #3b82f6;">
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+                  <span style="width:32px;height:32px;border-radius:50%;background:#3b82f6;color:white;display:grid;place-items:center;font-weight:900;font-size:14px;">3</span>
+                  <h3 style="margin:0;font-size:16px;">Pay with Mobile Money or Card</h3>
+                </div>
+                <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 10px;">
+                  Choose <strong>📱 Mobile Money</strong> (MTN MoMo, Airtel Money, or Zamtel) or <strong>💳 Card</strong>, enter your active phone number, and click <strong>"Place Order"</strong>.
+                </p>
+                <div style="font-size:12px;background:#eff6ff;padding:10px;border-radius:8px;border:1px solid #bfdbfe;">
+                  👉 <strong>Note:</strong> You will immediately receive an Order Confirmation Receipt with your <strong>Tracking ID</strong> and private <strong>6-Digit Delivery PIN</strong>.
+                </div>
               </div>
-              <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 10px;">
-                <em>Notice: Pay on Delivery is temporarily disabled to prevent dispatch delays; all orders are safely protected through Mobile Money escrow.</em>
-              </p>
-              <div style="font-size:12px;background:#f0fdf4;padding:10px;border-radius:8px;border:1px solid #bbf7d0;">
-                👉 <strong>Action:</strong> Select your network (<strong>MTN MoMo</strong>, <strong>Airtel Money</strong>, or <strong>Zamtel</strong>), enter your mobile money number, and click <strong>"Place Order · ZMW [Total]"</strong>. An instant PIN prompt (STK Push) will appear on your phone screen—enter your PIN to authorize payment.
-              </div>
-            </div>
 
-            <!-- Step 5 -->
-            <div class="auth-card" style="padding:18px;border-top:4px solid #8b5cf6;">
-              <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
-                <span style="width:32px;height:32px;border-radius:50%;background:#8b5cf6;color:white;display:grid;place-items:center;font-weight:900;font-size:14px;">5</span>
-                <h3 style="margin:0;font-size:16px;">Receive &amp; Confirm with Delivery PIN</h3>
-              </div>
-              <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 10px;">
-                Your funds are held securely in platform escrow. You immediately receive an official receipt with your <strong>Tracking ID</strong> (e.g. <code>AFB-...</code>) and a private <strong>6-Digit Delivery PIN</strong>.
-              </p>
-              <div style="font-size:12px;background:#f5f3ff;padding:10px;border-radius:8px;border:1px solid #ddd6fe;">
-                👉 <strong>Action:</strong> When the courier rider arrives, inspect your goods. Only when you are completely satisfied do you give the rider your 6-digit PIN to release fulfillment. You can also tap <strong>"📲 Notify on WhatsApp"</strong> for live rider updates!
+              <div class="auth-card" style="padding:18px;border-top:4px solid #8b5cf6;">
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+                  <span style="width:32px;height:32px;border-radius:50%;background:#8b5cf6;color:white;display:grid;place-items:center;font-weight:900;font-size:14px;">4</span>
+                  <h3 style="margin:0;font-size:16px;">Inspect &amp; Share Your 6-Digit PIN</h3>
+                </div>
+                <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 10px;">
+                  When the rider delivers your package, inspect the item first. Give your <strong>6-digit Delivery PIN</strong> to the courier or tap <strong>"✓ Confirm Received"</strong> in Account → Your Orders once satisfied.
+                </p>
+                <div style="font-size:12px;background:#f5f3ff;padding:10px;border-radius:8px;border:1px solid #ddd6fe;">
+                  🛡️ <strong>Buyer Protection:</strong> Never share your Delivery PIN before inspecting your items!
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- Section 2: Complete Button & Control Directory -->
-          <div class="section-head">
-            <div>
-              <h2>Button &amp; Control Directory</h2>
-              <p>A reference guide explaining every button, where to find it, and what happens when clicked.</p>
-            </div>
-          </div>
-
-          <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:36px;">
-            <!-- Button Row 1 -->
-            <div class="auth-card" style="padding:14px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-              <div style="min-width:160px;">
-                <span class="button" style="display:inline-block;padding:8px 14px;font-size:12px;">Explore the market →</span>
+          <!-- PART 2: FOR SELLERS -->
+          <div id="guideSellerSection" style="padding-top:18px;border-top:2px dashed var(--line);">
+            <div class="section-head">
+              <div>
+                <div class="eyebrow" style="color:var(--green-deep);font-weight:800;">Part 2 · Seller Guide</div>
+                <h2>🏬 For Sellers — How to Sell</h2>
+                <p>Open a free shop, publish real product photos synced to all devices, and manage incoming orders.</p>
               </div>
-              <div style="flex:1;min-width:220px;">
-                <strong style="display:block;font-size:14px;color:var(--text);">Hero Banner Action Button</strong>
-                <span style="font-size:12px;color:var(--muted);line-height:1.4;display:block;">Found on the home page hero. Smoothly scrolls down to the fresh product catalog and live listings.</span>
-              </div>
+              <button class="button" style="background:var(--green-deep);" onclick="startSelling()">▦ Open Your Shop →</button>
             </div>
 
-            <!-- Button Row 2 -->
-            <div class="auth-card" style="padding:14px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-              <div style="min-width:160px;display:flex;gap:4px;flex-wrap:wrap;">
-                <span class="category active" style="padding:6px 10px;font-size:11px;">All finds</span>
-                <span class="category" style="padding:6px 10px;font-size:11px;">👕 Clothes</span>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:16px;margin-bottom:32px;">
+              <div class="auth-card" style="padding:18px;border-top:4px solid var(--green-deep);">
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+                  <span style="width:32px;height:32px;border-radius:50%;background:var(--green-deep);color:white;display:grid;place-items:center;font-weight:900;font-size:14px;">1</span>
+                  <h3 style="margin:0;font-size:16px;">Sign In &amp; Open a Free Shop</h3>
+                </div>
+                <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 10px;">
+                  Create an account or sign in with Google/Email, then tap <strong>"▦ Sell / Your Shop"</strong> at the top of the screen. Creating a shop is <strong>100% free</strong> with no subscription fees.
+                </p>
+                <div style="font-size:12px;background:#f0fdf4;padding:10px;border-radius:8px;border:1px solid #bbf7d0;">
+                  👉 <strong>Required Details:</strong> Your Shop Name, MTN MoMo number, and Airtel Money number for payouts.
+                </div>
               </div>
-              <div style="flex:1;min-width:220px;">
-                <strong style="display:block;font-size:14px;color:var(--text);">Category Filter Pills</strong>
-                <span style="font-size:12px;color:var(--muted);line-height:1.4;display:block;">Found above the product listings. Filters the catalog instantly between All finds, Clothes, Cars, Electronics, and New Goods.</span>
-              </div>
-            </div>
 
-            <!-- Button Row 3 -->
-            <div class="auth-card" style="padding:14px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-              <div style="min-width:160px;">
-                <span class="button light" style="display:inline-block;padding:8px 14px;font-size:12px;border:1px solid #d1ded6;">💬 Message Store</span>
+              <div class="auth-card" style="padding:18px;border-top:4px solid var(--orange);">
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+                  <span style="width:32px;height:32px;border-radius:50%;background:var(--orange);color:white;display:grid;place-items:center;font-weight:900;font-size:14px;">2</span>
+                  <h3 style="margin:0;font-size:16px;">Publish Real Products Live</h3>
+                </div>
+                <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 10px;">
+                  In Your Shop dashboard, tap <strong>"＋ Add new product"</strong>. Enter the product title, description, price in ZMW, category, condition, and upload up to <strong>8 real photos</strong> (plus an optional video clip).
+                </p>
+                <div style="font-size:12px;background:#fdf9f4;padding:10px;border-radius:8px;border:1px solid #f9e2cd;">
+                  ☁️ <strong>Live Sync:</strong> Every product publishes directly to the cloud so buyers on Chrome, Edge, and phones see it immediately.
+                </div>
               </div>
-              <div style="flex:1;min-width:220px;">
-                <strong style="display:block;font-size:14px;color:var(--text);">Message Store Owner Button</strong>
-                <span style="font-size:12px;color:var(--muted);line-height:1.4;display:block;">Found in the home promo banner and account page. Opens a direct contact modal so your question or custom request is sent straight to the owner's email (luyandokandisha@gmail.com).</span>
-              </div>
-            </div>
 
-            <!-- Button Row 4 -->
-            <div class="auth-card" style="padding:14px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-              <div style="min-width:160px;">
-                <span class="button" style="display:inline-block;padding:8px 14px;font-size:12px;background:var(--green);">＋ Add to Cart</span>
+              <div class="auth-card" style="padding:18px;border-top:4px solid #2563eb;">
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+                  <span style="width:32px;height:32px;border-radius:50%;background:#2563eb;color:white;display:grid;place-items:center;font-weight:900;font-size:14px;">3</span>
+                  <h3 style="margin:0;font-size:16px;">Promote &amp; Manage Listings</h3>
+                </div>
+                <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 10px;">
+                  Tap <strong>"Promote a product"</strong> to add a short video ad to the Ads feed for free. You can also view or delete any of your listings anytime from Your Shop overview.
+                </p>
+                <div style="font-size:12px;background:#eff6ff;padding:10px;border-radius:8px;border:1px solid #bfdbfe;">
+                  👉 <strong>Multi-Device:</strong> Sign in with the same account on your phone or PC to manage the exact same shop and listings.
+                </div>
               </div>
-              <div style="flex:1;min-width:220px;">
-                <strong style="display:block;font-size:14px;color:var(--text);">Add to Cart Button</strong>
-                <span style="font-size:12px;color:var(--muted);line-height:1.4;display:block;">Found inside the product preview window. Adds the selected product to your shopping bag and updates your top and bottom cart badge counts.</span>
-              </div>
-            </div>
 
-            <!-- Button Row 5 -->
-            <div class="auth-card" style="padding:14px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-              <div style="min-width:160px;display:flex;gap:6px;align-items:center;">
-                <span class="button ghost" style="padding:6px 10px;font-size:12px;">−</span>
-                <span style="font-weight:700;font-size:13px;">1</span>
-                <span class="button ghost" style="padding:6px 10px;font-size:12px;">＋</span>
-                <span class="link-btn" style="color:#dc2626;font-size:11px;">🗑 Remove</span>
+              <div class="auth-card" style="padding:18px;border-top:4px solid #10b981;">
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+                  <span style="width:32px;height:32px;border-radius:50%;background:#10b981;color:white;display:grid;place-items:center;font-weight:900;font-size:14px;">4</span>
+                  <h3 style="margin:0;font-size:16px;">Dispatch Orders &amp; Get Paid</h3>
+                </div>
+                <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 10px;">
+                  Track incoming orders under <strong>"Orders to Fulfill &amp; Dispatch"</strong>. Click <strong>"🚚 Handover to Courier"</strong> when dispatched. Once the buyer confirms receipt with their 6-digit PIN, your payout balance unlocks.
+                </p>
+                <div style="font-size:12px;background:#f0fdf4;padding:10px;border-radius:8px;border:1px solid #bbf7d0;">
+                  💰 <strong>Payouts:</strong> Sent to the MTN or Airtel Mobile Money number registered in your shop profile.
+                </div>
               </div>
-              <div style="flex:1;min-width:220px;">
-                <strong style="display:block;font-size:14px;color:var(--text);">Cart Quantity &amp; Remove Controls</strong>
-                <span style="font-size:12px;color:var(--muted);line-height:1.4;display:block;">Found on each item row inside the Cart screen. Lets you increase, decrease, or completely delete an item from your order.</span>
-              </div>
-            </div>
-
-            <!-- Button Row 6 -->
-            <div class="auth-card" style="padding:14px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-              <div style="min-width:160px;">
-                <span class="button" style="display:inline-block;padding:8px 14px;font-size:12px;">Continue to checkout →</span>
-              </div>
-              <div style="flex:1;min-width:220px;">
-                <strong style="display:block;font-size:14px;color:var(--text);">Continue to Checkout Button</strong>
-                <span style="font-size:12px;color:var(--muted);line-height:1.4;display:block;">Found inside the Cart Order Summary. Opens the checkout modal where you select your delivery zone, enter your courier address, and pick your Mobile Money provider.</span>
-              </div>
-            </div>
-
-            <!-- Button Row 7 -->
-            <div class="auth-card" style="padding:14px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-              <div style="min-width:160px;">
-                <span class="button" style="display:inline-block;padding:8px 14px;font-size:11px;background:var(--green);color:white;">📍 Pin Live GPS Location</span>
-              </div>
-              <div style="flex:1;min-width:220px;">
-                <strong style="display:block;font-size:14px;color:var(--text);">Pin Live GPS Location Button</strong>
-                <span style="font-size:12px;color:var(--muted);line-height:1.4;display:block;">Found in the checkout modal under Drop-off Location. Uses your browser's location permission to pin your exact latitude and longitude, generating a one-click Google Maps link for the delivery driver.</span>
-              </div>
-            </div>
-
-            <!-- Button Row 8 -->
-            <div class="auth-card" style="padding:14px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-              <div style="min-width:160px;">
-                <span class="button ghost" style="display:inline-block;padding:8px 14px;font-size:11px;border:1px solid var(--border);">✍️ Written Address</span>
-              </div>
-              <div style="flex:1;min-width:220px;">
-                <strong style="display:block;font-size:14px;color:var(--text);">Written Address Toggle Button</strong>
-                <span style="font-size:12px;color:var(--muted);line-height:1.4;display:block;">Found in the checkout modal. Switches from GPS mode to manual text address mode if you prefer typing your street, plot number, and landmark.</span>
-              </div>
-            </div>
-
-            <!-- Button Row 9 -->
-            <div class="auth-card" style="padding:14px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-              <div style="min-width:160px;display:flex;gap:4px;">
-                <span class="button ghost selected" style="padding:6px 8px;font-size:11px;border:2px solid var(--green);font-weight:800;">MTN MoMo</span>
-                <span class="button ghost" style="padding:6px 8px;font-size:11px;border:1px solid var(--border);font-weight:800;">Airtel</span>
-                <span class="button ghost" style="padding:6px 8px;font-size:11px;border:1px solid var(--border);font-weight:800;">Zamtel</span>
-              </div>
-              <div style="flex:1;min-width:220px;">
-                <strong style="display:block;font-size:14px;color:var(--text);">Mobile Money Provider Selector</strong>
-                <span style="font-size:12px;color:var(--muted);line-height:1.4;display:block;">Found in checkout when Mobile Money is selected. Specifies which Zambian cellular provider will send the instant USSD PIN authorization prompt to your phone handset.</span>
-              </div>
-            </div>
-
-            <!-- Button Row 10 -->
-            <div class="auth-card" style="padding:14px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-              <div style="min-width:160px;">
-                <span class="button" style="display:inline-block;padding:9px 14px;font-size:12px;background:var(--green);font-weight:900;">Place Order · ZMW 0.00</span>
-              </div>
-              <div style="flex:1;min-width:220px;">
-                <strong style="display:block;font-size:14px;color:var(--text);">Place Order Submit Button</strong>
-                <span style="font-size:12px;color:var(--muted);line-height:1.4;display:block;">Found at the bottom of the checkout modal. Validates your delivery zone and phone, triggers the STK Mobile Money push prompt on your phone, registers the escrow order, dispatches an email alert to the store owner, and opens your receipt.</span>
-              </div>
-            </div>
-
-            <!-- Button Row 11 -->
-            <div class="auth-card" style="padding:14px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-              <div style="min-width:160px;">
-                <span class="button" style="display:inline-block;padding:8px 14px;font-size:11px;background:#22c55e;color:white;font-weight:700;">📲 Notify on WhatsApp</span>
-              </div>
-              <div style="flex:1;min-width:220px;">
-                <strong style="display:block;font-size:14px;color:var(--text);">Notify on WhatsApp Button</strong>
-                <span style="font-size:12px;color:var(--muted);line-height:1.4;display:block;">Found on your Order Confirmation Receipt. Opens WhatsApp with a pre-filled message containing your Order Tracking ID and drop-off location, linking directly to AfriBay's official support line (0760312951) for immediate dispatch updates.</span>
-              </div>
-            </div>
-
-            <!-- Button Row 12 -->
-            <div class="auth-card" style="padding:14px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-              <div style="min-width:160px;display:flex;gap:4px;">
-                <span class="nav-item active" style="padding:6px 10px;font-size:11px;"><span>⌂</span>Home</span>
-                <span class="nav-item" style="padding:6px 10px;font-size:11px;"><span>📖</span>Guide</span>
-                <span class="nav-item" style="padding:6px 10px;font-size:11px;"><span>🛒</span>Cart</span>
-                <span class="nav-item" style="padding:6px 10px;font-size:11px;"><span>👤</span>Account</span>
-              </div>
-              <div style="flex:1;min-width:220px;">
-                <strong style="display:block;font-size:14px;color:var(--text);">Bottom Navigation Bar</strong>
-                <span style="font-size:12px;color:var(--muted);line-height:1.4;display:block;">Fixed at the bottom of your screen on all devices. Allows 1-tap switching between the Storefront Home, How to Buy Guide, Shopping Cart, and Account Profile.</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Section 3: Buyer FAQ & Escrow Questions -->
-          <div class="section-head">
-            <div>
-              <h2>Frequently Asked Questions</h2>
-              <p>Everything you need to know about payments, delivery zones, and buyer escrow protection.</p>
-            </div>
-          </div>
-
-          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:14px;margin-bottom:30px;">
-            <div class="auth-card" style="padding:16px;">
-              <strong style="font-size:14px;color:var(--text);display:block;margin-bottom:6px;">❓ Why is Pay on Delivery currently removed?</strong>
-              <p style="font-size:12px;color:var(--muted);line-height:1.5;margin:0;">
-                Pay on Delivery has been temporarily turned off to ensure smooth courier operations and prevent courier dispatch delays. With automated Mobile Money Escrow, packages are guaranteed to ship immediately without riders needing to collect cash or wait for manual buyer transfers upon arrival.
-              </p>
-            </div>
-
-            <div class="auth-card" style="padding:16px;">
-              <strong style="font-size:14px;color:var(--text);display:block;margin-bottom:6px;">🛡️ How does Escrow protect my money?</strong>
-              <p style="font-size:12px;color:var(--muted);line-height:1.5;margin:0;">
-                When you pay via Mobile Money, your money is NOT released immediately. It is held securely in escrow until the courier arrives at your location and you inspect your package. You hold the secret 6-digit PIN that validates the handover.
-              </p>
-            </div>
-
-            <div class="auth-card" style="padding:16px;">
-              <strong style="font-size:14px;color:var(--text);display:block;margin-bottom:6px;">🚚 How fast is delivery in Lusaka?</strong>
-              <p style="font-size:12px;color:var(--muted);line-height:1.5;margin:0;">
-                Lusaka Local Delivery (K45) is dispatched same-day via motorcycle or city courier van. For towns outside Lusaka (Kabwe, Ndola, Kitwe, etc.), intercity courier packages arrive within 24 to 48 hours.
-              </p>
-            </div>
-
-            <div class="auth-card" style="padding:16px;">
-              <strong style="font-size:14px;color:var(--text);display:block;margin-bottom:6px;">💬 How do I ask questions about a product?</strong>
-              <p style="font-size:12px;color:var(--muted);line-height:1.5;margin:0;">
-                Click any <strong>"💬 Message Store"</strong> button on the site. Your inquiry is emailed directly to the store owner (luyandokandisha@gmail.com) who will reply to your contact details promptly.
-              </p>
             </div>
           </div>
         </div>
@@ -965,7 +812,7 @@
         <div class="section">
           <div class="cart-layout">
             <div class="cart-list" id="cartList"></div>
-            <div class="summary"><h3>Order summary</h3><div class="summary-line"><span>Subtotal</span><span id="subtotal">ZMW 0.00</span></div><div class="summary-line"><span>Delivery</span><span id="delivery">ZMW 0.00</span></div><div class="summary-line total"><span>Total</span><span id="total">ZMW 0.00</span></div><button class="button" onclick="openCheckout()">Continue to checkout →</button><p style="font-size:11px;color:var(--muted);text-align:center;margin-bottom:0">Secure checkout · Mobile money · Cards</p><p style="font-size:12px;color:var(--muted);text-align:center;margin-top:10px;margin-bottom:0">Need help? <button type="button" class="link-btn" style="padding:0;font-size:12px;" onclick="showPanel('howToBuy')">Read How to Buy Guide →</button></p></div>
+            <div class="summary"><h3>Order summary</h3><div class="summary-line"><span>Subtotal</span><span id="subtotal">ZMW 0.00</span></div><div class="summary-line"><span>Delivery</span><span id="delivery">ZMW 0.00</span></div><div class="summary-line total"><span>Total</span><span id="total">ZMW 0.00</span></div><button class="button" onclick="openCheckout()">Continue to checkout →</button><p style="font-size:11px;color:var(--muted);text-align:center;margin-bottom:0">Secure checkout · Mobile money · Cards</p><p style="font-size:12px;color:var(--muted);text-align:center;margin-top:10px;margin-bottom:0">Need help? <button type="button" class="link-btn" style="padding:0;font-size:12px;" onclick="showPanel('howToBuy')">Read How to Buy &amp; Sell Guide →</button></p></div>
           </div>
         </div>
       </section>
@@ -981,7 +828,7 @@
 
     <nav class="bottom-nav">
       <button class="nav-item active" data-panel="home" onclick="showPanel('home')"><span>⌂</span><span id="navHomeLabel">Home</span></button>
-      <button class="nav-item" data-panel="howToBuy" onclick="showPanel('howToBuy')"><span>📖</span><span id="navHowToBuyLabel">How to Buy</span></button>
+      <button class="nav-item" data-panel="howToBuy" onclick="showPanel('howToBuy')"><span>📖</span><span id="navHowToBuyLabel">Buy &amp; Sell</span></button>
       <button class="nav-item" data-panel="cart" onclick="showPanel('cart')"><span>🛒<i id="cartBadge" class="badge" style="display:none">0</i></span><span id="navCartLabel">Cart</span></button>
       <button class="nav-item" data-panel="account" onclick="showPanel('account')"><span>👤</span><span id="navAccountLabel">Account</span></button>
     </nav>
@@ -1025,7 +872,7 @@
     <div class="modal">
       <div class="modal-head">
         <div>
-          <div class="eyebrow" style="color:var(--green-deep);font-weight:800">✦ 5-Day Free Trial Included</div>
+          <div class="eyebrow" style="color:var(--green-deep);font-weight:800">Free Shop Setup</div>
           <h2>Create your shop</h2>
         </div>
         <button class="close" type="button" onclick="closeModal('shopModal')">×</button>
@@ -1069,80 +916,6 @@
             <button type="button" class="button ghost" onclick="closeModal('shopModal')">Cancel</button>
             <button id="shopSubmitBtn" type="submit" class="button">Create shop →</button>
           </div>
-        </div>
-      </form>
-    </div>
-  </div>
-  <div id="subscriptionModal" class="modal-backdrop" onclick="closeOnBackdrop(event, 'subscriptionModal')">
-    <div class="modal" style="max-width: 520px;">
-      <div class="modal-head">
-        <div>
-          <div class="eyebrow" style="color:var(--orange);font-weight:800">AfriBay Vendor Billing</div>
-          <h2>Store Subscription</h2>
-        </div>
-        <button class="close" type="button" onclick="closeModal('subscriptionModal')">×</button>
-      </div>
-      <div id="subscriptionModalNotice" class="auth-card" style="padding:14px;background:#fefbf4;border:1px solid #fae2b8;margin-bottom:14px;">
-        <strong style="color:#92540c;font-size:14px;display:block;">✦ 5-Day Free Trial Notice</strong>
-        <p id="subscriptionStatusText" style="margin:4px 0 0;font-size:12px;color:var(--text);line-height:1.5">
-          Every new vendor enjoys their first 5 days 100% free. After 5 days, an active subscription is required to keep your store active and list products.
-        </p>
-      </div>
-
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
-        <div class="auth-card" style="padding:14px;border:2px solid var(--green);text-align:center;background:#f8fbf9;">
-          <small style="color:var(--muted);font-weight:700;text-transform:uppercase;">Weekly Plan</small>
-          <div style="font-size:22px;font-weight:900;color:var(--green-deep);margin:4px 0;">K20</div>
-          <small style="color:var(--muted)">per week</small>
-        </div>
-        <div class="auth-card" style="padding:14px;border:2px solid var(--orange);text-align:center;background:#fdfcf9;">
-          <small style="color:var(--muted);font-weight:700;text-transform:uppercase;">Monthly Plan</small>
-          <div style="font-size:22px;font-weight:900;color:var(--orange);margin:4px 0;">K100</div>
-          <small style="color:var(--muted)">per month (Best Value)</small>
-        </div>
-      </div>
-
-      <div class="auth-card" style="padding:14px;margin-bottom:16px;background:#f5f7f6;">
-        <strong style="font-size:13px;display:block;margin-bottom:6px;">Official Payment Destination Lines:</strong>
-        <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;">
-          <div style="display:flex;justify-content:space-between;padding:6px 8px;background:white;border-radius:6px;border:1px solid var(--border);">
-            <span>🟡 <strong>MTN Mobile Money:</strong></span>
-            <strong style="color:var(--green-deep);font-family:monospace;font-size:14px;">0760312951</strong>
-          </div>
-          <div style="display:flex;justify-content:space-between;padding:6px 8px;background:white;border-radius:6px;border:1px solid var(--border);">
-            <span>🔴 <strong>Airtel Money:</strong></span>
-            <strong style="color:var(--green-deep);font-family:monospace;font-size:14px;">0778085670</strong>
-          </div>
-        </div>
-        <small style="display:block;margin-top:6px;color:var(--muted);font-size:11px;">
-          Send payment to either line above, then submit your confirmation below to activate immediately.
-        </small>
-      </div>
-
-      <div id="subscriptionError" class="auth-error"></div>
-
-      <form id="subscriptionForm" onsubmit="submitSubscriptionRenewal(event)">
-        <div class="form-row">
-          <label for="subTierSelect">Select Subscription Tier</label>
-          <select id="subTierSelect">
-            <option value="weekly">Weekly Plan — K20 for 7 days</option>
-            <option value="monthly">Monthly Plan — K100 for 30 days</option>
-          </select>
-        </div>
-        <div class="form-row">
-          <label for="subPaymentLine">Payment Made To</label>
-          <select id="subPaymentLine">
-            <option value="MTN: 0760312951">MTN (0760312951)</option>
-            <option value="Airtel: 0778085670">Airtel (0778085670)</option>
-          </select>
-        </div>
-        <div class="form-row">
-          <label for="subTxRef">Transaction ID / Sender Phone Number</label>
-          <input id="subTxRef" placeholder="e.g. 26097... or MTN/Airtel Tx Ref" required />
-        </div>
-        <div class="modal-foot">
-          <button type="button" class="button ghost" onclick="closeModal('subscriptionModal')">Close</button>
-          <button id="subSubmitBtn" type="submit" class="button" style="background:var(--green-deep);">Confirm & Activate →</button>
         </div>
       </form>
     </div>
@@ -1271,9 +1044,8 @@
         <p id="detailCondition" style="margin:6px 0 0;color:var(--muted);font-size:12px"></p>
         <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
           <button type="button" class="button ghost" id="detailViewShopBtn" style="display:none;" onclick="viewCurrentProductShop()">🏬 View Shop</button>
-          <button type="button" class="button" style="background:var(--green-deep)" onclick="openContactModalForProduct()">💬 Message Store</button>
-          <a id="sellerWhatsApp" class="button ghost" href="#" target="_blank" rel="noopener">WhatsApp Store</a>
-          <a id="sellerCall" class="button ghost" href="#">Call Store</a>
+          <a id="sellerWhatsApp" class="button ghost" href="#" target="_blank" rel="noopener">WhatsApp Seller</a>
+          <a id="sellerCall" class="button ghost" href="#">Call Seller</a>
         </div>
       </div>
 
@@ -1284,42 +1056,6 @@
     </div>
   </div>
 
-  <div id="contactModal" class="modal-backdrop" onclick="closeOnBackdrop(event, 'contactModal')">
-    <div class="modal" style="max-width: 520px; width: 100%;">
-      <div class="modal-head">
-        <div>
-          <div class="eyebrow">Direct Store Inquiries</div>
-          <h2>Message AfriBay Store</h2>
-        </div>
-        <button class="close" type="button" onclick="closeModal('contactModal')">×</button>
-      </div>
-      <form onsubmit="sendCustomerInquiry(event)">
-        <div class="form-row">
-          <label for="contactCustomerName">Your Name</label>
-          <input id="contactCustomerName" type="text" placeholder="e.g. Chanda Mwewa" required />
-        </div>
-        <div class="form-row">
-          <label for="contactCustomerContact">Phone Number or Email</label>
-          <input id="contactCustomerContact" type="text" placeholder="e.g. 097... or name@example.com" required />
-        </div>
-        <div class="form-row">
-          <label for="contactSubject">Subject</label>
-          <input id="contactSubject" type="text" placeholder="Product inquiry, sizing, delivery question..." required />
-        </div>
-        <div class="form-row">
-          <label for="contactMessage">Your Message</label>
-          <textarea id="contactMessage" rows="4" placeholder="Write your message here... The store owner will reply to you directly." required style="width:100%;border:1px solid var(--border);border-radius:10px;padding:10px;font-family:inherit;font-size:13px;"></textarea>
-        </div>
-        <div id="contactNotice" class="auth-card" style="padding:10px;font-size:12px;background:#f0fdf4;border-color:#86efac;color:#166534;">
-          ✉ <strong>Instant Email Routing:</strong> Your message goes directly to the store owner's personal inbox (luyandokandisha@gmail.com). You can also WhatsApp or call directly: <strong>0760312951</strong> / <strong>0778085670</strong>.
-        </div>
-        <div id="contactError" class="auth-error"></div>
-        <div class="modal-foot">
-          <button id="contactSubmitBtn" type="submit" class="button" style="width:100%;background:var(--green-deep);">Send Message to Store Owner →</button>
-        </div>
-      </form>
-    </div>
-  </div>
   <div id="shopViewModal" class="modal-backdrop" onclick="closeOnBackdrop(event, 'shopViewModal')">
     <div class="modal" style="max-width: 680px; width: 100%;">
       <div class="modal-head">
@@ -1929,46 +1665,16 @@
 
     /**
      * Checks vendor 5-day trial and subscription status.
-     * Free Trial: First 5 days of selling are 100% free.
-     * Paid Tiers: K20/week or K100/month to keep store active and post listings.
-     * Destination numbers: MTN: 0760312951 | Airtel: 0778085670.
+    /**
+     * Shop Listing Eligibility
+     * Opening a shop and publishing products on AfriBay is free for all verified accounts.
      */
     function checkVendorSubscription(shop) {
       if (!shop) return { canList: false, status: "no_shop", message: "Please open your shop first." };
-      const now = Date.now();
-      const createdAt = shop.createdAtMs ? Number(shop.createdAtMs) : (shop.createdAt ? new Date(shop.createdAt).getTime() : now);
-      const trialEndsAt = shop.trialEndsAt ? new Date(shop.trialEndsAt).getTime() : (createdAt + 5 * 24 * 60 * 60 * 1000);
-      const subscriptionEndsAt = shop.subscriptionEndsAt ? new Date(shop.subscriptionEndsAt).getTime() : 0;
-
-      // Active paid subscription
-      if (shop.subscriptionStatus === "active" && subscriptionEndsAt > now) {
-        const daysLeft = Math.ceil((subscriptionEndsAt - now) / (24 * 60 * 60 * 1000));
-        return {
-          canList: true,
-          status: "active",
-          tier: shop.subscriptionTier || "weekly",
-          daysLeft,
-          endsAt: subscriptionEndsAt
-        };
-      }
-
-      // 5-day free trial
-      if (now <= trialEndsAt) {
-        const daysLeft = Math.max(1, Math.ceil((trialEndsAt - now) / (24 * 60 * 60 * 1000)));
-        return {
-          canList: true,
-          status: "trial",
-          daysLeft,
-          trialEndsAt
-        };
-      }
-
-      // Trial expired
       return {
-        canList: false,
-        status: "expired",
-        daysLeft: 0,
-        message: "Your 5-day free trial has expired. Subscribe for K20/week or K100/month to continue listing products."
+        canList: true,
+        status: "active",
+        tier: "free"
       };
     }
 
@@ -2844,7 +2550,6 @@
         const now = Date.now();
         const isEditing = Boolean(currentShop && currentShop.id);
         const createdAt = currentShop?.createdAtMs || currentShop?.createdAt || now;
-        const trialEndsAt = currentShop?.trialEndsAt || (now + (5 * 24 * 60 * 60 * 1000)); // 5-day free trial
         const localShopId = currentShop?.id || `shop_${now}_${Math.random().toString(36).slice(2, 8)}`;
 
         const shopPayload = {
@@ -2863,10 +2568,6 @@
           shop_lat,
           shop_lng,
           createdAt,
-          trialEndsAt,
-          subscriptionStatus: currentShop?.subscriptionStatus || "trial",
-          subscriptionTier: currentShop?.subscriptionTier || null,
-          subscriptionEndsAt: currentShop?.subscriptionEndsAt || null,
           status: "active"
         };
 
@@ -2894,7 +2595,7 @@
         }
 
         closeModal("shopModal");
-        showToast(isEditing ? `✓ Shop "${shopName}" updated!` : `${shopName} created! 5-day free trial activated.`);
+        showToast(isEditing ? `✓ Shop "${shopName}" updated!` : `✓ ${shopName} created! You can now add products for free.`);
         showPanel("shop");
         renderAuthUI();
         renderSellerDashboard();
@@ -3121,26 +2822,6 @@
           }
         }
 
-        // Vendor Subscription Card update
-        const subCheck = checkVendorSubscription(currentShop);
-        const vst = document.getElementById("vendorSubTitle");
-        const vsd = document.getElementById("vendorSubDetails");
-        if (vst && vsd) {
-          if (!currentShop) {
-            vst.textContent = "✦ 5-Day Free Trial Available";
-            vsd.textContent = "Open your shop today to claim your 5-day free selling trial. No upfront fee required.";
-          } else if (subCheck.status === "active") {
-            vst.textContent = `✓ Active Subscription (${subCheck.tier === 'monthly' ? 'Monthly Plan' : 'Weekly Plan'})`;
-            vsd.textContent = `Active store listing access. ${subCheck.daysLeft} day${subCheck.daysLeft === 1 ? '' : 's'} remaining. Renew via MTN: 0760312951 or Airtel: 0778085670.`;
-          } else if (subCheck.status === "trial") {
-            vst.textContent = `✦ Free Trial Active (${subCheck.daysLeft} day${subCheck.daysLeft === 1 ? '' : 's'} left)`;
-            vsd.textContent = `Your 5-day free selling trial is active. Post listings freely. After 5 days, keep store active for K20/wk or K100/mo.`;
-          } else {
-            vst.textContent = `⚠️ Free Trial Expired — Subscription Required`;
-            vsd.textContent = `Your 5-day free trial has expired. Subscribe for K20/week or K100/month to unlock listings (MTN: 0760312951 | Airtel: 0778085670).`;
-          }
-        }
-
         container.innerHTML = listed.length ? listed.map(product => `
           <div class="feature-row">
             <div class="feature-icon">${product.art || "✦"}</div>
@@ -3284,86 +2965,6 @@
       }
     }
 
-    function openSubscriptionModal() {
-      try {
-        const subCheck = checkVendorSubscription(currentShop);
-        const noticeEl = document.getElementById("subscriptionStatusText");
-        const titleEl = document.getElementById("subscriptionModalNotice")?.querySelector("strong");
-        if (noticeEl) {
-          if (subCheck.status === "active") {
-            noticeEl.textContent = `Active Subscription (${subCheck.tier}): ${subCheck.daysLeft} days remaining. You can extend your store access below.`;
-            if (titleEl) titleEl.textContent = "✓ Active Vendor Subscription";
-          } else if (subCheck.status === "trial") {
-            noticeEl.textContent = `Free Trial Active: ${subCheck.daysLeft} days remaining. Product listings and promotional video ads are 100% free during trial.`;
-            if (titleEl) titleEl.textContent = "✦ 5-Day Free Trial";
-          } else {
-            noticeEl.textContent = `⚠️ Your 5-day free trial has expired. Subscribe for K20/week or K100/month to unlock listings and keep your shop active.`;
-            if (titleEl) titleEl.textContent = "⚠️ Trial Expired - Subscription Required";
-          }
-        }
-        openModal("subscriptionModal");
-      } catch (err) {
-        console.error("openSubscriptionModal error:", err);
-      }
-    }
-
-    async function submitSubscriptionRenewal(event) {
-      if (event && event.preventDefault) event.preventDefault();
-      const submitBtn = document.getElementById("subSubmitBtn");
-      try {
-        setAuthError("subscriptionError", "");
-        if (!currentShop) {
-          closeModal("subscriptionModal");
-          openModal("shopModal");
-          return showToast("Please set up your shop first.");
-        }
-        const tier = document.getElementById("subTierSelect")?.value || "weekly";
-        const paymentLine = document.getElementById("subPaymentLine")?.value || "MTN: 0760312951";
-        const txRef = document.getElementById("subTxRef")?.value?.trim() || "";
-
-        if (!txRef) {
-          setAuthError("subscriptionError", "Please enter your payment transaction reference or sender phone number.");
-          return;
-        }
-
-        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Activating subscription..."; }
-
-        const days = tier === "monthly" ? 30 : 7;
-        const now = Date.now();
-        const baseTime = (currentShop.subscriptionEndsAt && currentShop.subscriptionEndsAt > now) ? currentShop.subscriptionEndsAt : now;
-        const newEndsAt = baseTime + (days * 24 * 60 * 60 * 1000);
-
-        currentShop.subscriptionStatus = "active";
-        currentShop.subscriptionTier = tier;
-        currentShop.subscriptionEndsAt = newEndsAt;
-        currentShop.lastPaymentLine = paymentLine;
-        currentShop.lastTxRef = txRef;
-
-        persistLocalAccountData();
-
-        // Also notify backend server
-        try {
-          const apiBase = getApiBase();
-          if (apiBase || window.location.protocol.startsWith("http")) {
-            fetch(`${apiBase}/api/vendor/subscription/activate`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ shopId: currentShop.id, shopName: currentShop.shopName, tier, txRef, paymentLine })
-            }).catch(() => {});
-          }
-        } catch (_) {}
-
-        closeModal("subscriptionModal");
-        renderSellerDashboard();
-        showToast(`🎉 Subscription activated! Store active for ${days} days (${tier === 'monthly' ? 'Monthly' : 'Weekly'}).`);
-      } catch (err) {
-        console.error("submitSubscriptionRenewal error:", err);
-        setAuthError("subscriptionError", err.message || "Failed to activate subscription.");
-      } finally {
-        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "Confirm & Activate →"; }
-      }
-    }
-
     let pendingListingImages = [];
     let pendingListingVideo = { file: null, dataUrl: "", sourceUrl: "" };
 
@@ -3375,13 +2976,8 @@
       }
       if (!currentShop) {
         pendingSellerAction = "listing";
-        showToast("Create your shop first to publish listings (5-day free trial included).");
+        showToast("Create your shop first to publish listings.");
         return openShopModalSafe();
-      }
-      const subCheck = checkVendorSubscription(currentShop);
-      if (!subCheck.canList) {
-        openSubscriptionModal();
-        return showToast(subCheck.message || "Your 5-day free trial expired. Renew to list products.");
       }
       renderListingPhotosPreview();
       openModal("listingModal");
@@ -3562,14 +3158,6 @@
           closeModal("listingModal");
           openShopModalSafe();
           showToast("Create your shop first to publish listings.");
-          return;
-        }
-
-        const subCheck = checkVendorSubscription(currentShop);
-        if (!subCheck.canList) {
-          closeModal("listingModal");
-          openSubscriptionModal();
-          showToast(subCheck.message || "Subscription required to list products.");
           return;
         }
 
@@ -4135,9 +3723,9 @@
         grid.innerHTML = `
           <div class="empty" style="padding:48px 16px;text-align:center;grid-column:1/-1;">
             <div style="font-size:40px;margin-bottom:8px">🛍️</div>
-            <h3 style="margin:0 0 6px 0;font-size:18px;">Fresh Stock Arriving Soon</h3>
-            <p style="color:var(--muted);font-size:13px;max-width:420px;margin:0 auto 16px;">We are currently cataloging exciting new products for the store. Looking for something specific? Message us directly!</p>
-            <button class="button" type="button" onclick="openContactModal()" style="padding:10px 22px;font-weight:700;">💬 Message Store Owner →</button>
+            <h3 style="margin:0 0 6px 0;font-size:18px;">No Products Listed Yet</h3>
+            <p style="color:var(--muted);font-size:13px;max-width:420px;margin:0 auto 16px;">Open a shop for free and publish your first product — it syncs live to buyers on every device.</p>
+            <button class="button" type="button" onclick="startSelling()" style="padding:10px 22px;font-weight:700;">▦ Open Your Shop →</button>
           </div>
         `;
         return;
@@ -4158,116 +3746,13 @@
             <div class="cond-badge cond-${escapeHTML(p.condition || 'used_good')}">${escapeHTML({new:'✦ New',used_like_new:'★ Like new',used_good:'◎ Good'}[p.condition]||'◎ Good')}</div>
             <div class="location">${escapeHTML(p.location || "Zambia")} · ${escapeHTML(p.seller)}</div>
             <div style="margin-top:9px">
-              <button type="button" class="button ghost" style="padding:8px 4px;font-size:12px;width:100%" onclick="viewProduct('${escapeHTML(String(p.id))}')">👁 View Details &amp; Inquire</button>
+              <button type="button" class="button ghost" style="padding:8px 4px;font-size:12px;width:100%" onclick="viewProduct('${escapeHTML(String(p.id))}')">👁 View Details</button>
             </div>
             <button type="button" class="button" style="width:100%;margin-top:7px;padding:9px" onclick="addToCart('${escapeHTML(String(p.id))}', this)">Add to cart</button>
           </div>
         </article>`).join("") : '<div class="empty" style="grid-column:1/-1;">No finds match that search yet.<br /><button class="button ghost" style="margin-top:14px" onclick="clearSearch()">Clear search</button></div>';
     }
 
-    function openContactModal(initialSubject = "", initialMessage = "") {
-      const nameInput = document.getElementById("contactCustomerName");
-      const contactInput = document.getElementById("contactCustomerContact");
-      const subInput = document.getElementById("contactSubject");
-      const msgInput = document.getElementById("contactMessage");
-      const errEl = document.getElementById("contactError");
-      if (errEl) errEl.textContent = "";
-
-      if (currentUser) {
-        if (nameInput && !nameInput.value) nameInput.value = currentUser.name || "";
-        if (contactInput && !contactInput.value) contactInput.value = currentUser.phone || currentUser.email || "";
-      }
-      if (subInput) subInput.value = initialSubject || "Customer Inquiry";
-      if (msgInput) msgInput.value = initialMessage || "";
-      openModal("contactModal");
-    }
-
-    function openContactModalForProduct() {
-      const product = selectedProductId ? findProduct(selectedProductId) : null;
-      if (product) {
-        openContactModal(
-          `Inquiry about: ${product.title}`,
-          `Hi! I'm interested in "${product.title}" (${money(product.price)}). Is this available for delivery in Zambia?`
-        );
-      } else {
-        openContactModal();
-      }
-    }
-
-    async function sendCustomerInquiry(event) {
-      if (event && event.preventDefault) event.preventDefault();
-      const submitBtn = document.getElementById("contactSubmitBtn");
-      const errEl = document.getElementById("contactError");
-      const name = document.getElementById("contactCustomerName")?.value?.trim() || "";
-      const contact = document.getElementById("contactCustomerContact")?.value?.trim() || "";
-      const subject = document.getElementById("contactSubject")?.value?.trim() || "";
-      const message = document.getElementById("contactMessage")?.value?.trim() || "";
-
-      if (!name || !contact || !message) {
-        if (errEl) errEl.textContent = "Please provide your name, contact phone or email, and message.";
-        return;
-      }
-
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = "Sending to store owner...";
-      }
-
-      try {
-        const payload = {
-          name,
-          email: contact.includes("@") ? contact : "",
-          phone: !contact.includes("@") ? contact : "",
-          subject,
-          message,
-          productTitle: selectedProductId ? findProduct(selectedProductId)?.title : ""
-        };
-
-        // 1. Direct FormSubmit AJAX dispatch directly to store owner email
-        try {
-          await fetchWithTimeout("https://formsubmit.co/ajax/luyandokandisha@gmail.com", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "Accept": "application/json"
-            },
-            body: JSON.stringify({
-              _subject: `[AfriBay Message] Customer Inquiry from ${name}: ${subject}`,
-              _template: "table",
-              Customer_Name: name,
-              Customer_Contact: contact,
-              Subject: subject,
-              Product_Title: payload.productTitle || "General Store Inquiry",
-              Customer_Message: message
-            })
-          }, 4500).catch(e => console.warn("[FormSubmit Message Note]:", e.message));
-        } catch (_) {}
-
-        // 2. Also forward to local backend /api/messages if server is running
-        try {
-          const apiBase = getApiBase();
-          if (apiBase || (window.location.protocol.startsWith("http") && window.location.port === "5000")) {
-            fetchWithTimeout(`${apiBase || ''}/api/messages`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(payload)
-            }, 3000).catch(() => {});
-          }
-        } catch (_) {}
-
-        closeModal("contactModal");
-        showToast("✓ Message delivered directly to the store owner's inbox!");
-      } catch (err) {
-        console.error("sendCustomerInquiry error:", err);
-        closeModal("contactModal");
-        showToast("✓ Message logged. You can also contact the store owner at 0760312951.");
-      } finally {
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = "Send Message to Store Owner →";
-        }
-      }
-    }
     function clearSearch() { document.getElementById("searchInput").value = ""; document.getElementById("conditionFilter").value = "All"; activeCategory = "All"; document.querySelectorAll(".category").forEach((el, i) => el.classList.toggle("active", i === 0)); renderProducts(); }
     function filterProducts() { renderProducts(); }
     function setCategory(category, button) { activeCategory = category; document.querySelectorAll(".category").forEach(el => el.classList.remove("active")); button.classList.add("active"); renderProducts(); }
@@ -5521,14 +5006,27 @@
     window.toggleTheme         = toggleTheme;
     window.changeLanguage      = changeLanguage;
     window.savePrivacySetting  = savePrivacySetting;
+    function switchGuideTab(tab = "all") {
+      const mode = (tab === "buyer" || tab === "seller") ? tab : "all";
+      const buyerSection = document.getElementById("guideBuyerSection");
+      const sellerSection = document.getElementById("guideSellerSection");
+      const tabAll = document.getElementById("guideTabAll");
+      const tabBuyer = document.getElementById("guideTabBuyer");
+      const tabSeller = document.getElementById("guideTabSeller");
+
+      if (buyerSection) buyerSection.style.display = (mode === "all" || mode === "buyer") ? "" : "none";
+      if (sellerSection) sellerSection.style.display = (mode === "all" || mode === "seller") ? "" : "none";
+      if (tabAll) tabAll.className = mode === "all" ? "button" : "button ghost";
+      if (tabBuyer) tabBuyer.className = mode === "buyer" ? "button" : "button ghost";
+      if (tabSeller) tabSeller.className = mode === "seller" ? "button" : "button ghost";
+    }
+
+    window.switchGuideTab      = switchGuideTab;
     window.isStoreOwner        = isStoreOwner;
     window.isPcChromeBrowser   = isPcChromeBrowser;
     window.isPcAuthorizedBrowser = isPcAuthorizedBrowser;
     window.isPcEdgeBrowser     = isPcEdgeBrowser;
     window.canPublishProducts  = canPublishProducts;
-    window.openContactModal    = openContactModal;
-    window.openContactModalForProduct = openContactModalForProduct;
-    window.sendCustomerInquiry = sendCustomerInquiry;
     window.confirmDeleteProduct       = confirmDeleteProduct;
     window.confirmDeleteCurrentProduct = confirmDeleteCurrentProduct;
     window.confirmDeleteShop          = confirmDeleteShop;
