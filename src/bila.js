@@ -10,7 +10,7 @@
 
 export const BILA_CONFIG = {
   // 👇 TYPE / PASTE YOUR LIVE BILA PUBLIC KEY BETWEEN THE QUOTES BELOW:
-  publicKey: "",
+  publicKey: "pk_live_lTs2_NhBknsPzIg5PsvGTsfhcaGRAi_m",
 
   // 👇 OPTIONAL: Paste your Bila Wallet ID if you received one in your dashboard:
   walletId: "",
