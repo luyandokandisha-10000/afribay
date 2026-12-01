@@ -3,7 +3,7 @@
 // Offline resiliency, shell caching, and instant startup
 // ─────────────────────────────────────────────────────────────
 
-const CACHE_NAME = 'afribay-cache-v3.1';
+const CACHE_NAME = 'afribay-cache-v3.2';
 const STATIC_ASSETS = [
   './',
   './index.html',

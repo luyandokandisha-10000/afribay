@@ -3444,8 +3444,9 @@
       }
     }
     function renderSponsoredFeed() {
-      const sponsored = products.filter(isSponsored);
       const feed = document.getElementById("sponsoredFeed");
+      if (!feed) return;
+      const sponsored = products.filter(isSponsored);
       feed.innerHTML = sponsored.length ? sponsored.map(product => `
         <article class="sponsored-card">
           <div class="ad-video"><span class="ad-label" style="background:var(--green)">✓ Free Featured Ad</span>${getAdVideoSource(product) ? `<video src="${escapeHTML(getAdVideoSource(product))}" muted loop playsinline controls preload="metadata" onerror="this.style.display='none';this.parentElement.querySelector('.ad-video-fallback').style.display='grid'"></video>` : ""}<div class="ad-video-fallback" style="display:${getAdVideoSource(product) ? "none" : "grid"}">${escapeHTML(product.art)}</div><span class="video-duration">▶ short video</span></div>
