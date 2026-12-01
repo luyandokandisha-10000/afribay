@@ -93,7 +93,7 @@
     .art-bag { background: linear-gradient(135deg, #eacb91, #d68453); }
     .hero-card strong { font-size: 14px; }
     .hero-card small { color: var(--muted); display: block; margin-top: 3px; }
-    .search-row { max-width: 1400px; padding: 0 clamp(18px, 5vw, 72px); margin: 0 auto 26px; display: flex; gap: 12px; }
+    .search-row { max-width: 1400px; padding: 0 clamp(18px, 5vw, 72px); margin: 20px auto 18px; display: flex; gap: 12px; }
     .search-box { flex: 1; display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); background: white; border-radius: 15px; padding: 0 15px; min-height: 51px; }
     .search-box input { width: 100%; border: 0; outline: 0; color: var(--ink); background: transparent; }
     .filter-btn { border: 1px solid var(--line); background: white; min-width: 51px; border-radius: 15px; color: var(--ink); }
@@ -358,19 +358,6 @@
       </div>
 
       <section id="homePanel" class="panel active">
-        <div class="hero">
-          <div>
-            <div class="eyebrow">A better way to thrift</div>
-            <h1>Find your next <em>favourite.</em></h1>
-            <p class="hero-copy">Handpicked, verified finds from independent sellers and local shops across Zambia with secure Mobile Money escrow.</p>
-            <button class="button" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Explore the market →</button>
-          </div>
-          <div class="hero-visual" aria-label="Featured marketplace items">
-            <div class="hero-card one"><div class="hero-art art-clothes">👕</div><strong>Vintage finds</strong><small>From ZMW 380</small></div>
-            <div class="hero-card two"><div class="hero-art art-camera">📷</div><strong>Tech corner</strong><small>Checked & ready</small></div>
-            <div class="hero-card three"><div class="hero-art art-bag">👜</div><strong>New this week</strong><small>236 fresh listings</small></div>
-          </div>
-        </div>
         <div class="search-row">
           <div class="search-box"><span>⌕</span><input id="searchInput" oninput="filterProducts()" placeholder="Search clothes, cars, electronics..." /></div>
           <select id="conditionFilter" class="filter-btn" style="padding:0 12px" onchange="filterProducts()" aria-label="Filter by condition"><option value="All">Any condition</option><option value="new">New</option><option value="used_like_new">Used · Like new</option><option value="used_good">Used · Good</option></select>
@@ -383,35 +370,11 @@
             <button class="category" data-category="Electronics" onclick="setCategory('Electronics', this)">📷 Electronics</button>
             <button class="category" data-category="New Goods" onclick="setCategory('New Goods', this)">✦ New goods</button>
           </div>
-          <div class="promo">
-            <div><strong>Sell on AfriBay · Free Shop Setup</strong><p>Anyone can create a shop for free and list products seen live by buyers everywhere.</p></div>
-            <button class="button light" onclick="startSelling()">Start a shop →</button>
-          </div>
-          <!-- How to Buy & Sell Banner Card -->
-          <div class="auth-card" style="margin:20px 0;background:linear-gradient(135deg,#eff6ff,#f0fdf4);border:1px solid #bfdbfe;padding:16px 20px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
-              <div>
-                <div class="eyebrow" style="color:#1d4ed8;font-weight:800;margin-bottom:4px;">Marketplace Guide</div>
-                <h3 style="margin:0 0 4px;font-size:16px;color:#1e3a8a;">How to Buy &amp; Sell on AfriBay</h3>
-                <p style="margin:0;font-size:12px;color:var(--muted);line-height:1.4;">
-                  Step-by-step instructions split clearly into two parts: <strong>For Buyers</strong> and <strong>For Sellers</strong>.
-                </p>
-              </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button class="button" onclick="showPanel('howToBuy');switchGuideTab('buyer')" style="background:#2563eb;color:white;font-weight:700;font-size:12px;padding:9px 14px;">
-                  🛍️ For Buyers →
-                </button>
-                <button class="button" onclick="showPanel('howToBuy');switchGuideTab('seller')" style="background:var(--green-deep);color:white;font-weight:700;font-size:12px;padding:9px 14px;">
-                  🏬 For Sellers →
-                </button>
-              </div>
-            </div>
-          </div>
           <div id="products">
-            <div class="section-head">
+            <div class="section-head" style="margin-top:18px;">
               <div>
                 <h2>Fresh in Store</h2>
-                <p>Live synchronized listings from verified shops across Zambia</p>
+                <p>Live listings from shops across Zambia</p>
               </div>
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                 <button id="homeSyncBtn" class="button ghost" type="button" style="font-size:12px;padding:6px 12px;" onclick="syncStorefrontNow()">🔄 Sync Live</button>
@@ -3740,16 +3703,17 @@
       );
       grid.innerHTML = visible.length ? visible.map(p => `
         <article class="product-card">
-          <div style="position:relative">${imageOrEmoji(p)}<button class="heart" onclick="this.classList.toggle('liked');this.textContent=this.classList.contains('liked')?'♥':'♡'">♡</button></div>
+          <div style="position:relative;cursor:pointer;" onclick="if(!event.target.closest('.heart'))viewProduct('${escapeHTML(String(p.id))}')">${imageOrEmoji(p)}<button type="button" class="heart" onclick="event.stopPropagation();this.classList.toggle('liked');this.textContent=this.classList.contains('liked')?'♥':'♡'">♡</button></div>
           <div class="product-info">
-            <h3>${escapeHTML(p.title)}</h3>
+            <h3 style="cursor:pointer;" onclick="viewProduct('${escapeHTML(String(p.id))}')">${escapeHTML(p.title)}</h3>
             <div class="price-line"><span class="price">${money(p.price)}</span><span class="verified">✓ verified</span></div>
             <div class="cond-badge cond-${escapeHTML(p.condition || 'used_good')}">${escapeHTML({new:'✦ New',used_like_new:'★ Like new',used_good:'◎ Good'}[p.condition]||'◎ Good')}</div>
             <div class="location">${escapeHTML(p.location || "Zambia")} · ${escapeHTML(p.seller)}</div>
-            <div style="margin-top:9px">
-              <button type="button" class="button ghost" style="padding:8px 4px;font-size:12px;width:100%" onclick="viewProduct('${escapeHTML(String(p.id))}')">👁 View Details</button>
+            ${p.description ? `<p style="font-size:12px;color:var(--muted);line-height:1.45;margin:8px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${escapeHTML(p.description)}</p>` : ""}
+            <div style="margin-top:10px;display:flex;flex-direction:column;gap:7px;">
+              <button type="button" class="button ghost" style="padding:9px 8px;font-size:12px;width:100%;font-weight:800;border:1px solid var(--green);" onclick="viewProduct('${escapeHTML(String(p.id))}')">More Details →</button>
+              <button type="button" class="button" style="width:100%;padding:9px" onclick="addToCart('${escapeHTML(String(p.id))}', this)">Add to cart</button>
             </div>
-            <button type="button" class="button" style="width:100%;margin-top:7px;padding:9px" onclick="addToCart('${escapeHTML(String(p.id))}', this)">Add to cart</button>
           </div>
         </article>`).join("") : '<div class="empty" style="grid-column:1/-1;">No finds match that search yet.<br /><button class="button ghost" style="margin-top:14px" onclick="clearSearch()">Clear search</button></div>';
     }

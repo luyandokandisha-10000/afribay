@@ -128,6 +128,8 @@ async function runTestSuite() {
   assert(indexHtml.includes('window.switchGuideTab'), 'switchGuideTab exported to window');
   assert(!indexHtml.includes('id="subscriptionModal"'), 'Subscription modal removed from HTML');
   assert(!indexHtml.includes('id="contactModal"'), 'Message Store Owner contact modal removed from HTML');
+  assert(!indexHtml.includes('<div class="hero">'), 'Front page hero app description removed so products show immediately');
+  assert(indexHtml.includes('More Details →'), 'Product cards include More Details button');
   assert(indexHtml.includes('hydrateStaticCatalog()'), 'hydrateStaticCatalog invoked at page startup');
   assert(fs.existsSync(path.join(__dirname, 'catalog.json')), 'catalog.json public storefront catalog file exists');
 
