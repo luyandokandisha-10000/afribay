@@ -97,7 +97,7 @@ async function runTestSuite() {
     'catalogSyncCodeInput', 'applySyncCodeBtn', 'uploadCatalogJsonFile',
     'cloudStatusBox', 'cloudStatusBadge', 'cloudStatusDetail', 'pushLocalToCloudBtn',
     'publishGithubCatalogBtn', 'topStoreAdminBtn', 'publisherDeviceLockBanner',
-    'resetStoreDataBtn', 'resetAllProductsBtn'
+    'resetStoreDataBtn', 'resetAllProductsBtn', 'homeSyncBtn'
   ];
 
   for (const id of requiredElementIds) {
@@ -122,6 +122,9 @@ async function runTestSuite() {
   assert(indexHtml.includes('window.resetStoreAndListings'), 'resetStoreAndListings exported to window');
   assert(indexHtml.includes('window.confirmDeleteProduct'), 'confirmDeleteProduct exported to window');
   assert(indexHtml.includes('window.confirmDeleteShop'), 'confirmDeleteShop exported to window');
+  assert(indexHtml.includes('window.syncStorefrontNow'), 'syncStorefrontNow exported to window');
+  assert(indexHtml.includes('window.BILA_CONFIG'), 'BILA_CONFIG exported to window');
+  assert(indexHtml.includes('window.afriBayBila'), 'afriBayBila exported to window');
   assert(indexHtml.includes('hydrateStaticCatalog()'), 'hydrateStaticCatalog invoked at page startup');
   assert(fs.existsSync(path.join(__dirname, 'catalog.json')), 'catalog.json public storefront catalog file exists');
 
@@ -164,6 +167,11 @@ async function runTestSuite() {
   assert(firestoreCode.includes('export async function createOrder'), 'src/firestore.js exports createOrder');
   assert(firestoreCode.includes('delivery_lat:') && firestoreCode.includes('delivery_lng:'), 'createOrder schema persists delivery_lat & delivery_lng');
   assert(firestoreCode.includes('export async function createVideoAd'), 'src/firestore.js exports createVideoAd');
+  assert(firestoreCode.includes('export async function loadAllShops'), 'src/firestore.js exports loadAllShops');
+  assert(fs.existsSync(path.join(__dirname, 'src', 'bila.js')), 'src/bila.js Bila payment module exists');
+  const bilaCode = fs.readFileSync(path.join(__dirname, 'src', 'bila.js'), 'utf8');
+  assert(bilaCode.includes('export const BILA_CONFIG'), 'src/bila.js exports BILA_CONFIG');
+  assert(bilaCode.includes('export async function initiateBilaMobileMoneyPayment'), 'src/bila.js exports initiateBilaMobileMoneyPayment');
 
   // ----------------------------------------------------
   // TEST SECTION 3: Flutter Module Structure & Classes

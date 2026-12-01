@@ -3,7 +3,7 @@
 // Offline resiliency, shell caching, and instant startup
 // ─────────────────────────────────────────────────────────────
 
-const CACHE_NAME = 'afribay-cache-v2.7';
+const CACHE_NAME = 'afribay-cache-v3.0';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -13,7 +13,8 @@ const STATIC_ASSETS = [
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
   './src/firebase.js',
-  './src/firestore.js'
+  './src/firestore.js',
+  './src/bila.js'
 ];
 
 // Install: Cache static application shell & skip waiting

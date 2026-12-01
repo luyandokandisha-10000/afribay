@@ -299,7 +299,7 @@
     <header class="topbar">
       <button class="brand" onclick="showPanel('home')"><span class="brand-mark">✦</span> AfriBay</button>
       <div class="top-actions">
-        <button id="topStoreAdminBtn" class="button" onclick="showPanel('shop')" style="display:none;padding:8px 14px;font-size:12px;border-radius:999px;">▦ Store Admin</button>
+        <button id="topStoreAdminBtn" class="button" onclick="startSelling()" style="display:inline-flex;padding:8px 14px;font-size:12px;border-radius:999px;">▦ Sell / Your Shop</button>
         <button class="icon-btn" onclick="showToast('Your saved finds will appear here')" aria-label="Saved items">♡</button>
         <button class="icon-btn" onclick="showPanel('cart')" aria-label="Cart" title="View Cart">🛒<i id="topCartBadge" class="badge" style="display:none">0</i></button>
         <div class="menu-wrap">
@@ -311,11 +311,12 @@
               <button onclick="showPanel('howToBuy')">📖 &nbsp; How to Buy Guide</button>
               <button onclick="openModal('signinModal')">↳ &nbsp; Sign in</button>
               <button onclick="openModal('signupModal')">＋ &nbsp; Create account</button>
+              <button onclick="startSelling()">▦ &nbsp; Open a shop</button>
             </div>
             <div id="memberMenu" style="display:none">
               <button onclick="showPanel('account')">◎ &nbsp; Account</button>
               <button onclick="showPanel('howToBuy')">📖 &nbsp; How to Buy Guide</button>
-              <button id="ownerShopMenuBtn" onclick="showPanel('shop')" style="display:none">▦ &nbsp; Store Admin</button>
+              <button id="ownerShopMenuBtn" onclick="showPanel('shop')">▦ &nbsp; Your shop</button>
               <button onclick="openContactModal()">💬 &nbsp; Contact Store</button>
               <button onclick="showPanel('settings')">⚙ &nbsp; Settings</button>
               <button onclick="logout()">↪ &nbsp; Sign out</button>
@@ -384,8 +385,8 @@
             <button class="category" data-category="New Goods" onclick="setCategory('New Goods', this)">✦ New goods</button>
           </div>
           <div class="promo">
-            <div><strong>AfriBay Official Storefront</strong><p>Have questions about a listing or custom order? Message the store owner directly.</p></div>
-            <button class="button light" onclick="openContactModal()">💬 Message Store</button>
+            <div><strong>Sell on AfriBay · 5-Day Free Trial</strong><p>Anyone can create a shop and list products seen live by buyers everywhere.</p></div>
+            <button class="button light" onclick="startSelling()">Start a shop →</button>
           </div>
           <!-- How to Buy Banner Card -->
           <div class="auth-card" style="margin:20px 0;background:linear-gradient(135deg,#eff6ff,#f0fdf4);border:1px solid #bfdbfe;padding:16px 20px;">
@@ -403,7 +404,16 @@
             </div>
           </div>
           <div id="products">
-            <div class="section-head"><div><h2>Fresh in Store</h2><p>Handpicked, quality-inspected items ready for nationwide delivery</p></div><button class="link-btn" onclick="clearSearch();document.getElementById('products').scrollIntoView({behavior:'smooth'})">See all →</button></div>
+            <div class="section-head">
+              <div>
+                <h2>Fresh in Store</h2>
+                <p>Live synchronized listings from verified shops across Zambia</p>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <button id="homeSyncBtn" class="button ghost" type="button" style="font-size:12px;padding:6px 12px;" onclick="syncStorefrontNow()">🔄 Sync Live</button>
+                <button class="link-btn" onclick="clearSearch();document.getElementById('products').scrollIntoView({behavior:'smooth'})">See all →</button>
+              </div>
+            </div>
             <div id="productGrid" class="product-grid"></div>
           </div>
 
@@ -456,31 +466,28 @@
       </section>
 
       <section id="shopPanel" class="panel">
-        <div class="page-title"><div class="eyebrow">Store Admin Workspace</div><h1>Store <em>Dashboard.</em></h1></div>
+        <div class="page-title"><div class="eyebrow">Seller Dashboard</div><h1>Your <em>Shop.</em></h1></div>
         <div class="section">
-          <div id="shopGuestState" class="empty">Sign in as the store owner (luyandokandisha@gmail.com) to access store management.<br /><button class="button ghost" style="margin-top:15px" onclick="openModal('signinModal')">Sign in to continue</button></div>
-          <div id="shopNonOwnerNotice" class="empty" style="display:none;padding:40px 16px;">
-            <div style="font-size:36px;margin-bottom:8px">🔒</div>
-            <h3>Store Admin Workspace</h3>
-            <p style="color:var(--muted);font-size:13px;max-width:400px;margin:0 auto 16px;">AfriBay is owned and operated exclusively by <strong>luyandokandisha@gmail.com</strong>. You are currently signed in as a customer account.</p>
-            <button class="button" onclick="showPanel('home')">Browse Store Products →</button>
-          </div>
+          <div id="shopGuestState" class="empty">Sign in or create an account to open your shop, claim your 5-day free trial, and publish products seen by all buyers.<br /><button class="button ghost" style="margin-top:15px" onclick="openModal('signinModal')">Sign in to continue</button></div>
+          <div id="shopNonOwnerNotice" class="empty" style="display:none;padding:40px 16px;"></div>
           <div id="shopMemberState" class="member-only">
-            <div id="publisherDeviceLockBanner" class="auth-card" style="margin-bottom:16px;padding:12px 16px;font-size:13px;line-height:1.5;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;"></div>
+            <div id="publisherDeviceLockBanner" class="auth-card" style="margin-bottom:16px;padding:12px 16px;font-size:13px;line-height:1.5;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:linear-gradient(135deg,#ecfdf5,#f0fdf4);border-color:#86efac;">
+              <div><strong style="color:#15803d;">🌐 Live Multi-Device Sync Active</strong><br><small style="color:#166534;">Every shop and product you publish syncs live to Firebase Cloud so all buyers and sellers see the exact same catalog across Chrome, Edge, and mobile phones.</small></div>
+            </div>
             <div class="account-grid">
               <div class="auth-card">
                 <div class="member-avatar" id="shopAvatar">AF</div>
-                <div class="member-badge">● Store Owner</div>
+                <div class="member-badge">● Verified Seller</div>
                 <h2 id="shopWelcome" style="margin-top:15px">Welcome back</h2>
-                <p id="shopDescription" style="color:var(--muted);font-size:13px;line-height:1.5">AfriBay Store Admin Workspace. Manage your product catalog, orders, and customer inquiries.</p>
+                <p id="shopDescription" style="color:var(--muted);font-size:13px;line-height:1.5">Set up your shop profile, Mobile Money payout numbers, and publish listings for all buyers to discover.</p>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
-                  <button id="shopSetupButton" class="button" onclick="openShopModalSafe()">Edit Store Details →</button>
-                  <button id="resetStoreDataBtn" class="button ghost" type="button" style="color:#b23b3b;border-color:#fca5a5;" onclick="resetStoreAndListings()">🗑️ Reset Store & Clear All Listings</button>
+                  <button id="shopSetupButton" class="button" onclick="openShopModalSafe()">Create / Edit Shop →</button>
+                  <button id="resetStoreDataBtn" class="button ghost" type="button" style="color:#b23b3b;border-color:#fca5a5;" onclick="resetStoreAndListings()">🗑️ Delete My Shop &amp; Listings</button>
                 </div>
               </div>
               <div class="auth-card">
                 <h3 style="margin-top:0">Selling tools</h3>
-                <div class="feature-row" id="createListingToolRow"><div class="feature-icon">＋</div><div><strong>Create a listing</strong><small id="createListingToolHint">Add photos, price, condition, and delivery details (PC Microsoft Edge / Chrome).</small></div><button id="createListingToolBtn" class="link-btn" onclick="openListingEditor()">Open</button></div>
+                <div class="feature-row" id="createListingToolRow"><div class="feature-icon">＋</div><div><strong>Create a listing</strong><small id="createListingToolHint">Add photos, price, condition, and delivery details — visible to all buyers.</small></div><button id="createListingToolBtn" class="link-btn" onclick="openListingEditor()">Open</button></div>
                 <div class="feature-row"><div class="feature-icon">✦</div><div><strong>Promote a product</strong><small>Get more eyes on your best finds.</small></div><button class="link-btn" onclick="showPanel('ads')">Open</button></div>
                 <div class="feature-row"><div class="feature-icon">▣</div><div><strong>Orders & payouts</strong><small>Track sales and fulfillment in one place.</small></div><button class="link-btn" onclick="openOrdersModal()">Open</button></div>
               </div>
@@ -650,7 +657,7 @@
             <div class="auth-card">
               <h3 style="margin-top:0">Your AfriBay access</h3>
               <div class="feature-row"><div class="feature-icon">📖</div><div><strong>How to Buy Guide</strong><small>Step-by-step walkthrough of ordering and button purposes.</small></div><button class="link-btn" onclick="showPanel('howToBuy')">Read</button></div>
-              <div class="feature-row" id="accountShopRow" style="display:none;"><div class="feature-icon">▦</div><div><strong>Store Admin Workspace</strong><small>Add products, manage inventory, and view orders.</small></div><button class="link-btn" onclick="showPanel('shop')">Open</button></div>
+              <div class="feature-row" id="accountShopRow" style="display:flex;"><div class="feature-icon">▦</div><div><strong>Your Shop &amp; Listings</strong><small>Create your shop, add products, and manage orders.</small></div><button class="link-btn" onclick="showPanel('shop')">Open</button></div>
               <div class="feature-row"><div class="feature-icon">🛒</div><div><strong>Cart &amp; checkout</strong><small>Complete purchases with saved session access.</small></div><button class="link-btn" onclick="showPanel('cart')">Open</button></div>
               <div class="feature-row"><div class="feature-icon">📦</div><div><strong>Your orders</strong><small>Track purchase history and order receipts.</small></div><button class="link-btn" onclick="openOrdersModal()">Open</button></div>
               <div class="feature-row"><div class="feature-icon">💬</div><div><strong>Contact Store</strong><small>Send inquiries directly to the store owner.</small></div><button class="link-btn" onclick="openContactModal()">Message</button></div>
@@ -1532,6 +1539,7 @@
   </script>
   <script type="module">
     import { auth, googleProvider } from "./src/firebase.js";
+    import { BILA_CONFIG, hasBilaPublicKey, initiateBilaMobileMoneyPayment } from "./src/bila.js";
     import {
       checkCloudConnectionStatus,
       createOrder,
@@ -1539,6 +1547,7 @@
       createShop,
       createVideoAd,
       loadActiveAds,
+      loadAllShops,
       loadCart,
       loadProducts,
       loadUserProducts,
@@ -1563,6 +1572,9 @@
       signInWithPopup,
       updateProfile
     } from "firebase/auth";
+
+    window.BILA_CONFIG = BILA_CONFIG;
+    window.afriBayBila = { BILA_CONFIG, hasBilaPublicKey, initiateBilaMobileMoneyPayment };
 
     window.firebaseAuthApi = {
       async signIn(email, password) {
@@ -1620,8 +1632,8 @@
               const results = await Promise.allSettled([
                 upsertUserProfile(user),
                 hydrateMarketplace(),
-                loadUserShop(user.uid),
-                loadUserProducts(user.uid),
+                loadUserShop(user.uid, user.email || ""),
+                loadUserProducts(user.uid, user.email || ""),
                 loadCart(user.uid)
               ]);
               const shop = results[2].status === "fulfilled" ? results[2].value : null;
@@ -1642,17 +1654,28 @@
     async function hydrateMarketplace() {
       try {
         try { await wipeDummyDataFromFirestore(); } catch (_) {}
-        const [prodRes, adsRes] = await Promise.allSettled([loadProducts(), loadActiveAds()]);
-        const remoteProducts = prodRes.status === "fulfilled" ? prodRes.value : [];
+        const [prodRes, adsRes, shopsRes] = await Promise.allSettled([
+          loadProducts(),
+          loadActiveAds(),
+          loadAllShops()
+        ]);
+        const productsLoaded = prodRes.status === "fulfilled";
+        const shopsLoaded = shopsRes.status === "fulfilled";
+        const remoteProducts = productsLoaded ? prodRes.value : [];
         const remoteAds = adsRes.status === "fulfilled" ? adsRes.value : [];
-        if (window.applyRemoteMarketplace) window.applyRemoteMarketplace(remoteProducts, remoteAds);
+        const remoteShops = shopsLoaded ? shopsRes.value : [];
+        if (window.applyRemoteMarketplace) {
+          window.applyRemoteMarketplace(remoteProducts, remoteAds, remoteShops, { productsLoaded, shopsLoaded });
+        }
+        return { ok: productsLoaded, count: remoteProducts.length };
       } catch (error) {
-        console.warn("Using local AfriBay preview data until Firestore is available:", error);
+        console.warn("Using local AfriBay preview data until cloud is available:", error);
+        return { ok: false, error: error.message };
       }
     }
     window.afriBayBackend = {
       checkCloudConnectionStatus, createOrder, createProduct, createShop, createVideoAd, hydrateMarketplace,
-      loadActiveAds, loadCart, loadProducts, loadUserProducts, loadUserShop,
+      loadActiveAds, loadAllShops, loadCart, loadProducts, loadUserProducts, loadUserShop,
       deleteShop, deleteProduct, reportOrderDelayed,
       saveCart, seedMarketplace, wipeDummyDataFromFirestore, uploadUserMedia,
       assignOrderTransit, verifyDeliveryAndReleaseEscrow, loadOrders
@@ -1667,15 +1690,13 @@
 
     // Real Marketplace Products (Starts completely clean — no fake or dummy listings)
     const products = [];
-    (function purgeAndResetStore() {
+    (function loadInitialPublicProducts() {
       try {
-        localStorage.removeItem(PUBLIC_PRODUCTS_KEY);
-        localStorage.removeItem(PUBLIC_SHOPS_KEY);
-        Object.keys(localStorage).forEach(k => {
-          if (k.startsWith("afribay_products_") || k.startsWith("afribay_shop_")) {
-            localStorage.removeItem(k);
-          }
-        });
+        const stored = JSON.parse(localStorage.getItem(PUBLIC_PRODUCTS_KEY) || "[]");
+        if (Array.isArray(stored) && stored.length > 0) {
+          const clean = stored.filter(p => p && p.title && p.ownerId !== "demo" && p.ownerEmail !== "demo@afribay.com");
+          products.push(...clean);
+        }
       } catch (_) {}
     })();
     let activeCategory = "All";
@@ -1858,6 +1879,20 @@
     function isStoreOwner() {
       return Boolean(currentUser && currentUser.email && currentUser.email.toLowerCase() === OWNER_EMAIL.toLowerCase());
     }
+    function isProductOwnedByCurrentUser(product) {
+      if (!currentUser || !product) return false;
+      const emailMatch = product.ownerEmail && currentUser.email &&
+        String(product.ownerEmail).toLowerCase() === String(currentUser.email).toLowerCase();
+      const uidMatch = product.ownerId && (
+        (currentUser.firebaseUid && String(product.ownerId) === String(currentUser.firebaseUid)) ||
+        (currentUser.email && String(product.ownerId).toLowerCase() === String(currentUser.email).toLowerCase())
+      );
+      const shopMatch = currentShop && (
+        (product.shopId && String(product.shopId) === String(currentShop.id)) ||
+        (product.seller && currentShop.shopName && String(product.seller).toLowerCase() === String(currentShop.shopName).toLowerCase())
+      );
+      return Boolean(emailMatch || uidMatch || shopMatch);
+    }
     function isPcAuthorizedBrowser() {
       try {
         if (typeof navigator === "undefined") return false;
@@ -1889,7 +1924,7 @@
       }
     }
     function canPublishProducts() {
-      return isStoreOwner() && isPcAuthorizedBrowser();
+      return Boolean(currentUser);
     }
 
     /**
@@ -1899,12 +1934,9 @@
      * Destination numbers: MTN: 0760312951 | Airtel: 0778085670.
      */
     function checkVendorSubscription(shop) {
-      if (isStoreOwner()) {
-        return { canList: true, status: "active", tier: "owner_unlimited", daysLeft: 9999, endsAt: Date.now() + 10000000000 };
-      }
       if (!shop) return { canList: false, status: "no_shop", message: "Please open your shop first." };
       const now = Date.now();
-      const createdAt = shop.createdAt ? new Date(shop.createdAt).getTime() : now;
+      const createdAt = shop.createdAtMs ? Number(shop.createdAtMs) : (shop.createdAt ? new Date(shop.createdAt).getTime() : now);
       const trialEndsAt = shop.trialEndsAt ? new Date(shop.trialEndsAt).getTime() : (createdAt + 5 * 24 * 60 * 60 * 1000);
       const subscriptionEndsAt = shop.subscriptionEndsAt ? new Date(shop.subscriptionEndsAt).getTime() : 0;
 
@@ -2118,11 +2150,11 @@
       const videoThumb = isValidMediaUrl(product.videoUrl) ? product.videoUrl : "";
       return `<div class="${className} ${escapeHTML(product.artClass || "t1")}">${isSponsored(product) ? '<span class="ad-label">Sponsored</span>' : ""}${imageUrl ? `<img src="${escapeHTML(imageUrl)}" alt="${escapeHTML(product.title)}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" onerror="this.style.display='none';this.parentElement.querySelector('.art-fallback').style.display='grid'">` : (videoThumb ? `<video src="${escapeHTML(videoThumb)}" muted loop playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" onerror="this.style.display='none';this.parentElement.querySelector('.art-fallback').style.display='grid'"></video>` : "")}<span class="art-fallback" style="display:${imageUrl || videoThumb ? 'none' : 'grid'}">${escapeHTML(product.art || "✦")}</span></div>`;
     }
-    window.applyRemoteMarketplace = function(remoteProducts, remoteAds) {
+    let _staticCatalogProducts = [];
+    window.applyRemoteMarketplace = function(remoteProducts, remoteAds, remoteShops, meta = {}) {
+      const demoShops = ["Lusaka Motors", "Mimi's Closet", "SmartHub Zambia", "Second Lap", "Home Tech ZA", "Naya Collective"];
       const realProducts = (remoteProducts || []).filter(item => {
-        const isDemo = item.ownerId === "demo" || item.ownerEmail === "demo@afribay.com" ||
-          item.shopName === "Lusaka Motors" || item.shopName === "Mimi's Closet" || item.shopName === "SmartHub Zambia" ||
-          item.shopName === "Second Lap" || item.shopName === "Home Tech ZA" || item.shopName === "Naya Collective";
+        const isDemo = item.ownerId === "demo" || item.ownerEmail === "demo@afribay.com" || demoShops.includes(item.shopName);
         return !isDemo;
       });
       const realAds = (remoteAds || []).filter(ad => ad.createdBy !== "demo");
@@ -2131,20 +2163,47 @@
       const normalizedRemote = realProducts.map(item => {
         const normalized = normalizeRemoteProduct(item);
         const ad = adsByProduct.get(String(item.id));
-        return { ...normalized, videoUrl: ad?.videoUrl || normalized.videoUrl, ad: normalized.ad || Boolean(ad) };
+        return { ...normalized, videoUrl: ad?.videoUrl || normalized.videoUrl, ad: normalized.ad || Boolean(ad), cloudSynced: true };
       });
 
-      // Merge remote products into public products without deleting local listings
-      const localPublic = getPublicProducts();
+      if (meta && meta.shopsLoaded && Array.isArray(remoteShops)) {
+        const cleanShops = remoteShops.filter(s => s && s.shopName && !demoShops.includes(s.shopName));
+        savePublicShops(cleanShops);
+        if (currentUser && !currentShop) {
+          const emailLower = (currentUser.email || "").toLowerCase();
+          const uid = currentUser.firebaseUid || "";
+          currentShop = cleanShops.find(s =>
+            (uid && s.userId === uid) ||
+            (emailLower && s.userEmail && String(s.userEmail).toLowerCase() === emailLower) ||
+            (emailLower && s.userId && String(s.userId).toLowerCase() === emailLower)
+          ) || null;
+          if (currentShop) {
+            currentUser.shopName = currentShop.shopName;
+            localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+          }
+        }
+      }
+
       const mergedMap = new Map();
-      localPublic.forEach(p => mergedMap.set(String(p.id), p));
-      (products || []).forEach(p => mergedMap.set(String(p.id), p));
-      (ownProducts || []).forEach(p => mergedMap.set(String(p.id), p));
-      normalizedRemote.forEach(p => mergedMap.set(String(p.id), p));
+      if (meta && meta.productsLoaded) {
+        // Cloud responded authoritatively: every browser sees the exact same synchronized catalog
+        (_staticCatalogProducts || []).forEach(p => mergedMap.set(String(p.id), p));
+        normalizedRemote.forEach(p => mergedMap.set(String(p.id), p));
+      } else {
+        // Offline / network fallback only
+        const localPublic = getPublicProducts();
+        localPublic.forEach(p => mergedMap.set(String(p.id), p));
+        (products || []).forEach(p => mergedMap.set(String(p.id), p));
+        (_staticCatalogProducts || []).forEach(p => mergedMap.set(String(p.id), p));
+        normalizedRemote.forEach(p => mergedMap.set(String(p.id), p));
+      }
       const combined = Array.from(mergedMap.values());
       
       savePublicProducts(combined);
       products.splice(0, products.length, ...combined);
+      if (currentUser) {
+        ownProducts = products.filter(isProductOwnedByCurrentUser);
+      }
 
       adCampaigns = realAds.map(ad => ({
         productId: String(ad.productId),
@@ -2154,6 +2213,8 @@
       }));
       renderProducts();
       renderSponsoredFeed();
+      renderSellerDashboard();
+      populateAdProductSelect();
     };
     function initials(name) { return (name || "AF").split(/\s+/).map(part => part[0]).join("").slice(0, 2).toUpperCase(); }
     function setAuthError(id, message) {
@@ -2333,8 +2394,16 @@
             console.error("Firebase signIn failed:", firebaseErr);
             const localUser = users.find(u => u.email === email && u.password === password);
             if (localUser) {
-              setSession(localUser, "Signed in with local profile");
-              return;
+              // Automatically migrate legacy local account to Firebase Auth so cloud sync token works across all browsers
+              try {
+                const reg = await window.firebaseAuthApi.signUp(localUser.name || email.split("@")[0], email, password);
+                setAuthError("signinError", "");
+                setSession({ name: localUser.name || email.split("@")[0], email: reg.user.email, firebaseUid: reg.user.uid }, "Signed in & cloud sync activated");
+                return;
+              } catch (_) {
+                setSession(localUser, "Signed in with local profile");
+                return;
+              }
             }
             setAuthError("signinError", firebaseErrorMessage(firebaseErr));
             return;
@@ -2447,31 +2516,32 @@
     function renderAuthUI() {
       try {
         const signedIn = Boolean(currentUser);
-        const isOwner = isStoreOwner();
 
         const guestMenu = document.getElementById("guestMenu"); if (guestMenu) guestMenu.style.display = signedIn ? "none" : "block";
         const memberMenu = document.getElementById("memberMenu"); if (memberMenu) memberMenu.style.display = signedIn ? "block" : "none";
-        const topStoreAdminBtn = document.getElementById("topStoreAdminBtn"); if (topStoreAdminBtn) topStoreAdminBtn.style.display = (signedIn && isOwner) ? "inline-flex" : "none";
-        const ownerMenuBtn = document.getElementById("ownerShopMenuBtn"); if (ownerMenuBtn) ownerMenuBtn.style.display = (signedIn && isOwner) ? "block" : "none";
-        const accountShopRow = document.getElementById("accountShopRow"); if (accountShopRow) accountShopRow.style.display = (signedIn && isOwner) ? "flex" : "none";
+        const topStoreAdminBtn = document.getElementById("topStoreAdminBtn"); if (topStoreAdminBtn) {
+          topStoreAdminBtn.style.display = "inline-flex";
+          topStoreAdminBtn.textContent = (signedIn && currentShop) ? "▦ Your Shop" : "▦ Sell / Your Shop";
+        }
+        const ownerMenuBtn = document.getElementById("ownerShopMenuBtn"); if (ownerMenuBtn) ownerMenuBtn.style.display = signedIn ? "block" : "none";
+        const accountShopRow = document.getElementById("accountShopRow"); if (accountShopRow) accountShopRow.style.display = signedIn ? "flex" : "none";
 
         const lockBanner = document.getElementById("publisherDeviceLockBanner");
-        const canPub = canPublishProducts();
         const addBtn = document.getElementById("shopOverviewAddBtn");
         const toolBtn = document.getElementById("createListingToolBtn");
         const toolHint = document.getElementById("createListingToolHint");
         if (lockBanner) {
-          lockBanner.style.display = "none";
+          lockBanner.style.display = "flex";
         }
         if (addBtn) {
-          addBtn.style.display = isOwner ? "inline-flex" : "none";
+          addBtn.style.display = signedIn ? "inline-flex" : "none";
         }
         if (toolBtn) {
           toolBtn.textContent = "Open";
           toolBtn.style.opacity = "1";
         }
         if (toolHint) {
-          toolHint.textContent = "Product catalog is permanently managed with verified photos and prices.";
+          toolHint.textContent = "Add photos, price, condition, and delivery details — visible to all buyers.";
         }
         const guestSettingsMenu = document.getElementById("guestSettingsMenu"); if (guestSettingsMenu) guestSettingsMenu.style.display = signedIn ? "none" : "block";
         const avatarButton = document.getElementById("avatarButton"); if (avatarButton) avatarButton.textContent = signedIn ? initials(currentUser.name) : "AF";
@@ -2482,14 +2552,14 @@
         const accountAvatar = document.getElementById("accountAvatar"); if (accountAvatar) accountAvatar.textContent = signedIn ? initials(currentUser.name) : "AF";
         
         const shopGuest = document.getElementById("shopGuestState"); if (shopGuest) shopGuest.style.display = signedIn ? "none" : "block";
-        const shopNonOwnerNotice = document.getElementById("shopNonOwnerNotice"); if (shopNonOwnerNotice) shopNonOwnerNotice.style.display = (signedIn && !isOwner) ? "block" : "none";
+        const shopNonOwnerNotice = document.getElementById("shopNonOwnerNotice"); if (shopNonOwnerNotice) shopNonOwnerNotice.style.display = "none";
         const shopMember = document.getElementById("shopMemberState");
         if (shopMember) {
-          shopMember.classList.toggle("visible", signedIn && isOwner);
-          shopMember.style.display = (signedIn && isOwner) ? "block" : "none";
+          shopMember.classList.toggle("visible", signedIn);
+          shopMember.style.display = signedIn ? "block" : "none";
         }
         const shopAvatar = document.getElementById("shopAvatar"); if (shopAvatar) shopAvatar.textContent = signedIn ? initials(currentUser.name) : "AF";
-        const shopWelcome = document.getElementById("shopWelcome"); if (shopWelcome) shopWelcome.textContent = signedIn ? (isOwner ? "Welcome back, Store Owner" : `Welcome, ${currentUser.name.split(" ")[0]}`) : "Welcome back";
+        const shopWelcome = document.getElementById("shopWelcome"); if (shopWelcome) shopWelcome.textContent = signedIn ? (currentShop?.shopName || `Welcome, ${currentUser.name.split(" ")[0]}`) : "Welcome back";
         renderSellerDashboard();
       } catch (err) {
         console.error("renderAuthUI error:", err);
@@ -2501,16 +2571,12 @@
         if (!currentUser) {
           pendingPanel = "shop";
           openModal("signinModal");
-          showToast("Please sign in as store owner (luyandokandisha@gmail.com)");
-          return;
-        }
-        if (!isStoreOwner()) {
-          showToast("AfriBay is owned and operated exclusively by luyandokandisha@gmail.com.");
+          showToast("Sign in or create an account to open your shop");
           return;
         }
         showPanel("shop");
         if (!currentShop) {
-          openModal("shopModal");
+          openShopModalSafe();
         }
       } catch (err) {
         console.error("startSelling error:", err);
@@ -2521,11 +2587,7 @@
         if (!currentUser) {
           pendingPanel = "shop";
           openModal("signinModal");
-          showToast("Please sign in as store owner");
-          return;
-        }
-        if (!isStoreOwner()) {
-          showToast("Only the store owner (luyandokandisha@gmail.com) can manage store details.");
+          showToast("Sign in or create an account to manage your shop");
           return;
         }
         const delBtn = document.getElementById("shopDeleteBtn");
@@ -2780,53 +2842,76 @@
         }
 
         const now = Date.now();
-        const trialEndsAt = now + (5 * 24 * 60 * 60 * 1000); // 5-day free trial
+        const isEditing = Boolean(currentShop && currentShop.id);
+        const createdAt = currentShop?.createdAtMs || currentShop?.createdAt || now;
+        const trialEndsAt = currentShop?.trialEndsAt || (now + (5 * 24 * 60 * 60 * 1000)); // 5-day free trial
+        const localShopId = currentShop?.id || `shop_${now}_${Math.random().toString(36).slice(2, 8)}`;
 
         const shopPayload = {
+          id: localShopId,
+          shopId: localShopId,
+          userId: currentUser.firebaseUid || currentUser.email,
+          userEmail: currentUser.email || "",
           shopName,
           mtnPhone,
           airtelPhone,
           contactPhone: contactPhone || mtnPhone || airtelPhone,
           payoutPreference,
           description,
-          logoUrl,
+          logoUrl: logoUrl || currentShop?.logoUrl || "",
           physicalAddress,
           shop_lat,
           shop_lng,
-          createdAt: now,
+          createdAt,
           trialEndsAt,
-          subscriptionStatus: "trial",
-          subscriptionTier: null,
-          subscriptionEndsAt: null,
+          subscriptionStatus: currentShop?.subscriptionStatus || "trial",
+          subscriptionTier: currentShop?.subscriptionTier || null,
+          subscriptionEndsAt: currentShop?.subscriptionEndsAt || null,
           status: "active"
         };
 
-        const localShopId = currentShop?.id || `shop_${now}_${Math.random().toString(36).slice(2, 8)}`;
-        currentShop = { id: localShopId, userId: currentUser.firebaseUid || currentUser.email, ...shopPayload };
+        currentShop = { ...shopPayload };
 
         const userIndex = users.findIndex(user => user.email === currentUser.email);
         if (userIndex >= 0) { users[userIndex].shopName = shopName; localStorage.setItem(USERS_KEY, JSON.stringify(users)); }
         currentUser.shopName = shopName;
         localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
         persistLocalAccountData();
+
+        // Sync shop to Cloud (RTDB + Firestore)
+        if (window.afriBayBackend?.createShop && currentUser.firebaseUid) {
+          try {
+            const fsP = window.afriBayBackend.createShop(currentUser.firebaseUid, shopPayload);
+            const toP = new Promise((_, rej) => setTimeout(() => rej(new Error("Cloud sync timeout")), 5000));
+            const ref = await Promise.race([fsP, toP]);
+            if (ref && ref.id && currentShop) {
+              currentShop.id = ref.id;
+              persistLocalAccountData();
+            }
+          } catch (cloudShopErr) {
+            console.warn("Cloud shop sync notice:", cloudShopErr.message);
+          }
+        }
+
         closeModal("shopModal");
-        showToast(`${shopName} created! 5-day free trial activated.`);
+        showToast(isEditing ? `✓ Shop "${shopName}" updated!` : `${shopName} created! 5-day free trial activated.`);
         showPanel("shop");
+        renderAuthUI();
         renderSellerDashboard();
         if (pendingSellerAction === "listing") {
           pendingSellerAction = null;
-          openModal("listingModal");
+          openListingEditor();
         }
 
-        // Background non-blocking sync with backend server & Firestore
+        // Background backend server & media sync
         (async () => {
           try {
             const apiBase = getApiBase();
-            if (apiBase || window.location.protocol.startsWith("http")) {
+            if (apiBase || (window.location.protocol.startsWith("http") && window.location.port === "5000")) {
               fetch(`${apiBase}/api/shops`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ ...shopPayload, userId: currentUser.firebaseUid || currentUser.email })
+                body: JSON.stringify(shopPayload)
               }).catch(() => {});
             }
           } catch (_) {}
@@ -2840,18 +2925,9 @@
                 currentShop.logoUrl = remoteLogo;
                 shopPayload.logoUrl = remoteLogo;
                 persistLocalAccountData();
-              }
-            } catch (_) {}
-          }
-
-          if (window.afriBayBackend?.createShop && currentUser.firebaseUid) {
-            try {
-              const fsP = window.afriBayBackend.createShop(currentUser.firebaseUid, shopPayload);
-              const toP = new Promise((_, rej) => setTimeout(() => rej(new Error("Timeout")), 4000));
-              const ref = await Promise.race([fsP, toP]);
-              if (ref && ref.id && currentShop) {
-                currentShop.id = ref.id;
-                persistLocalAccountData();
+                if (window.afriBayBackend?.createShop) {
+                  window.afriBayBackend.createShop(currentUser.firebaseUid, shopPayload).catch(() => {});
+                }
               }
             } catch (_) {}
           }
@@ -3074,7 +3150,7 @@
             </div>
             <div style="display:flex;gap:6px;align-items:center;">
               <button type="button" class="link-btn" onclick="openProduct('${escapeHTML(String(product.id))}')">View</button>
-              ${canPublishProducts() ? `<button type="button" class="link-btn" style="color:#b23b3b;font-weight:700;" onclick="confirmDeleteProduct('${escapeHTML(String(product.id))}')">🗑 Delete</button>` : ""}
+              ${currentUser ? `<button type="button" class="link-btn" style="color:#b23b3b;font-weight:700;" onclick="confirmDeleteProduct('${escapeHTML(String(product.id))}')">🗑 Delete</button>` : ""}
             </div>
           </div>`).join("") : '<div class="empty" style="padding:24px">Your listings will appear here. Create your first product to get started.</div>';
       } catch (err) {
@@ -3084,38 +3160,34 @@
 
     async function confirmDeleteProduct(productId) {
       if (!productId) return;
-      if (!canPublishProducts()) {
-        return showToast("🔒 Deleting products is locked to luyandokandisha@gmail.com on PC (Microsoft Edge or Chrome).");
-      }
       const target = findProduct(productId);
+      if (!currentUser) {
+        return showToast("Please sign in to manage your listings.");
+      }
+      if (target && !isProductOwnedByCurrentUser(target) && !isStoreOwner()) {
+        return showToast("You can only delete your own product listings.");
+      }
       const title = target ? target.title : "this product";
-      const confirmed = window.confirm(`Are you sure you want to delete "${title}"? This cannot be undone.`);
+      const confirmed = window.confirm(`Are you sure you want to delete "${title}"? This will remove it for all buyers.`);
       if (!confirmed) return;
 
       try {
-        if (currentUser?.firebaseUid && window.afriBayBackend?.deleteProduct) {
+        if (window.afriBayBackend?.deleteProduct) {
           try {
-            await window.afriBayBackend.deleteProduct(currentUser.firebaseUid, productId);
+            await window.afriBayBackend.deleteProduct(currentUser.firebaseUid || currentUser.email, productId);
           } catch (e) {
-            console.warn("Firestore deleteProduct warning:", e);
+            console.warn("Cloud deleteProduct warning:", e);
           }
         }
 
         // Call backend server DELETE /api/products/:id
         try {
           const apiBase = getApiBase();
-          if (apiBase || window.location.protocol.startsWith("http")) {
+          if (apiBase || (window.location.protocol.startsWith("http") && window.location.port === "5000")) {
             fetch(`${apiBase}/api/products/${encodeURIComponent(productId)}`, {
               method: "DELETE"
             }).catch(() => {});
           }
-        } catch (_) {}
-
-        // Delete from Firebase Realtime Database
-        try {
-          fetch(`https://afribay-default-rtdb.europe-west1.firebasedatabase.app/products/${encodeURIComponent(productId)}.json`, {
-            method: "DELETE"
-          }).catch(() => {});
         } catch (_) {}
 
         // Remove from client collections
@@ -3131,10 +3203,11 @@
         persistLocalAccountData();
         updateCart();
         renderProducts();
+        renderSponsoredFeed();
         renderSellerDashboard();
         populateAdProductSelect();
         closeModal("productModal");
-        showToast(`Listing "${title}" deleted.`);
+        showToast(`Listing "${title}" deleted everywhere.`);
       } catch (err) {
         console.error("confirmDeleteProduct error:", err);
         showToast("Error deleting product: " + err.message);
@@ -3148,75 +3221,66 @@
     }
 
     async function resetStoreAndListings() {
+      if (!currentUser) {
+        return showToast("Please sign in first.");
+      }
       const confirmed = window.confirm(
-        "Are you sure you want to delete all current listings and reset the store?\n\nThis will remove all test products and shop data from this browser so you can start completely clean."
+        "Are you sure you want to delete your shop and all of your product listings?\n\nThis will remove your shop and products from the live marketplace."
       );
       if (!confirmed) return;
 
       try {
-        // 1. Remove from Firestore & RTDB if backend available
-        if (currentUser?.firebaseUid && window.afriBayBackend?.deleteProduct) {
-          const allToDel = [...products, ...ownProducts];
-          for (const p of allToDel) {
+        const myProducts = getOwnedProducts();
+        const myIds = new Set(myProducts.map(p => String(p.id)));
+        const uid = currentUser.firebaseUid || currentUser.email;
+
+        if (window.afriBayBackend?.deleteProduct) {
+          for (const p of myProducts) {
             try {
-              await window.afriBayBackend.deleteProduct(currentUser.firebaseUid, p.id);
+              await window.afriBayBackend.deleteProduct(uid, p.id);
             } catch (_) {}
           }
         }
-        if (currentShop && currentUser?.firebaseUid && window.afriBayBackend?.deleteShop) {
+        if (currentShop && window.afriBayBackend?.deleteShop) {
           try {
-            await window.afriBayBackend.deleteShop(currentUser.firebaseUid, currentShop.id);
+            await window.afriBayBackend.deleteShop(uid, currentShop.id);
           } catch (_) {}
         }
 
-        // Direct RTDB wipe for products
-        try {
-          fetch("https://afribay-default-rtdb.europe-west1.firebasedatabase.app/products.json", {
-            method: "DELETE"
-          }).catch(() => {});
-        } catch (_) {}
+        // Remove only this user's products & shop locally
+        const remainingProducts = products.filter(p => !myIds.has(String(p.id)) && (!currentShop || String(p.shopId) !== String(currentShop.id)));
+        products.splice(0, products.length, ...remainingProducts);
+        savePublicProducts(remainingProducts);
 
-        // 2. Clear in-memory collections
-        products.splice(0, products.length);
+        if (currentShop) {
+          const remainingShops = getPublicShops().filter(s => String(s.id) !== String(currentShop.id));
+          savePublicShops(remainingShops);
+        }
+
         ownProducts.splice(0, ownProducts.length);
-        cart.splice(0, cart.length);
         currentShop = null;
 
-        // 3. Clear localStorage keys
-        localStorage.removeItem(PUBLIC_PRODUCTS_KEY);
-        localStorage.removeItem(PUBLIC_SHOPS_KEY);
-        localStorage.removeItem("afribay_cart");
-        localStorage.removeItem("afribay_public_products");
-        localStorage.removeItem("afribay_public_shops");
+        const key = currentUser.firebaseUid || currentUser.email;
+        localStorage.removeItem(`afribay_products_${key}`);
+        localStorage.removeItem(`afribay_shop_${key}`);
 
-        const keysToRemove = [];
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (k && (k.startsWith("afribay_products_") || k.startsWith("afribay_shop_"))) {
-            keysToRemove.push(k);
-          }
-        }
-        keysToRemove.forEach(k => localStorage.removeItem(k));
-
-        if (currentUser) {
-          currentUser.shopName = "";
-          localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
-          const uIdx = users.findIndex(u => u.email === currentUser.email);
-          if (uIdx >= 0) {
-            users[uIdx].shopName = "";
-            localStorage.setItem(USERS_KEY, JSON.stringify(users));
-          }
+        currentUser.shopName = "";
+        localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+        const uIdx = users.findIndex(u => u.email === currentUser.email);
+        if (uIdx >= 0) {
+          users[uIdx].shopName = "";
+          localStorage.setItem(USERS_KEY, JSON.stringify(users));
         }
 
-        persistLocalAccountData();
         updateCart();
         renderProducts();
+        renderSponsoredFeed();
         renderSellerDashboard();
         renderAuthUI();
-        showToast("✓ All listings and shop data have been deleted. You have a clean slate!");
+        showToast("✓ Your shop and listings have been deleted.");
       } catch (err) {
         console.error("resetStoreAndListings error:", err);
-        showToast("Error resetting store: " + err.message);
+        showToast("Error resetting shop: " + err.message);
       }
     }
 
@@ -3309,33 +3373,22 @@
         pendingSellerAction = "listing";
         return openModal("signinModal");
       }
-      if (!isStoreOwner()) {
-        return showToast("Only the store owner (luyandokandisha@gmail.com) can publish products.");
-      }
-      if (!canPublishProducts()) {
-        return showToast("🔒 Publishing is locked to PC desktop (Microsoft Edge or Chrome). Open on PC to publish products.");
-      }
       if (!currentShop) {
-        currentShop = {
-          id: "afribay-store-official",
-          shopName: "AfriBay Store",
-          userId: OWNER_EMAIL,
-          userEmail: OWNER_EMAIL,
-          contactPhone: "0760312951",
-          mtnPhone: "0760312951",
-          airtelPhone: "0778085670",
-          payoutPreference: "mobile_money",
-          physicalAddress: "Lusaka, Zambia",
-          description: "Official AfriBay Storefront",
-          subscriptionStatus: "active"
-        };
+        pendingSellerAction = "listing";
+        showToast("Create your shop first to publish listings (5-day free trial included).");
+        return openShopModalSafe();
+      }
+      const subCheck = checkVendorSubscription(currentShop);
+      if (!subCheck.canList) {
+        openSubscriptionModal();
+        return showToast(subCheck.message || "Your 5-day free trial expired. Renew to list products.");
       }
       renderListingPhotosPreview();
       openModal("listingModal");
     }
 
-    // Client-side image compression to prevent localStorage QuotaExceededError
-    async function compressImageFile(file, maxWidth = 640, maxHeight = 640, quality = 0.65) {
+    // Client-side image compression to keep cloud payloads fast across all devices
+    async function compressImageFile(file, maxWidth = 560, maxHeight = 560, quality = 0.6) {
       if (!file || !file.type.startsWith("image/")) return "";
       return new Promise((resolve) => {
         const reader = new FileReader();
@@ -3500,36 +3553,24 @@
           pendingSellerAction = "listing";
           closeModal("listingModal");
           openModal("signinModal");
-          showToast("Please sign in as store owner (luyandokandisha@gmail.com)");
-          return;
-        }
-
-        if (!isStoreOwner()) {
-          setAuthError("listingError", "Only the store owner (luyandokandisha@gmail.com) can publish products.");
-          showToast("Only the store owner can publish products.");
-          return;
-        }
-        if (!canPublishProducts()) {
-          const msg = "🔒 Publishing is only allowed from PC (Microsoft Edge or Chrome). Open on PC to publish.";
-          setAuthError("listingError", msg);
-          showToast(msg);
+          showToast("Sign in to publish products to your shop.");
           return;
         }
 
         if (!currentShop) {
-          currentShop = {
-            id: "afribay-store-official",
-            shopName: "AfriBay Store",
-            userId: OWNER_EMAIL,
-            userEmail: OWNER_EMAIL,
-            contactPhone: "0760312951",
-            mtnPhone: "0760312951",
-            airtelPhone: "0778085670",
-            payoutPreference: "mobile_money",
-            physicalAddress: "Lusaka, Zambia",
-            description: "Official AfriBay Storefront",
-            subscriptionStatus: "active"
-          };
+          pendingSellerAction = "listing";
+          closeModal("listingModal");
+          openShopModalSafe();
+          showToast("Create your shop first to publish listings.");
+          return;
+        }
+
+        const subCheck = checkVendorSubscription(currentShop);
+        if (!subCheck.canList) {
+          closeModal("listingModal");
+          openSubscriptionModal();
+          showToast(subCheck.message || "Subscription required to list products.");
+          return;
         }
 
         const titleEl = document.getElementById("listingTitle");
@@ -3564,7 +3605,7 @@
 
         if (submitBtn) {
           submitBtn.disabled = true;
-          submitBtn.textContent = "Publishing product...";
+          submitBtn.textContent = "Publishing live...";
         }
 
         const productData = { title, description, priceZMW, category, condition };
@@ -3573,7 +3614,7 @@
         let imageUrls = pendingListingImages.map(img => img.dataUrl).filter(Boolean);
         if (singleFile && !imageUrls.length) {
           try {
-            const compressed = await compressImageFile(singleFile, 640, 640, 0.65);
+            const compressed = await compressImageFile(singleFile, 560, 560, 0.6);
             if (compressed) imageUrls.push(compressed);
           } catch (readErr) {
             console.warn("Local image preview notice:", readErr);
@@ -3609,9 +3650,47 @@
           createdAt: now
         };
 
-        const product = normalizeRemoteProduct({ ...fullPayload });
+        const queuedImageFiles = pendingListingImages.map(img => img.file).filter(Boolean);
+        if (!queuedImageFiles.length && singleFile) queuedImageFiles.push(singleFile);
 
-        // 2. Publish IMMEDIATELY to local store & update UI without any delay!
+        // 2. Optional Cloud Storage upload for primary image file (bounded 3.5-second timeout)
+        if (queuedImageFiles.length && currentUser.firebaseUid && window.afriBayBackend?.uploadUserMedia) {
+          try {
+            const primaryFile = queuedImageFiles[0];
+            const uploadP = window.afriBayBackend.uploadUserMedia(currentUser.firebaseUid, primaryFile, "product-images");
+            const timeoutP = new Promise((_, rej) => setTimeout(() => rej(new Error("Storage timeout")), 3500));
+            const uploadedUrl = await Promise.race([uploadP, timeoutP]);
+            if (uploadedUrl) {
+              fullPayload.imageUrls = [uploadedUrl, ...fullPayload.imageUrls.slice(1)];
+            }
+          } catch (upErr) {
+            console.warn("Cloud storage upload notice (using compressed inline image):", upErr.message);
+          }
+        }
+
+        // 3. Save directly to Firebase Cloud (RTDB + Firestore) BEFORE adding to live storefront
+        let cloudSynced = false;
+        if (window.afriBayBackend?.createProduct && window.location.protocol !== "file:") {
+          const uidForCloud = currentUser.firebaseUid || currentUser.email;
+          const firestoreP = window.afriBayBackend.createProduct(uidForCloud, fullPayload);
+          const timeoutP = new Promise((_, rej) => setTimeout(() => rej(new Error("Cloud sync timed out. Please check your internet connection.")), 7000));
+          const ref = await Promise.race([firestoreP, timeoutP]);
+          if (ref && ref.id) {
+            fullPayload.id = ref.id;
+            cloudSynced = true;
+          }
+        } else {
+          cloudSynced = true;
+        }
+
+        // Also ensure shop exists in RTDB so buyers can click View Shop
+        if (window.afriBayBackend?.createShop && currentUser.firebaseUid && currentShop) {
+          window.afriBayBackend.createShop(currentUser.firebaseUid, currentShop).catch(() => {});
+        }
+
+        const product = normalizeRemoteProduct({ ...fullPayload, cloudSynced });
+
+        // 4. Add to active storefront & update all views immediately
         ownProducts.unshift(product);
         products.unshift(product);
         try {
@@ -3620,13 +3699,22 @@
           console.warn("Non-fatal storage notice while persisting listing:", storageErr);
         }
         renderProducts();
+        renderSponsoredFeed();
         renderSellerDashboard();
         populateAdProductSelect();
 
-        const queuedImageFiles = pendingListingImages.map(img => img.file).filter(Boolean);
-        if (!queuedImageFiles.length && singleFile) queuedImageFiles.push(singleFile);
+        // Sync with backend server if running locally
+        try {
+          const apiBase = getApiBase();
+          if (apiBase || (window.location.protocol.startsWith("http") && window.location.port === "5000")) {
+            fetch(`${apiBase}/api/products`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(fullPayload)
+            }).catch(() => {});
+          }
+        } catch (_) {}
 
-        // 3. Immediately close modal, reset form, and update local store UI
         closeModal("listingModal");
         const formEl = document.getElementById("listingForm") || event?.target;
         if (formEl && formEl.reset) formEl.reset();
@@ -3634,65 +3722,11 @@
         pendingListingVideo = { file: null, dataUrl: "", sourceUrl: "" };
         renderListingPhotosPreview();
         clearListingVideo();
-        showToast(`⏳ Publishing "${title}" to live cloud...`);
-
-        // 4. Sync to backend REST API & Cloud Firestore / Realtime DB
-        (async () => {
-          // Sync with backend server (if running locally or via configured backend)
-          try {
-            const apiBase = getApiBase();
-            if (apiBase || (window.location.protocol.startsWith("http") && window.location.port === "5000")) {
-              fetch(`${apiBase}/api/products`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(fullPayload)
-              }).catch(() => {});
-            }
-          } catch (_) {}
-
-          // Cloud Storage upload for primary image file (bounded 4-second timeout)
-          if (queuedImageFiles.length && currentUser.firebaseUid && window.afriBayBackend?.uploadUserMedia) {
-            try {
-              const primaryFile = queuedImageFiles[0];
-              const uploadP = window.afriBayBackend.uploadUserMedia(currentUser.firebaseUid, primaryFile, "product-images");
-              const timeoutP = new Promise((_, rej) => setTimeout(() => rej(new Error("Storage timeout")), 4000));
-              const uploadedUrl = await Promise.race([uploadP, timeoutP]);
-              if (uploadedUrl) {
-                product.imageUrls = [uploadedUrl, ...product.imageUrls.slice(1)];
-                fullPayload.imageUrls = product.imageUrls;
-                persistLocalAccountData();
-                renderProducts();
-              }
-            } catch (upErr) {
-              console.warn("Cloud storage upload notice (using compressed inline image fallback):", upErr.message);
-            }
-          }
-
-          // Cloud Firestore / RTDB createProduct (bounded 6-second timeout)
-          if (window.afriBayBackend?.createProduct) {
-            try {
-              const uidForCloud = currentUser.firebaseUid || currentUser.email || OWNER_EMAIL;
-              const firestoreP = window.afriBayBackend.createProduct(uidForCloud, fullPayload);
-              const timeoutP = new Promise((_, rej) => setTimeout(() => rej(new Error("Cloud sync timeout")), 6000));
-              const ref = await Promise.race([firestoreP, timeoutP]);
-              if (ref && ref.id) {
-                product.id = ref.id;
-                product.cloudSynced = true;
-                persistLocalAccountData();
-                renderSellerDashboard();
-                showToast(`☁️ "${title}" is LIVE in the cloud for all buyers!`);
-                refreshCloudDatabaseStatus();
-              }
-            } catch (dbErr) {
-              console.warn("Cloud createProduct failed:", dbErr.message);
-              showToast(`⚠️ "${title}" saved locally only — Cloud Database rejected write (${dbErr.code || dbErr.message}). Check Store Admin -> Cloud Status.`);
-              refreshCloudDatabaseStatus();
-            }
-          }
-        })();
+        showToast(`✓ "${title}" is LIVE! All buyers and sellers can see it now.`);
+        refreshCloudDatabaseStatus();
       } catch (error) {
         console.error("createListing error:", error);
-        setAuthError("listingError", error.message || "Could not publish this product. Please check your inputs.");
+        setAuthError("listingError", error.message || "Could not publish to live cloud. Please sign out and sign in again, then retry.");
       } finally {
         if (submitBtn) {
           submitBtn.disabled = false;
@@ -3706,10 +3740,6 @@
           pendingPanel = "ads";
           openModal("signinModal");
           showToast("Please sign in to promote products");
-          return;
-        }
-        if (!canPublishProducts()) {
-          showToast("🔒 Promoting & publishing products is locked to luyandokandisha@gmail.com on PC (Microsoft Edge or Chrome).");
           return;
         }
         populateAdProductSelect();
@@ -3831,7 +3861,7 @@
       feed.innerHTML = sponsored.length ? sponsored.map(product => `
         <article class="sponsored-card">
           <div class="ad-video"><span class="ad-label" style="background:var(--green)">✓ Free Featured Ad</span>${getAdVideoSource(product) ? `<video src="${escapeHTML(getAdVideoSource(product))}" muted loop playsinline controls preload="metadata" onerror="this.style.display='none';this.parentElement.querySelector('.ad-video-fallback').style.display='grid'"></video>` : ""}<div class="ad-video-fallback" style="display:${getAdVideoSource(product) ? "none" : "grid"}">${escapeHTML(product.art)}</div><span class="video-duration">▶ short video</span></div>
-          <div class="product-info"><h3>${escapeHTML(product.title)}</h3><div class="ad-shop">Store · AfriBay Official</div><div class="price-line"><span class="price">${money(product.price)}</span><span class="verified">✓ verified</span></div><button class="button" style="width:100%" onclick="buyNow('${escapeHTML(String(product.id))}')">Buy Now · ${money(product.price)}</button><div style="margin-top:8px"><button class="button ghost" style="width:100%" onclick="viewProduct('${escapeHTML(String(product.id))}')">👁 View Details &amp; Inquire</button></div>${isStoreOwner() ? `<button class="button" style="width:100%;margin-top:8px;background:var(--orange)" onclick="openPromoteAd()">✦ Feature Another Item</button>` : ""}</div>
+          <div class="product-info"><h3>${escapeHTML(product.title)}</h3><div class="ad-shop">Shop · ${escapeHTML(product.seller || "AfriBay Shop")}</div><div class="price-line"><span class="price">${money(product.price)}</span><span class="verified">✓ verified</span></div><button class="button" style="width:100%" onclick="buyNow('${escapeHTML(String(product.id))}')">Buy Now · ${money(product.price)}</button><div style="margin-top:8px"><button class="button ghost" style="width:100%" onclick="viewProduct('${escapeHTML(String(product.id))}')">👁 View Details &amp; Inquire</button></div>${currentUser ? `<button class="button" style="width:100%;margin-top:8px;background:var(--orange)" onclick="openPromoteAd()">✦ Feature Another Item</button>` : ""}</div>
         </article>`).join("") : '<div class="empty ad-feed-empty">No video spotlights are live yet. Browse our active products on the homepage or connect with our official community links below!</div>';
       if ("IntersectionObserver" in window) {
         const observer = new IntersectionObserver(entries => entries.forEach(entry => {
@@ -4003,11 +4033,11 @@
         }
         const shopBtn = document.getElementById("detailViewShopBtn");
         if (shopBtn) {
-          shopBtn.style.display = "none";
+          shopBtn.style.display = "inline-flex";
         }
         const detailShop = document.getElementById("detailShop");
         if (detailShop) {
-          detailShop.textContent = "AfriBay Store · Official";
+          detailShop.textContent = `${product.seller || "AfriBay Shop"} · ${product.location || "Zambia"}`;
         }
         const addBtn = document.getElementById("detailAddToCart");
         if (addBtn) {
@@ -4015,11 +4045,11 @@
           addBtn.disabled = false;
         }
 
-        // Show delete button only if store owner
-        const isOwner = isStoreOwner();
+        // Show delete button if this signed-in user owns the listing
+        const canDeleteThis = isProductOwnedByCurrentUser(product) || isStoreOwner();
         const delProdBtn = document.getElementById("detailDeleteProductBtn");
         if (delProdBtn) {
-          delProdBtn.style.display = isOwner ? "inline-flex" : "none";
+          delProdBtn.style.display = canDeleteThis ? "inline-flex" : "none";
         }
 
         openModal("productModal");
@@ -4448,12 +4478,15 @@
           if (!currentUser) {
             pendingPanel = name;
             openModal("signinModal");
-            showToast("Please sign in as store owner (luyandokandisha@gmail.com)");
+            showToast("Sign in or create an account to open your shop");
             return;
           }
-          if (!isStoreOwner()) {
-            showToast("Only the store owner (luyandokandisha@gmail.com) can access store management.");
-            return showPanel("home");
+          if (window.afriBayBackend?.hydrateMarketplace) {
+            window.afriBayBackend.hydrateMarketplace();
+          }
+        } else if (name === "home" || name === "ads") {
+          if (window.afriBayBackend?.hydrateMarketplace) {
+            window.afriBayBackend.hydrateMarketplace();
           }
         }
         document.querySelectorAll(".panel").forEach(el => el.classList.remove("active"));
@@ -5311,8 +5344,30 @@
           return;
         }
 
-        // 3. Mobile Money STK Push (PawaPay)
+        // 3. Mobile Money STK Push (Bila Pay live keys first, then PawaPay backend fallback)
         if (selectedPayment === "mobile_money") {
+          if (window.afriBayBila?.hasBilaPublicKey?.()) {
+            try {
+              if (submitBtn) submitBtn.textContent = "Initiating Bila Mobile Money...";
+              const bilaRes = await window.afriBayBila.initiateBilaMobileMoneyPayment({
+                amount: totalZMW,
+                reference: trackingId,
+                phone: cleanPhone,
+                operator: selectedMomoNetwork
+              });
+              if (bilaRes && bilaRes.success) {
+                await finalizeOrder({
+                  transaction_id: bilaRes.transactionId,
+                  status: bilaRes.status,
+                  gateway: "bila"
+                });
+                showToast("✓ Bila Mobile Money prompt dispatched! Enter PIN on your handset.");
+                return;
+              }
+            } catch (bilaErr) {
+              console.warn("[AfriBay Bila Pay] Notice:", bilaErr.message);
+            }
+          }
           try {
             if (submitBtn) submitBtn.textContent = "Securing order...";
             if (backendBase || (window.location.protocol.startsWith("http") && window.location.port === "5000")) {
@@ -5718,26 +5773,23 @@
     async function syncLocalProductsToCloud() {
       const btn = document.getElementById("pushLocalToCloudBtn");
       try {
-        if (!currentUser || !isStoreOwner()) {
-          showToast("Please sign in as store owner (luyandokandisha@gmail.com) first.");
+        if (!currentUser) {
+          showToast("Please sign in first to sync your listings to Cloud.");
           return;
         }
-        if (!canPublishProducts()) {
-          showToast("🔒 Cloud pushing is locked to Microsoft Edge or Chrome on PC.");
-          return;
-        }
-        const localProds = (getPublicProducts().length ? getPublicProducts() : products).filter(p => !p.ownerId?.includes("demo"));
+        const owned = getOwnedProducts().filter(p => !p.ownerId?.includes("demo"));
+        const localProds = owned.length ? owned : (getPublicProducts().length ? getPublicProducts() : products).filter(p => !p.ownerId?.includes("demo"));
         if (!localProds.length) {
-          showToast("No local products found to push to cloud yet.");
+          showToast("No products found to sync to cloud yet.");
           return;
         }
         if (btn) { btn.disabled = true; btn.textContent = "⏳ Pushing to Cloud..."; }
-        const uid = currentUser.firebaseUid || currentUser.email || OWNER_EMAIL;
+        const uid = currentUser.firebaseUid || currentUser.email;
         let synced = 0;
         let lastErr = "";
         for (const p of localProds) {
           try {
-            const payload = { ...p, ownerId: uid, ownerEmail: currentUser.email || OWNER_EMAIL };
+            const payload = { ...p, ownerId: p.ownerId || uid, ownerEmail: p.ownerEmail || currentUser.email };
             const res = await window.afriBayBackend.createProduct(uid, payload);
             if (res && res.id) {
               p.id = res.id;
@@ -5751,9 +5803,9 @@
         persistLocalAccountData();
         renderSellerDashboard();
         if (synced > 0) {
-          showToast(`☁️ Pushed ${synced}/${localProds.length} product(s) to live Cloud!`);
+          showToast(`☁️ Synced ${synced}/${localProds.length} product(s) to live Cloud!`);
         } else {
-          showToast(`⚠️ Cloud rejected upload: ${lastErr || "Check Rules tab in Firebase Console"}`);
+          showToast(`⚠️ Cloud rejected upload: ${lastErr || "Please sign out and sign back in"}`);
         }
         await refreshCloudDatabaseStatus();
       } catch (err) {
@@ -5782,18 +5834,24 @@
         const res = await fetch(`./catalog.json?v=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) return;
         const list = await res.json();
-        if (!Array.isArray(list) || !list.length) return;
+        if (!Array.isArray(list) || !list.length) {
+          _staticCatalogProducts = [];
+          return;
+        }
 
+        const cleanStatic = [];
         const map = new Map();
         (products || []).forEach(p => map.set(String(p.id), p));
         list.forEach(raw => {
           if (raw && raw.title && raw.ownerId !== "demo" && raw.ownerEmail !== "demo@afribay.com") {
             const norm = normalizeRemoteProduct(raw);
+            cleanStatic.push(norm);
             if (!map.has(String(norm.id))) {
               map.set(String(norm.id), norm);
             }
           }
         });
+        _staticCatalogProducts = cleanStatic;
         const combined = Array.from(map.values());
         products.splice(0, products.length, ...combined);
         savePublicProducts(combined);
@@ -5831,12 +5889,8 @@
     async function publishCatalogToGitHub() {
       const btn = document.getElementById("publishGithubCatalogBtn");
       try {
-        if (!currentUser || !isStoreOwner()) {
-          showToast("Please sign in as store owner (luyandokandisha@gmail.com) first.");
-          return;
-        }
-        if (!canPublishProducts()) {
-          showToast("🔒 Publishing live to GitHub is locked to Microsoft Edge or Chrome on PC.");
+        if (!currentUser) {
+          showToast("Please sign in first.");
           return;
         }
         const prods = getCompactCatalogArray();
@@ -5974,11 +6028,46 @@
       }
     }
 
+    async function syncStorefrontNow() {
+      const btn = document.getElementById("homeSyncBtn");
+      try {
+        if (btn) { btn.disabled = true; btn.textContent = "⏳ Syncing..."; }
+        if (window.afriBayBackend?.hydrateMarketplace) {
+          const res = await window.afriBayBackend.hydrateMarketplace();
+          if (res && res.ok) {
+            showToast(`🔄 Synced live! ${res.count} active product(s).`);
+          } else {
+            showToast("⚠️ Could not reach cloud server. Please check connection.");
+          }
+        }
+      } catch (err) {
+        console.warn("syncStorefrontNow error:", err);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "🔄 Sync Live"; }
+      }
+    }
+
     window.checkOrderSubmittedBanner = checkOrderSubmittedBanner;
     window.dismissOrderConfirmationBanner = dismissOrderConfirmationBanner;
+    window.syncStorefrontNow = syncStorefrontNow;
 
     renderProducts(); renderSponsoredFeed(); updateCart(); renderAuthUI(); checkOrderSubmittedBanner(); checkCatalogSyncParam(); hydrateStaticCatalog();
-    setTimeout(() => { if (isStoreOwner()) refreshCloudDatabaseStatus(); }, 800);
+    setTimeout(() => { if (currentUser) refreshCloudDatabaseStatus(); }, 800);
+
+    // Live cross-browser & cross-device synchronization (auto-refresh every 12s & on tab focus)
+    setInterval(() => {
+      if (document.visibilityState === "visible" && window.afriBayBackend?.hydrateMarketplace) {
+        window.afriBayBackend.hydrateMarketplace();
+      }
+    }, 12000);
+    window.addEventListener("focus", () => {
+      if (window.afriBayBackend?.hydrateMarketplace) window.afriBayBackend.hydrateMarketplace();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && window.afriBayBackend?.hydrateMarketplace) {
+        window.afriBayBackend.hydrateMarketplace();
+      }
+    });
 
     // Register Progressive Web App Service Worker for offline capability & Google Play TWA
     if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {

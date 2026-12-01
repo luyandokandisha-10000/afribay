@@ -89,12 +89,16 @@ async function getIdTokenSafe() {
 
 async function rtdbRequest(path, method = "GET", body = null, token = "") {
   if (!RTDB_URL) return null;
-  const authQuery = token ? `?auth=${encodeURIComponent(token)}` : "";
+  const params = [];
+  if (token) params.push(`auth=${encodeURIComponent(token)}`);
+  if (method === "GET") params.push(`_t=${Date.now()}`);
+  const authQuery = params.length ? `?${params.join("&")}` : "";
   const res = await withTimeout(fetch(`${RTDB_URL}/${path}.json${authQuery}`, {
     method,
+    cache: method === "GET" ? "no-store" : "default",
     headers: body ? { "Content-Type": "application/json" } : undefined,
     body: body ? JSON.stringify(body) : undefined
-  }), 3500);
+  }), 4500);
   if (!res.ok) {
     const errText = await res.text().catch(() => String(res.status));
     throw new Error(`RTDB ${res.status}: ${errText}`);
@@ -174,12 +178,23 @@ export async function upsertUserProfile(user) {
   );
 }
 
-export async function createShop(uid, { shopName, mtnPhone, airtelPhone, contactPhone, payoutPreference, description, logoUrl, shop_lat, shop_lng, physicalAddress, trialEndsAt, subscriptionStatus }) {
-  const firestore = await resolveActiveDb();
+function sanitizeRtdbKey(rawId, prefix = "item") {
+  const str = String(rawId || "").trim();
+  if (!str) return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  return str.replace(/[.#$\[\]\/]/g, "_");
+}
+
+export async function createShop(uid, { id, shopId, userEmail, shopName, mtnPhone, airtelPhone, contactPhone, payoutPreference, description, logoUrl, shop_lat, shop_lng, physicalAddress, trialEndsAt, subscriptionStatus, subscriptionTier, subscriptionEndsAt, createdAt }) {
   const now = Date.now();
-  const trialExpiry = trialEndsAt || (now + 5 * 24 * 60 * 60 * 1000); // 5-day free trial default
-  return withTimeout(addDoc(collection(firestore, "shops"), {
+  const createdMs = Number(createdAt || now);
+  const trialExpiry = Number(trialEndsAt || (createdMs + 5 * 24 * 60 * 60 * 1000)); // 5-day free trial default
+  const safeShopId = sanitizeRtdbKey(id || shopId, `shop_${now}`);
+  const token = await getIdTokenSafe();
+
+  const shopRecord = {
+    id:                 safeShopId,
     userId:             uid,
+    userEmail:          userEmail          || "",
     shopName:           shopName           || "",
     mtnPhone:           mtnPhone           || "",
     airtelPhone:        airtelPhone        || "",
@@ -190,34 +205,136 @@ export async function createShop(uid, { shopName, mtnPhone, airtelPhone, contact
     shop_lat:           shop_lat != null ? Number(shop_lat) : null,
     shop_lng:           shop_lng != null ? Number(shop_lng) : null,
     physicalAddress:    physicalAddress    || "",
+    createdAtMs:        createdMs,
     trialEndsAt:        trialExpiry,
     subscriptionStatus: subscriptionStatus || "trial", // 'trial' | 'active' | 'expired'
-    subscriptionTier:   null,
-    subscriptionEndsAt: null,
+    subscriptionTier:   subscriptionTier   || null,
+    subscriptionEndsAt: subscriptionEndsAt || null,
     status:             "active",
-    createdAt:          serverTimestamp(),
-    updatedAt:          serverTimestamp(),
-  }), 5000);
+  };
+
+  const fsTask = (async () => {
+    const firestore = await resolveActiveDb();
+    return withTimeout(setDoc(doc(firestore, "shops", safeShopId), {
+      ...shopRecord,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    }, { merge: true }), 3500);
+  })();
+
+  const rtdbTask = (async () => {
+    if (!token) {
+      throw new Error("RTDB 401: Please sign out and sign back in to sync your shop to the cloud.");
+    }
+    await rtdbRequest(`shops/${safeShopId}`, "PUT", shopRecord, token);
+    return { id: safeShopId, backend: "rtdb", shop: shopRecord };
+  })();
+
+  const [fsOutcome, rtdbOutcome] = await Promise.allSettled([fsTask, rtdbTask]);
+  if (rtdbOutcome.status === "fulfilled") {
+    return rtdbOutcome.value;
+  }
+  if (fsOutcome.status === "fulfilled") {
+    return { id: safeShopId, backend: "firestore", shop: shopRecord };
+  }
+  const errMsg = rtdbOutcome.reason?.message || fsOutcome.reason?.message || "Could not save shop to cloud database.";
+  throw new Error(errMsg);
 }
 
-export async function loadUserShop(uid) {
-  const firestore = await resolveActiveDb();
-  const snap = await getDocs(
-    query(collection(firestore, "shops"), where("userId", "==", uid), limit(1))
-  );
-  if (snap.empty) return null;
-  const d = snap.docs[0];
-  return { id: d.id, ...d.data() };
+export async function loadAllShops() {
+  const merged = new Map();
+  const demoShops = ["Lusaka Motors", "Mimi's Closet", "SmartHub Zambia", "Second Lap", "Home Tech ZA", "Naya Collective"];
+
+  const rtdbTask = (async () => {
+    const token = await getIdTokenSafe();
+    const data = await rtdbRequest("shops", "GET", null, token);
+    const list = [];
+    if (data && typeof data === "object") {
+      Object.entries(data).forEach(([key, val]) => {
+        if (val && typeof val === "object" && val.shopName && !demoShops.includes(val.shopName)) {
+          list.push({ ...val, id: val.id || key });
+        }
+      });
+    }
+    return list;
+  })();
+
+  const fsTask = (async () => {
+    const firestore = await resolveActiveDb();
+    const snap = await withTimeout(getDocs(collection(firestore, "shops")), 3500);
+    return snap.docs
+      .map(d => ({ id: d.id, ...d.data() }))
+      .filter(s => s.shopName && !demoShops.includes(s.shopName));
+  })();
+
+  const [rtdbRes, fsRes] = await Promise.allSettled([rtdbTask, fsTask]);
+  if (rtdbRes.status === "fulfilled") {
+    rtdbRes.value.forEach(s => merged.set(String(s.id), s));
+  }
+  if (fsRes.status === "fulfilled") {
+    fsRes.value.forEach(s => {
+      if (!merged.has(String(s.id))) merged.set(String(s.id), s);
+    });
+  }
+
+  if (merged.size > 0) {
+    return Array.from(merged.values());
+  }
+  if (rtdbRes.status === "rejected" && fsRes.status === "rejected") {
+    throw rtdbRes.reason || fsRes.reason;
+  }
+  return [];
+}
+
+export async function loadUserShop(uid, email = "") {
+  const cleanEmail = String(email || "").trim().toLowerCase();
+  try {
+    const allShops = await loadAllShops();
+    const match = allShops.find(s =>
+      (uid && s.userId === uid) ||
+      (cleanEmail && s.userEmail && String(s.userEmail).toLowerCase() === cleanEmail) ||
+      (cleanEmail && s.userId && String(s.userId).toLowerCase() === cleanEmail)
+    );
+    if (match) return match;
+  } catch (_) {}
+
+  try {
+    const firestore = await resolveActiveDb();
+    const snap = await withTimeout(
+      getDocs(query(collection(firestore, "shops"), where("userId", "==", uid), limit(1))),
+      3000
+    );
+    if (!snap.empty) {
+      const d = snap.docs[0];
+      return { id: d.id, ...d.data() };
+    }
+  } catch (_) {}
+  return null;
 }
 
 export async function deleteShop(uid, shopId) {
-  const firestore = await resolveActiveDb();
+  const token = await getIdTokenSafe();
   if (shopId) {
     try {
+      const safeShopId = sanitizeRtdbKey(shopId);
+      await rtdbRequest(`shops/${safeShopId}`, "DELETE", null, token);
+    } catch (_) {}
+    try {
+      const firestore = await resolveActiveDb();
       await deleteDoc(doc(firestore, "shops", shopId));
     } catch (_) {}
   }
+
+  // Delete all products belonging to this shop/owner from RTDB
   try {
+    const allProds = await loadProducts();
+    const owned = allProds.filter(p => (shopId && String(p.shopId) === String(shopId)) || (uid && p.ownerId === uid));
+    await Promise.allSettled(owned.map(p => rtdbRequest(`products/${sanitizeRtdbKey(p.id)}`, "DELETE", null, token)));
+  } catch (_) {}
+
+  // Delete from Firestore
+  try {
+    const firestore = await resolveActiveDb();
     const snap = await getDocs(
       query(collection(firestore, "products"), where("ownerId", "==", uid))
     );
@@ -232,31 +349,32 @@ export async function deleteShop(uid, shopId) {
 
 // ── Products ──────────────────────────────────────────────────
 export async function createProduct(uid, productData) {
+  const safeId = sanitizeRtdbKey(productData.id, `prod_${Date.now()}`);
   const payload = {
     ...productData,
-    ownerId:    uid,
-    ownerEmail: productData.ownerEmail || "",
-    isFeatured: false,
-    viewCount:  0,
+    id:          safeId,
+    ownerId:     uid,
+    ownerEmail:  productData.ownerEmail || "",
+    isFeatured:  Boolean(productData.isFeatured || false),
+    viewCount:   Number(productData.viewCount || 0),
     createdAtMs: Number(productData.createdAt || Date.now()),
   };
 
   const token = await getIdTokenSafe();
-  const safeId = (productData.id && !String(productData.id).includes(".")) ? String(productData.id) : `prod_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 
   const fsPromise = (async () => {
     const firestore = await resolveActiveDb();
-    return withTimeout(addDoc(collection(firestore, "products"), {
+    return withTimeout(setDoc(doc(firestore, "products", safeId), {
       ...payload,
       createdAt: serverTimestamp(),
-    }), 3500);
+    }, { merge: true }), 3500).then(() => ({ id: safeId, backend: "firestore" }));
   })();
 
   const rtdbPromise = (async () => {
     if (!token) {
-      throw new Error("RTDB 401: Sign out and sign back in using Firebase Auth (or Sign in with Google) to upload products to Realtime Database.");
+      throw new Error("RTDB 401: Please sign out and sign back in (with Email/Password or Google) so your listing syncs to all buyers.");
     }
-    await rtdbRequest(`products/${safeId}`, "PUT", { ...payload, id: safeId }, token);
+    await rtdbRequest(`products/${safeId}`, "PUT", payload, token);
     return { id: safeId, backend: "rtdb" };
   })();
 
@@ -275,18 +393,21 @@ export async function createProduct(uid, productData) {
 }
 
 export async function deleteProduct(uid, productId) {
-  const firestore = await resolveActiveDb();
   if (!productId) throw new Error("Missing productId");
-  try {
-    const prodRef = doc(firestore, "products", productId);
+  const safeId = sanitizeRtdbKey(productId);
+  const token = await getIdTokenSafe();
+
+  const rtdbDel = (async () => {
+    await rtdbRequest(`products/${safeId}`, "DELETE", null, token);
+  })();
+
+  const fsDel = (async () => {
+    const firestore = await resolveActiveDb();
+    const prodRef = doc(firestore, "products", String(productId));
     await deleteDoc(prodRef);
-  } catch (e) {
-    console.warn("Firestore deleteProduct note:", e.message);
-  }
-  try {
-    const token = await getIdTokenSafe();
-    await rtdbRequest(`products/${productId}`, "DELETE", null, token);
-  } catch (_) {}
+  })();
+
+  await Promise.allSettled([rtdbDel, fsDel]);
   return { success: true };
 }
 
@@ -360,10 +481,15 @@ export async function loadProducts() {
   return [];
 }
 
-export async function loadUserProducts(uid) {
+export async function loadUserProducts(uid, email = "") {
   try {
+    const cleanEmail = String(email || "").trim().toLowerCase();
     const all = await loadProducts();
-    return all.filter(p => p.ownerId === uid || (p.ownerEmail && p.ownerEmail.toLowerCase() === "luyandokandisha@gmail.com"));
+    return all.filter(p =>
+      (uid && p.ownerId === uid) ||
+      (cleanEmail && p.ownerEmail && String(p.ownerEmail).toLowerCase() === cleanEmail) ||
+      (cleanEmail && p.ownerId && String(p.ownerId).toLowerCase() === cleanEmail)
+    );
   } catch (_) {
     return [];
   }
