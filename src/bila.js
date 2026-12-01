@@ -13,7 +13,7 @@ export const BILA_CONFIG = {
   publicKey: "pk_live_lTs2_NhBknsPzIg5PsvGTsfhcaGRAi_m",
 
   // 👇 OPTIONAL: Paste your Bila Wallet ID if you received one in your dashboard:
-  walletId: "",
+  walletId: "cmx1v5o5g0022qowk56uof0jr",
 
   // Set to "live" for real production payments, or "sandbox" for testing (pk_test_...)
   environment: "live"
