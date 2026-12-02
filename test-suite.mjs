@@ -214,10 +214,16 @@ async function runTestSuite() {
   assert(locPicker.includes('widget.confirmButtonText'), 'LocationPickerScreen has confirm location button');
 
   // ----------------------------------------------------
-  // TEST SECTION 4: Live Server & Escrow / GPS Endpoints
+  // TEST SECTION 4: Live Server, Vercel Deployment & Escrow / GPS Endpoints
   // ----------------------------------------------------
-  console.log('\n[SECTION 4] Backend Node.js Server & Escrow API');
-  
+  console.log('\n[SECTION 4] Backend Node.js Server, Vercel Serverless & Escrow API');
+
+  assert(fs.existsSync(path.join(__dirname, 'api', '[...path].js')), 'Vercel catch-all serverless handler api/[...path].js exists');
+  const vercelCfg = JSON.parse(fs.readFileSync(path.join(__dirname, 'vercel.json'), 'utf8'));
+  assert(!vercelCfg.builds, 'vercel.json omits restrictive legacy builds so static /src & /icons deploy automatically');
+  const serverCode = fs.readFileSync(path.join(__dirname, 'server', 'app.js'), 'utf8');
+  assert(serverCode.includes('export async function requestHandler') && serverCode.includes('if (!process.env.VERCEL)'), 'server/app.js exports requestHandler and skips server.listen on Vercel');
+
   // Set test port
   process.env.PORT = '5010';
   process.env.NODE_ENV = 'test';

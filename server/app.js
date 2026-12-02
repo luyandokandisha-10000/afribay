@@ -500,10 +500,10 @@ export async function getFlutterwaveOAuthToken() {
   }
 }
 
-// Native HTTP Server with CORS
-const server = http.createServer(async (req, res) => {
+// Request handler shared by Node HTTP server and Vercel serverless (/api/[...path].js)
+export async function requestHandler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 
   if (req.method === 'OPTIONS') {
@@ -512,7 +512,7 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  const url = new URL(req.url, `http://${req.headers.host}`);
+  const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
 
   // Endpoint: Health & Diagnostic
   if (url.pathname === '/api/health' && req.method === 'GET') {
@@ -1406,12 +1406,18 @@ Logistics and vendor review required immediately.
 
   res.writeHead(404, { 'Content-Type': 'application/json' });
   res.end(JSON.stringify({ error: 'Endpoint not found' }));
-});
+}
 
-server.listen(PORT, () => {
-  console.log(`\n======================================================`);
-  console.log(` AfriBay Zambian Mobile Money Escrow Server active on port ${PORT}`);
-  console.log(` Diagnostics: http://localhost:${PORT}/api/health`);
-  console.log(` Escrow Registry: http://localhost:${PORT}/api/escrow/orders`);
-  console.log(`======================================================\n`);
-});
+const server = http.createServer(requestHandler);
+
+if (!process.env.VERCEL) {
+  server.listen(PORT, () => {
+    console.log(`\n======================================================`);
+    console.log(` AfriBay Zambian Mobile Money Escrow Server active on port ${PORT}`);
+    console.log(` Diagnostics: http://localhost:${PORT}/api/health`);
+    console.log(` Escrow Registry: http://localhost:${PORT}/api/escrow/orders`);
+    console.log(`======================================================\n`);
+  });
+}
+
+export default server;
