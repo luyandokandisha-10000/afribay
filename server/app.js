@@ -519,12 +519,15 @@ const server = http.createServer(async (req, res) => {
     res.setHeader('Content-Type', 'application/json');
     const tokenResult = await getFlutterwaveOAuthToken();
 
+    const isLiveEnv = String(process.env.BILA_ENVIRONMENT || '').toLowerCase() === 'live' || String(process.env.PAWAPAY_ENVIRONMENT || '').toLowerCase() === 'live';
+
     res.writeHead(200);
     res.end(JSON.stringify({
       status: 'ok',
       service: 'AfriBay Zambian Escrow & Payment Gateway',
-      environment: 'Sandbox / Test Mode',
+      environment: isLiveEnv ? 'Live Production Mode' : 'Sandbox / Test Mode',
       escrowActive: true,
+      bilaConfigured: Boolean(process.env.BILA_SECRET_KEY && process.env.BILA_PUBLIC_KEY),
       totalEscrowOrders: escrowOrders.size,
       clientId: `${CLIENT_ID.substring(0, 10)}...`,
       encryptionKeyConfigured: Boolean(ENCRYPTION_KEY),

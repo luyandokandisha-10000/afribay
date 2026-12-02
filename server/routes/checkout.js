@@ -82,8 +82,11 @@ export async function processPawaPayCheckout(reqBody = {}, options = {}) {
     statementDescription: "AfriBay Order"
   };
 
-  const token = process.env.PAWAPAY_SANDBOX_TOKEN || process.env.PAWAPAY_JWT_TOKEN;
   const baseUrl = process.env.PAWAPAY_BASE_URL || 'https://api.sandbox.pawapay.io';
+  const isLivePawa = String(process.env.PAWAPAY_ENVIRONMENT || '').toLowerCase() === 'live' || !String(baseUrl).includes('sandbox');
+  const token = isLivePawa
+    ? (process.env.PAWAPAY_JWT_TOKEN || process.env.PAWAPAY_SANDBOX_TOKEN)
+    : (process.env.PAWAPAY_SANDBOX_TOKEN || process.env.PAWAPAY_JWT_TOKEN);
   const endpoint = `${baseUrl.replace(/\/+$/, '')}/deposits`;
 
   console.log(`[PawaPay Checkout] Initiating deposit ${depositId} for order #${orderId} (${cleanPhone}, ZMW ${payload.amount}, ${correspondent})`);

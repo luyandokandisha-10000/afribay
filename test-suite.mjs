@@ -120,8 +120,9 @@ async function runTestSuite() {
   assert(indexHtml.includes('window.openSubscriptionModal'), 'openSubscriptionModal exported to window');
   assert(!indexHtml.includes('id="tabRiderOrders"'), 'Obsolete courier rider portal tab removed from HTML');
   assert(!indexHtml.includes('markOrderInTransit'), 'Obsolete courier transit API call removed from frontend');
-  assert(indexHtml.includes('https://yango.com/en_zm/'), 'Direct Yango Delivery link present for sellers');
-  assert(indexHtml.includes('window.copyYangoDeliveryDetails') && indexHtml.includes('window.markOrderDelivered'), 'Yango delivery helpers exported to window');
+  assert(!indexHtml.includes('yango.com'), 'Yango delivery references removed from marketplace HTML');
+  assert(indexHtml.includes('window.copyBuyerDeliveryAddress') && indexHtml.includes('window.markOrderDelivered'), 'Neutral delivery address & verification helpers exported to window');
+  assert(indexHtml.includes('ONLY AFTER') && indexHtml.includes('NEVER give the PIN before delivery'), 'Explicit warning instructs buyer to share PIN only AFTER receiving product');
   assert(indexHtml.includes('window.calculateTransactionFee'), 'Tiered K5/K20 transaction fee helper exported to window');
   assert(indexHtml.includes('window.requestAppNotificationPermission') && indexHtml.includes('Notification.requestPermission'), 'Browser notification permission & push alerts wired');
   assert(indexHtml.includes('window.openMessagesModal') && indexHtml.includes('window.submitInAppChatMessage'), 'In-app buyer/seller chat helpers exported to window');
@@ -147,16 +148,16 @@ async function runTestSuite() {
   assert(indexHtml.includes('0760312951'), 'Official MTN subscription line 0760312951 exists in HTML');
   assert(indexHtml.includes('0778085670'), 'Official Airtel subscription line 0778085670 exists in HTML');
 
-  // Check 5 official social channel links
-  const officialSocialLinks = [
-    'https://www.facebook.com/groups/4159169450883484',
-    'https://www.facebook.com/profile.php?id=61575486501290',
-    'https://www.linkedin.com/in/nexgen-founder-18518240a/',
-    'https://www.reddit.com/user/next-gen-founder/?persist-lb-on-conversion=true&screen_view_count=1&ext-referrer=SEO',
-    'https://www.instagram.com/real_nextgen_founder/'
+  // Verify personal social links removed from storefront
+  const removedSocialLinks = [
+    'facebook.com/groups/4159169450883484',
+    'facebook.com/profile.php?id=61575486501290',
+    'linkedin.com/in/nexgen-founder-18518240a',
+    'reddit.com/user/next-gen-founder',
+    'instagram.com/real_nextgen_founder'
   ];
-  for (const link of officialSocialLinks) {
-    assert(indexHtml.includes(link), `Official social link present: ${link}`);
+  for (const link of removedSocialLinks) {
+    assert(!indexHtml.includes(link), `Social link removed from storefront: ${link}`);
   }
 
   // Check database reset: zero hardcoded mock products
