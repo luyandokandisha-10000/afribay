@@ -1210,7 +1210,7 @@
       </div>
 
       <!-- 4. Pin/Written Address Toggle (Backwards Compatible) -->
-      <div class="form-row" style="margin-bottom:14px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><label style="margin:0;font-weight:700;">Drop-off Location Pin / Details</label><span style="font-size:11px;color:var(--muted)">Option: Map Pin or Address</span></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;"><button type="button" id="deliveryTabGps" class="button ghost selected" onclick="toggleDeliveryMode('gps')" style="font-size:11px;padding:7px 4px;font-weight:800;border:2px solid var(--green);">📍 Google Maps Pin</button><button type="button" id="deliveryTabAddress" class="button ghost" onclick="toggleDeliveryMode('address')" style="font-size:11px;padding:7px 4px;font-weight:800;border:1px solid var(--border);">✍️ Written Address</button></div><div id="deliveryGpsSection" style="padding:10px;background:#f4f9f5;border-radius:8px;border:1px dashed var(--green);"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><button type="button" class="button" onclick="captureDeliveryLocation()" style="font-size:11px;padding:6px 12px;background:var(--green);color:white;font-weight:700;">📍 Pin Live GPS Location</button><button type="button" class="button ghost" onclick="toggleManualGpsInput()" style="font-size:11px;padding:6px 8px;font-weight:600;">Manual Lat/Lng</button><span id="deliveryGpsLabel" style="font-size:11px;color:var(--muted)">Pin live location for courier navigation</span></div><input id="deliveryMapLink" placeholder="Or paste Google Maps link / coordinates (e.g. -15.3875, 28.3228)" oninput="syncManualMapLink()" style="margin-top:8px;width:100%;font-size:12px;padding:7px 10px;" /><div id="manualGpsFields" style="display:none;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);"><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><input id="manualLat" type="number" step="any" placeholder="Latitude (e.g. -15.3875)" oninput="syncManualCoordinates()" /><input id="manualLng" type="number" step="any" placeholder="Longitude (e.g. 28.3228)" oninput="syncManualCoordinates()" /></div><small style="color:var(--muted);font-size:10px;display:block;margin-top:4px;">Tip: Copy & paste coordinates directly from Google Maps if browser GPS permission is disabled.</small></div><small style="display:block;color:var(--muted);margin-top:6px;font-size:11px;">The courier will navigate directly to your drop-off coordinates on Google Maps.</small></div><div id="deliveryAddressSection" style="display:none;margin-top:6px;"><input id="deliveryAddress" placeholder="Street, area, city (e.g. Plot 42, Woodlands, Lusaka)" /><small style="display:block;color:var(--muted);margin-top:4px;font-size:11px;">Include nearby landmarks or gate color for easy finding.</small></div><input type="hidden" id="deliveryLat" /><input type="hidden" id="deliveryLng" /></div><div class="form-row"><label>Payment method</label><div class="pay-options" style="grid-template-columns:1fr 1fr;"><button type="button" class="pay-option selected" data-payment="mobile_money" onclick="selectPay(this)">📱 Mobile Money<br />MTN · Airtel · Zamtel</button><button type="button" class="pay-option" data-payment="card" onclick="selectPay(this)">💳 Card<br />Visa · Mastercard</button></div></div><div id="mobileMoneyFields" class="form-row" style="display:block"><label>Mobile Money Provider</label><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;"><button type="button" class="button ghost selected" data-provider="mtn" onclick="selectMomoProvider(this)" style="padding:6px 2px;font-size:11px;font-weight:800;border:2px solid var(--green)">MTN MoMo</button><button type="button" class="button ghost" data-provider="airtel" onclick="selectMomoProvider(this)" style="padding:6px 2px;font-size:11px;font-weight:800;border:1px solid var(--border)">Airtel Money</button><button type="button" class="button ghost" data-provider="zamtel" onclick="selectMomoProvider(this)" style="padding:6px 2px;font-size:11px;font-weight:800;border:1px solid var(--border)">Zamtel</button></div><label for="paymentPhone">Zambian Mobile Money number</label><input id="paymentPhone" type="tel" placeholder="+260 97... or 096..." /><small style="display:block;color:var(--muted);margin-top:5px;font-size:11px;">Instant USSD prompt will be sent to your phone for PIN authorization.</small></div><div id="cardFields" class="form-row" style="display:none"><div style="padding:10px;background:var(--green-soft);border-radius:8px;font-size:12px;color:var(--green-deep)">🔒 Secure Zambian &amp; International Card processing powered by Flutterwave.</div></div><div id="checkoutError" class="auth-error"></div><div class="modal-foot"><button type="submit" class="button" id="checkoutSubmitBtn">Place Order · <span id="checkoutTotal">ZMW 0.00</span></button></div></form></div>
+      <div class="form-row" style="margin-bottom:14px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><label style="margin:0;font-weight:700;">Drop-off Location Pin / Details</label><span style="font-size:11px;color:var(--muted)">Option: Map Pin or Address</span></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;"><button type="button" id="deliveryTabGps" class="button ghost selected" onclick="toggleDeliveryMode('gps')" style="font-size:11px;padding:7px 4px;font-weight:800;border:2px solid var(--green);">📍 Google Maps Pin</button><button type="button" id="deliveryTabAddress" class="button ghost" onclick="toggleDeliveryMode('address')" style="font-size:11px;padding:7px 4px;font-weight:800;border:1px solid var(--border);">✍️ Written Address</button></div><div id="deliveryGpsSection" style="padding:10px;background:#f4f9f5;border-radius:8px;border:1px dashed var(--green);"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><button type="button" class="button" onclick="captureDeliveryLocation()" style="font-size:11px;padding:6px 12px;background:var(--green);color:white;font-weight:700;">📍 Pin Live GPS Location</button><button type="button" class="button ghost" onclick="toggleManualGpsInput()" style="font-size:11px;padding:6px 8px;font-weight:600;">Manual Lat/Lng</button><span id="deliveryGpsLabel" style="font-size:11px;color:var(--muted)">Pin live location for courier navigation</span></div><input id="deliveryMapLink" placeholder="Or paste Google Maps link / coordinates (e.g. -15.3875, 28.3228)" oninput="syncManualMapLink()" style="margin-top:8px;width:100%;font-size:12px;padding:7px 10px;" /><div id="manualGpsFields" style="display:none;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);"><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><input id="manualLat" type="number" step="any" placeholder="Latitude (e.g. -15.3875)" oninput="syncManualCoordinates()" /><input id="manualLng" type="number" step="any" placeholder="Longitude (e.g. 28.3228)" oninput="syncManualCoordinates()" /></div><small style="color:var(--muted);font-size:10px;display:block;margin-top:4px;">Tip: Copy & paste coordinates directly from Google Maps if browser GPS permission is disabled.</small></div><small style="display:block;color:var(--muted);margin-top:6px;font-size:11px;">The courier will navigate directly to your drop-off coordinates on Google Maps.</small></div><div id="deliveryAddressSection" style="display:none;margin-top:6px;"><input id="deliveryAddress" placeholder="Street, area, city (e.g. Plot 42, Woodlands, Lusaka)" /><small style="display:block;color:var(--muted);margin-top:4px;font-size:11px;">Include nearby landmarks or gate color for easy finding.</small></div><input type="hidden" id="deliveryLat" /><input type="hidden" id="deliveryLng" /></div><div class="form-row"><label>Payment method</label><div class="pay-options" style="grid-template-columns:1fr 1fr;"><button type="button" class="pay-option selected" data-payment="mobile_money" onclick="selectPay(this)">📱 Mobile Money<br />MTN · Airtel · Zamtel</button><button type="button" class="pay-option" data-payment="card" onclick="selectPay(this)">💳 Card<br />Visa · Mastercard</button></div></div><div id="mobileMoneyFields" class="form-row" style="display:block"><label>Mobile Money Provider</label><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;"><button type="button" class="button ghost selected" data-provider="mtn" onclick="selectMomoProvider(this)" style="padding:6px 2px;font-size:11px;font-weight:800;border:2px solid var(--green)">MTN MoMo</button><button type="button" class="button ghost" data-provider="airtel" onclick="selectMomoProvider(this)" style="padding:6px 2px;font-size:11px;font-weight:800;border:1px solid var(--border)">Airtel Money</button><button type="button" class="button ghost" data-provider="zamtel" onclick="selectMomoProvider(this)" style="padding:6px 2px;font-size:11px;font-weight:800;border:1px solid var(--border)">Zamtel</button></div><label for="paymentPhone">Zambian Mobile Money number</label><input id="paymentPhone" type="tel" placeholder="+260 97... or 096..." /><small style="display:block;color:var(--muted);margin-top:5px;font-size:11px;">Instant USSD prompt will be sent to your phone for PIN authorization.</small></div><div id="cardFields" class="form-row" style="display:none"><div style="padding:10px;background:var(--green-soft);border-radius:8px;font-size:12px;color:var(--green-deep)">🔒 Secure Zambian &amp; International Card processing powered by <strong>Bila Pay</strong>.</div></div><div id="checkoutError" class="auth-error"></div><div class="modal-foot"><button type="submit" class="button" id="checkoutSubmitBtn">Place Order · <span id="checkoutTotal">ZMW 0.00</span></button></div></form></div>
   </div>
   <div id="receiptModal" class="modal-backdrop">
     <div class="modal" style="max-width: 520px; width: 100%;">
@@ -1361,7 +1361,6 @@
   </div>
   <div id="toast" class="toast"></div>
 
-  <script src="https://checkout.flutterwave.com/v3.js" async></script>
   <script>window.process = window.process || { env: {} };</script>
   <script type="importmap">
     {
@@ -1406,7 +1405,7 @@
       reportOrderDelayed,
       upsertUserProfile,
       uploadUserMedia,
-      assignOrderTransit,
+      markOrderDeliveredInFirestore,
       verifyDeliveryAndReleaseEscrow,
       loadOrders
     } from "./src/firestore.js";
@@ -1596,7 +1595,7 @@
       deleteShop, deleteProduct, reportOrderDelayed,
       reserveAndDecrementStock, saveCart, seedMarketplace, sendInAppChatMessage, submitProductRating, subscribeToMarketplaceRealtime,
       updateOrderInRtdb, updateShopSubscriptionInRtdb,
-      wipeDummyDataFromFirestore, uploadUserMedia, assignOrderTransit, verifyDeliveryAndReleaseEscrow, loadOrders
+      wipeDummyDataFromFirestore, uploadUserMedia, markOrderDeliveredInFirestore, verifyDeliveryAndReleaseEscrow, loadOrders
     };
     hydrateMarketplace();
     startRealtimeListeners();
@@ -1676,15 +1675,12 @@
           `${i + 1}. ${it.title} (Qty: ${it.quantity || it.qty || 1}) - ZMW ${Number(it.priceZMW || it.price || 0).toFixed(2)}`
         ).join("\n");
 
-        let paymentDescription = "Mobile Money";
+        let paymentDescription = "Bila Mobile Money";
         if (order.paymentMethod === "mobile_money" || (order.paymentMethod && order.paymentMethod.startsWith("mobile_money"))) {
           const net = (order.network || "MTN").toUpperCase();
-          paymentDescription = `Mobile Money (${net}) - Official Lines: MTN 0760312951 | Airtel 0778085670`;
-        } else if (order.paymentMethod === "pawapay") {
-          const net = (order.network || "MTN").toUpperCase();
-          paymentDescription = `PawaPay Mobile Money (${net}) - Official Lines: MTN 0760312951 | Airtel 0778085670`;
+          paymentDescription = `Bila Mobile Money (${net}) - Support Lines: MTN 0760312951 | Airtel 0778085670`;
         } else if (order.paymentMethod === "card") {
-          paymentDescription = "Credit/Debit Card (Flutterwave Escrow)";
+          paymentDescription = "Credit/Debit Card (Bila Pay Escrow)";
         }
 
         const summaryText = [
@@ -2182,10 +2178,13 @@
         const seenKey = `afribay_seen_seller_orders_${key}`;
         const seen = new Set(JSON.parse(localStorage.getItem(seenKey) || "[]"));
 
+        function isOrderReleased(ord) {
+          if (!ord) return false;
+          return ord.escrowStatus === "RELEASED_TO_SELLER" || ord.escrowStatus === "completed" || ord.payoutStatus === "RELEASED_TO_SELLER" || ord.payoutStatus === "released";
+        }
         const unseenPending = myOrders.filter(ord => {
           const id = String(ord.trackingId || ord.id || "");
-          const isCompleted = ord.escrowStatus === "completed" || ord.payoutStatus === "released";
-          return id && !seen.has(id) && !isCompleted;
+          return id && !seen.has(id) && !isOrderReleased(ord) && ord.escrowStatus !== "REFUNDED";
         });
 
         if (unseenPending.length > 0) {
@@ -3570,9 +3569,9 @@
           const myItemsTotal = (matchedItems.length ? matchedItems : (ord.items || []))
             .reduce((sum, it) => sum + (Number(it.priceZMW || 0) * (it.quantity || 1)), 0);
 
-          if (ord.escrowStatus === 'completed' || ord.payoutStatus === 'released') {
+          if (ord.escrowStatus === 'RELEASED_TO_SELLER' || ord.escrowStatus === 'completed' || ord.payoutStatus === 'RELEASED_TO_SELLER' || ord.payoutStatus === 'released') {
             availablePayoutZMW += myItemsTotal;
-          } else {
+          } else if (ord.escrowStatus !== 'REFUNDED') {
             escrowHeldZMW += myItemsTotal;
           }
         });
@@ -3611,10 +3610,18 @@
             fulfillList.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:8px 0;">No incoming orders yet. Once buyers order your listings, orders will appear here in real time with delivery address and PIN verification.</div>';
           } else {
             fulfillList.innerHTML = sellerOrders.map(ord => {
-              const isCompleted = ord.escrowStatus === 'completed' || ord.deliveryStatus === 'delivered' || ord.payoutStatus === 'released';
+              const isCompleted = ord.escrowStatus === 'RELEASED_TO_SELLER' || ord.escrowStatus === 'completed' || ord.payoutStatus === 'RELEASED_TO_SELLER' || ord.payoutStatus === 'released';
+              const isDisputed = ord.escrowStatus === 'DISPUTED' || ord.deliveryReported;
+              const isRefunded = ord.escrowStatus === 'REFUNDED';
               const badge = isCompleted
-                ? '<span class="escrow-badge escrow-completed">✓ PIN Verified · Payout Released</span>'
-                : '<span class="escrow-badge escrow-held">🛡️ Escrow Held · No Cash · Enter Buyer PIN on Delivery</span>';
+                ? '<span class="escrow-badge escrow-completed">✓ PIN Verified · RELEASED_TO_SELLER</span>'
+                : (isRefunded
+                  ? '<span class="escrow-badge escrow-held" style="background:#f1f5f9;color:#475569;">↩️ REFUNDED</span>'
+                  : (isDisputed
+                    ? '<span class="escrow-badge escrow-held" style="background:#fee2e2;color:#b91c1c;border-color:#fca5a5;">⚠️ DISPUTED · Escrow Frozen</span>'
+                    : (ord.escrowStatus === 'PENDING_PAYMENT'
+                      ? '<span class="escrow-badge escrow-held">⏳ PENDING_PAYMENT · Awaiting Bila Confirmation</span>'
+                      : '<span class="escrow-badge escrow-held">🛡️ PAID_IN_ESCROW · Enter Buyer PIN on Delivery</span>')));
 
               const buyerPhoneRaw = ord.customerPhone || ord.customer?.phone || ord.paymentPhone || "";
               const buyerMapLink = ord.courierMapsUrl || (ord.delivery_lat != null && ord.delivery_lng != null ? `https://www.google.com/maps?q=${ord.delivery_lat},${ord.delivery_lng}` : "");
@@ -5182,11 +5189,19 @@
       const orders = Array.from(orderMap.values()).sort((a, b) => Number(b.createdAtMs || 0) - Number(a.createdAtMs || 0));
 
       list.innerHTML = orders.length ? orders.map(ord => {
-        const isCompleted = ord.escrowStatus === "completed" || ord.payoutStatus === "released" || ord.deliveryStatus === "delivered";
+        const isCompleted = ord.escrowStatus === "RELEASED_TO_SELLER" || ord.escrowStatus === "completed" || ord.payoutStatus === "RELEASED_TO_SELLER" || ord.payoutStatus === "released";
+        const isDisputed = ord.escrowStatus === "DISPUTED" || ord.deliveryReported;
+        const isRefunded = ord.escrowStatus === "REFUNDED";
 
         const badgeHtml = isCompleted
-          ? '<span class="escrow-badge escrow-completed">✓ Delivered &amp; Payout Released</span>'
-          : '<span class="escrow-badge escrow-held">🛡️ Escrow Held · Cashless (Save PIN)</span>';
+          ? '<span class="escrow-badge escrow-completed">✓ DELIVERED &amp; RELEASED_TO_SELLER</span>'
+          : (isRefunded
+            ? '<span class="escrow-badge escrow-held" style="background:#f1f5f9;color:#475569;">↩️ REFUNDED</span>'
+            : (isDisputed
+              ? '<span class="escrow-badge escrow-held" style="background:#fee2e2;color:#b91c1c;border-color:#fca5a5;">⚠️ DISPUTED · Escrow Frozen</span>'
+              : (ord.escrowStatus === "PENDING_PAYMENT"
+                ? '<span class="escrow-badge escrow-held">⏳ PENDING_PAYMENT · Authorize on Phone</span>'
+                : '<span class="escrow-badge escrow-held">🛡️ PAID_IN_ESCROW · Cashless (Save PIN)</span>')));
 
         const feeNote = ord.transactionFee != null ? ` · Incl. ${money(ord.transactionFee)} platform fee` : '';
 
@@ -5355,9 +5370,9 @@
 
         const patchLocal = (o) => {
           if (o && o.trackingId === trackingId) {
-            o.escrowStatus = "completed";
-            o.deliveryStatus = "delivered";
-            o.payoutStatus = "released";
+            o.escrowStatus = "RELEASED_TO_SELLER";
+            o.deliveryStatus = "DELIVERED";
+            o.payoutStatus = "RELEASED_TO_SELLER";
             o.verifiedBy = "Deliverer PIN Entry";
             o.completedAt = nowIso;
             o.releasedAt = nowIso;
@@ -5371,9 +5386,9 @@
 
         if (window.afriBayBackend?.updateOrderInRtdb) {
           await window.afriBayBackend.updateOrderInRtdb(trackingId, {
-            escrowStatus: "completed",
-            deliveryStatus: "delivered",
-            payoutStatus: "released",
+            escrowStatus: "RELEASED_TO_SELLER",
+            deliveryStatus: "DELIVERED",
+            payoutStatus: "RELEASED_TO_SELLER",
             verifiedBy: "Deliverer PIN Entry",
             completedAt: nowIso,
             releasedAt: nowIso
@@ -5418,9 +5433,10 @@
       const markReported = (o) => {
         if (o.trackingId === trackingId) {
           o.deliveryReported = true;
+          o.escrowStatus = "DISPUTED";
           o.delayReportedAt = new Date().toISOString();
           o.delayReason = reason || "Product has not arrived in more than two days";
-          o.deliveryStatus = "investigating_delay";
+          o.deliveryStatus = "DISPUTED";
         }
       };
 
@@ -5429,6 +5445,16 @@
 
       localStorage.setItem(`afribay_orders_${key}`, JSON.stringify(userOrders));
       localStorage.setItem("afribay_all_orders", JSON.stringify(allOrders));
+
+      if (window.afriBayBackend?.updateOrderInRtdb) {
+        window.afriBayBackend.updateOrderInRtdb(trackingId, {
+          escrowStatus: "DISPUTED",
+          deliveryStatus: "DISPUTED",
+          deliveryReported: true,
+          delayReportedAt: new Date().toISOString(),
+          delayReason: reason || "Product has not arrived in more than two days"
+        }).catch(() => {});
+      }
 
       // Report to Firestore if available
       try {
@@ -5642,7 +5668,7 @@
         const vendorContact = firstItem?.contactPhone || vendorMtn || vendorAirtel || "0760312951";
         const vendorPref = "Mobile Money Escrow (No Cash)";
 
-        const finalizeOrder = async (flwResponse = {}) => {
+        const finalizeOrder = async (bilaRes = {}) => {
           const detailedItems = cart.map(item => {
             const product = findProduct(item.id);
             return {
@@ -5692,11 +5718,13 @@
           savePublicProducts(products);
           renderProducts();
 
+          const resolvedEscrowState = bilaRes.escrowStatus || "PAID_IN_ESCROW";
           const deliveryPin = String(Math.floor(100000 + Math.random() * 900000));
           const order = {
             trackingId,
-            flutterwaveTransactionId: flwResponse.transaction_id || flwResponse.id || null,
-            flutterwaveRef: flwResponse.flw_ref || null,
+            gateway: "bila",
+            bilaTransactionId: bilaRes.transaction_id || bilaRes.transactionId || null,
+            bilaReference: bilaRes.reference || trackingId,
             items: detailedItems,
             subtotal,
             shippingFee,
@@ -5711,10 +5739,10 @@
             vendorPayoutZMW: subtotal,
             paymentMethod: selectedPayment === "mobile_money" ? `mobile_money_${selectedMomoNetwork}` : "card",
             paymentPhone: cleanPhone || deliveryPhone || buyerContactPhone,
-            paymentStatus: "escrow_held",
-            escrowStatus: "escrow_held",
-            deliveryStatus: "processing",
-            payoutStatus: "held_in_escrow",
+            paymentStatus: resolvedEscrowState,
+            escrowStatus: resolvedEscrowState,
+            deliveryStatus: "PENDING",
+            payoutStatus: "HELD_IN_ESCROW",
             vendorDetails: {
               shopName: vendorName,
               mtnPhone: vendorMtn,
@@ -5869,126 +5897,73 @@
           console.warn("[AfriBay Checkout] Server initiate note:", initErr.message);
         }
 
-        // 2. Mobile Money USSD STK Push (Server Bila endpoint -> PawaPay fallback)
-        if (selectedPayment === "mobile_money") {
-          let momoFailReason = "";
-
-          // Try hosted backend Bila endpoint (has BILA_SECRET_KEY securely on server)
-          if (hasBackendOrigin) {
-            try {
-              if (submitBtn) submitBtn.textContent = "Sending Bila Mobile Money USSD...";
-              const serverBilaRes = await fetchWithTimeout(`${backendBase || ''}/api/checkout/bila`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  amount: totalZMW,
-                  reference: trackingId,
-                  phone: cleanPhone,
-                  operator: selectedMomoNetwork
-                })
-              }, 6000);
-              const serverBilaData = await serverBilaRes.json().catch(() => ({}));
-              if (serverBilaRes.ok && serverBilaData.success) {
-                const ok = await finalizeOrder({
-                  transaction_id: serverBilaData.transactionId,
-                  status: serverBilaData.status,
-                  gateway: "bila"
-                });
-                if (ok) showToast("✓ Bila USSD prompt sent! Enter your PIN on your phone.");
-                return;
-              }
-              if (serverBilaData?.message) momoFailReason = serverBilaData.message;
-            } catch (sbErr) {
-              momoFailReason = sbErr.message;
-            }
-          }
-
-          // Try hosted backend PawaPay endpoint if running
-          if (hasBackendOrigin) {
-            try {
-              if (submitBtn) submitBtn.textContent = "Sending Mobile Money prompt...";
-              const pawapayRes = await fetchWithTimeout(`${backendBase || ''}/api/checkout`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  phoneNumber: cleanPhone,
-                  amount: totalZMW,
-                  orderId: trackingId,
-                  network: selectedMomoNetwork
-                })
-              }, 5000);
-              const pawaData = await pawapayRes.json().catch(() => ({}));
-              if (pawapayRes.ok && pawaData.success) {
-                const ok = await finalizeOrder({
-                  transaction_id: pawaData.depositId,
-                  status: pawaData.status,
-                  gateway: "pawapay"
-                });
-                if (ok) showToast("✓ Mobile Money prompt dispatched! Enter PIN on your handset.");
-                return;
-              }
-            } catch (pawaErr) {
-              if (!momoFailReason) momoFailReason = pawaErr.message;
-            }
-          }
-
-          // Honest feedback when Bila secret key / backend server is not yet configured
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.textContent = `Place Order · ${document.getElementById("checkoutTotal")?.textContent || "ZMW 0.00"}`;
-          }
-          setAuthError(
-            "checkoutError",
-            `Mobile Money USSD requires your backend server (server/app.js) with BILA_SECRET_KEY configured in .env.local or your server host environment variables${momoFailReason ? ` (${momoFailReason})` : ""}. You can also pay by Card.`
-          );
-          return;
-        }
-
-        // 4. Card Payment (Flutterwave)
-        if (typeof FlutterwaveCheckout === "function") {
-          const flwPubKey = window.FLUTTERWAVE_PUBLIC_KEY || 
-            (typeof process !== "undefined" && process.env && (process.env.VITE_FLUTTERWAVE_PUBLIC_KEY || process.env.REACT_APP_FLUTTERWAVE_PUBLIC_KEY)) ||
-            "";
-
-          if (!flwPubKey || flwPubKey.includes("DEMOKEY")) {
-            await finalizeOrder({ transaction_id: `ESCROW-${Date.now()}` });
-            showToast("✓ Order secured in Escrow!");
-            return;
-          }
-
+        // 2. Bila Live Production Payment Collection (Mobile Money USSD & Card)
+        let bilaFailReason = "";
+        if (hasBackendOrigin) {
           try {
-            FlutterwaveCheckout({
-              public_key: flwPubKey.trim(),
-              tx_ref: trackingId,
-              amount: Number(totalZMW.toFixed(2)),
-              currency: "ZMW",
-              payment_options: "card, mobilemoneyzambia",
-              customer: {
+            if (submitBtn) {
+              submitBtn.textContent = selectedPayment === "card"
+                ? "Processing Bila Card Escrow..."
+                : "Sending Bila Mobile Money USSD...";
+            }
+            const bilaPhone = window.afriBayBila?.formatBilaPhone
+              ? window.afriBayBila.formatBilaPhone(cleanPhone || buyerContactPhone)
+              : (cleanPhone || buyerContactPhone);
+
+            const serverBilaRes = await fetchWithTimeout(`${backendBase || ''}/api/checkout/bila`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                amount: totalZMW,
+                reference: trackingId,
+                phone: bilaPhone,
+                operator: selectedMomoNetwork,
+                paymentMethod: selectedPayment,
                 email: currentUser.email || "shopper@afribay.com",
-                phone_number: cleanPhone || "+260971234567",
                 name: currentUser.name || "AfriBay Shopper"
-              },
-              customizations: {
-                title: "AfriBay Marketplace Zambia",
-                description: `Payment for ${cart.length} item(s)`,
-                logo: "https://cdn-icons-png.flaticon.com/512/3081/3081840.png"
-              },
-              callback: function(data) {
-                finalizeOrder(data);
-              },
-              onclose: function() {
-                if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = `Place Order · ${document.getElementById("checkoutTotal")?.textContent || "ZMW 0.00"}`; }
+              })
+            }, 8000);
+            const serverBilaData = await serverBilaRes.json().catch(() => ({}));
+            if (serverBilaRes.ok && serverBilaData.success) {
+              const ok = await finalizeOrder({
+                transaction_id: serverBilaData.transactionId,
+                reference: serverBilaData.reference || trackingId,
+                status: serverBilaData.status,
+                escrowStatus: serverBilaData.escrowStatus || "PAID_IN_ESCROW",
+                mode: serverBilaData.mode || "live_production",
+                gateway: "bila"
+              });
+              if (ok) {
+                if (serverBilaData.checkoutUrl) {
+                  window.open(serverBilaData.checkoutUrl, "_blank", "noopener");
+                }
+                showToast(
+                  serverBilaData.mode === "staging_fallback"
+                    ? "✓ Order placed in Escrow (Staging Mode). Save your PIN!"
+                    : (selectedPayment === "card"
+                      ? "✓ Card checkout initiated via Bila Pay! Complete & save your PIN."
+                      : "✓ Bila USSD prompt sent! Authorize on your phone & save your PIN.")
+                );
               }
-            });
-            return;
-          } catch (checkoutErr) {
-            console.warn("Flutterwave popup exception:", checkoutErr);
+              return;
+            }
+            if (serverBilaData?.message) bilaFailReason = serverBilaData.message;
+          } catch (sbErr) {
+            bilaFailReason = sbErr.message;
           }
         }
 
-        // Default: Complete escrow order cleanly
-        await finalizeOrder({ transaction_id: `ORDER-${Date.now()}` });
-        showToast("✓ Order successfully placed!");
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = `Place Order · ${document.getElementById("checkoutTotal")?.textContent || "ZMW 0.00"}`;
+        }
+        setAuthError(
+          "checkoutError",
+          hasBackendOrigin
+            ? `Bila payment could not be completed${bilaFailReason ? `: ${bilaFailReason}` : ". Verify BILA_SECRET_KEY is active in Vercel Environment Variables and redeployed."}`
+            : "Bila server payments require deploying on Vercel or running the backend server (`node server/app.js`) with BILA_SECRET_KEY set."
+        );
+        return;
       } catch (err) {
         console.error("processCheckout error:", err);
         setAuthError("checkoutError", err.message || "Could not complete checkout.");

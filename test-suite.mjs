@@ -121,6 +121,12 @@ async function runTestSuite() {
   assert(!indexHtml.includes('id="tabRiderOrders"'), 'Obsolete courier rider portal tab removed from HTML');
   assert(!indexHtml.includes('markOrderInTransit'), 'Obsolete courier transit API call removed from frontend');
   assert(!indexHtml.includes('yango.com'), 'Yango delivery references removed from marketplace HTML');
+  assert(!indexHtml.includes('flutterwave') && !indexHtml.includes('pawapay'), 'Unused Flutterwave & PawaPay integrations removed from index.html');
+  assert(!indexHtml.includes('sandbox.usebila.com'), 'Zero sandbox links present in index.html');
+  const bilaClientCode = fs.readFileSync(path.join(__dirname, 'src', 'bila.js'), 'utf8');
+  assert(!bilaClientCode.includes('sandbox.usebila.com') && !bilaClientCode.includes('pk_test_'), 'src/bila.js targets Bila live production only (zero sandbox)');
+  const pkgJson = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8'));
+  assert(!pkgJson.dependencies?.['flutterwave-react-v3'], 'Unused flutterwave-react-v3 removed from package.json');
   assert(indexHtml.includes('window.copyBuyerDeliveryAddress') && indexHtml.includes('window.markOrderDelivered'), 'Neutral delivery address & verification helpers exported to window');
   assert(indexHtml.includes('ONLY AFTER') && indexHtml.includes('NEVER give the PIN before delivery'), 'Explicit warning instructs buyer to share PIN only AFTER receiving product');
   assert(indexHtml.includes('window.calculateTransactionFee'), 'Tiered K5/K20 transaction fee helper exported to window');
@@ -235,11 +241,13 @@ async function runTestSuite() {
   const testBaseUrl = 'http://localhost:5010';
 
   try {
-    // 4.1 Health Check
+    // 4.1 Health Check (Bila Production Readiness)
     const healthRes = await request(`${testBaseUrl}/api/health`);
     assert(healthRes.statusCode === 200 && healthRes.json?.status === 'ok', 'GET /api/health responds with status: ok');
+    assert(healthRes.json?.gateway === 'bila' && healthRes.json?.environment === 'production', 'GET /api/health reports Bila production gateway');
+    assert(healthRes.json?.bilaBaseUrl === 'https://api.usebila.com/api/v1', 'Bila base URL points strictly to https://api.usebila.com/api/v1');
 
-    // 4.2 Checkout Initiation with GPS Coordinates
+    // 4.2 Checkout Initiation with GPS Coordinates (PENDING_PAYMENT)
     const mockOrderPayload = {
       customer: {
         name: 'Chanda Bwalya',
@@ -249,7 +257,8 @@ async function runTestSuite() {
       items: [
         { title: 'Vintage Leather Jacket', quantity: 1, priceZMW: 450, shopName: "Kofi's Thrift" }
       ],
-      amount: 485, // 450 + 35 delivery fee
+      amount: 485,
+      escrowStatus: 'PENDING_PAYMENT',
       paymentMethod: 'mobile_money_mtn',
       deliveryAddress: 'Plot 104, Woodlands, Lusaka',
       delivery_lat: -15.387521,
@@ -263,12 +272,13 @@ async function runTestSuite() {
     });
 
     assert(checkoutRes.statusCode === 200, 'POST /api/checkout/initiate returns 200 OK');
+    assert(checkoutRes.json?.gateway === 'bila', 'Checkout standardized on Bila gateway');
     assert(checkoutRes.json?.trackingId?.startsWith('AFB-'), `Returns valid tracking ID: ${checkoutRes.json?.trackingId}`);
     assert(checkoutRes.json?.deliveryPin?.length === 6, `Generated 6-digit drop-off PIN: ${checkoutRes.json?.deliveryPin}`);
-    assert(checkoutRes.json?.escrowStatus === 'escrow_held', 'Initial escrow status is "escrow_held"');
+    assert(checkoutRes.json?.escrowStatus === 'PENDING_PAYMENT', 'Initial escrow status supports "PENDING_PAYMENT"');
     assert(checkoutRes.json?.delivery_lat === -15.387521, 'Preserves delivery_lat in response');
     assert(checkoutRes.json?.delivery_lng === 28.322814, 'Preserves delivery_lng in response');
-    assert(checkoutRes.json?.courierMapsUrl?.includes('google.com/maps?q=-15.387521,28.322814'), 'Generates driver navigation link courierMapsUrl');
+    assert(checkoutRes.json?.courierMapsUrl?.includes('google.com/maps?q=-15.387521,28.322814'), 'Generates navigation link courierMapsUrl');
 
     // 4.2b: Checkout with GPS Pin alone (no written address required)
     const gpsOnlyOrder = {
@@ -303,17 +313,25 @@ async function runTestSuite() {
     const trackingId = checkoutRes.json.trackingId;
     const deliveryPin = checkoutRes.json.deliveryPin;
 
-    // 4.3 Check Order Status
+    // 4.3 Check Order Status (PENDING_PAYMENT)
     const statusRes = await request(`${testBaseUrl}/api/escrow/status/${trackingId}`);
-    assert(statusRes.statusCode === 200 && statusRes.json?.order?.escrowStatus === 'escrow_held', 'GET /api/escrow/status/:trackingId returns held order');
+    assert(statusRes.statusCode === 200 && statusRes.json?.order?.escrowStatus === 'PENDING_PAYMENT', 'GET /api/escrow/status/:trackingId returns PENDING_PAYMENT order');
 
-    // 4.4 Handover to Courier (Transition to in_transit)
-    const transitRes = await request(`${testBaseUrl}/api/escrow/in-transit`, {
+    // 4.4 Bila Webhook confirms collection -> PAID_IN_ESCROW
+    const bilaWebhookPaidRes = await request(`${testBaseUrl}/api/webhooks/bila`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: { reference: trackingId, status: 'completed', amount: 485 },
+    });
+    assert(bilaWebhookPaidRes.statusCode === 200 && bilaWebhookPaidRes.json?.escrowStatus === 'PAID_IN_ESCROW', 'POST /api/webhooks/bila transitions PENDING_PAYMENT -> PAID_IN_ESCROW');
+
+    // 4.4b Mark Order Delivered -> DELIVERED
+    const deliveredRes = await request(`${testBaseUrl}/api/escrow/mark-delivered`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: { trackingId },
     });
-    assert(transitRes.statusCode === 200 && transitRes.json?.escrowStatus === 'in_transit', 'POST /api/escrow/in-transit transitions to "in_transit"');
+    assert(deliveredRes.statusCode === 200 && deliveredRes.json?.escrowStatus === 'DELIVERED', 'POST /api/escrow/mark-delivered transitions PAID_IN_ESCROW -> DELIVERED');
 
     // 4.5 Attempt Release with Incorrect PIN (Security check)
     const badPinRes = await request(`${testBaseUrl}/api/escrow/release`, {
@@ -323,14 +341,15 @@ async function runTestSuite() {
     });
     assert(badPinRes.statusCode === 400, 'POST /api/escrow/release rejects incorrect PIN with 400 Bad Request');
 
-    // 4.6 Drop-off & Payout Release with Correct PIN
+    // 4.6 Drop-off & Payout Release with Correct PIN -> RELEASED_TO_SELLER
     const goodPinRes = await request(`${testBaseUrl}/api/escrow/release`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: { trackingId, deliveryPin },
     });
-    assert(goodPinRes.statusCode === 200 && goodPinRes.json?.escrowStatus === 'completed', 'POST /api/escrow/release with correct PIN completes order');
-    assert(goodPinRes.json?.payoutStatus === 'released', 'Vendor payout status is updated to "released"');
+    assert(goodPinRes.statusCode === 200 && goodPinRes.json?.escrowStatus === 'RELEASED_TO_SELLER', 'POST /api/escrow/release with correct PIN transitions to "RELEASED_TO_SELLER"');
+    assert(goodPinRes.json?.payoutStatus === 'RELEASED_TO_SELLER', 'Vendor payout status is updated to "RELEASED_TO_SELLER"');
+    assert(Boolean(goodPinRes.json?.payoutMode), 'Payout release records payoutMode (bila_transfer or manual_console)');
 
     // 4.7 Order Notification Email Endpoint & luyandokandisha@gmail.com Formatting
     const notifyRes = await request(`${testBaseUrl}/api/orders/notify`, {
@@ -424,81 +443,39 @@ async function runTestSuite() {
     assert(pickupDeliveryRes.json?.shippingFee === 0, 'Self pickup shipping fee is K0');
     assert(pickupDeliveryRes.json?.amountZMW === 155, 'Grand total for pickup equals K155 (150 subtotal + 5 fee)');
 
-    // 4.8 PawaPay Webhook Tests (POST /api/webhooks/pawapay)
-    // 4.8a: Reject invalid payload missing depositId or status
-    const invalidWebhookRes = await request(`${testBaseUrl}/api/webhooks/pawapay`, {
+    // 4.8 Escrow DISPUTED & REFUNDED Lifecycle Transitions
+    const disputeRes = await request(`${testBaseUrl}/api/escrow/dispute`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: { depositId: '' },
+      body: { trackingId: 'AFB-DISPUTE-TEST', reason: 'Item did not arrive on time' },
     });
-    assert(invalidWebhookRes.statusCode === 400, 'POST /api/webhooks/pawapay rejects missing depositId/status with 400');
+    assert(disputeRes.statusCode === 200 && disputeRes.json?.escrowStatus === 'DISPUTED', 'POST /api/escrow/dispute marks escrow order DISPUTED');
 
-    // 4.8b: Valid COMPLETED status updates existing order to Processing / Paid
-    const validWebhookRes = await request(`${testBaseUrl}/api/webhooks/pawapay`, {
+    const refundRes = await request(`${testBaseUrl}/api/escrow/refund`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: {
-        depositId: 'DEP-PAWAPAY-12345',
-        status: 'COMPLETED',
-        reference: trackingId,
-        currency: 'ZMW',
-        amount: '485.00'
-      },
+      body: { trackingId: 'AFB-DISPUTE-TEST', reason: 'Buyer refunded' },
     });
-    assert(validWebhookRes.statusCode === 200, 'POST /api/webhooks/pawapay responds 200 OK for COMPLETED deposit');
-    assert(validWebhookRes.json?.status === 'Processing', 'Order status mapped to Processing on COMPLETED');
-    assert(validWebhookRes.json?.paymentStatus === 'Paid', 'Payment status mapped to Paid on COMPLETED');
+    assert(refundRes.statusCode === 200 && refundRes.json?.escrowStatus === 'REFUNDED', 'POST /api/escrow/refund marks escrow order REFUNDED');
 
-    // 4.8c: FAILED/REJECTED status updates order to Payment_Failed / Failed
-    const failedWebhookRes = await request(`${testBaseUrl}/api/webhooks/pawapay`, {
+    // 4.9 Bila Safe Staging Fallback & Zero Sandbox Validation (temp unset key in test memory so no live MoMo charge fires)
+    const savedBilaSecret = process.env.BILA_SECRET_KEY;
+    process.env.BILA_SECRET_KEY = '';
+    const bilaFallbackRes = await request(`${testBaseUrl}/api/checkout/bila`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: {
-        depositId: 'DEP-PAWAPAY-67890',
-        status: 'FAILED',
-        reference: trackingId,
-      },
+      body: { amount: 150, reference: 'AFB-BILA-STAGING-01', phone: '0971234567', operator: 'airtel', paymentMethod: 'mobile_money' },
     });
-    assert(failedWebhookRes.statusCode === 200, 'POST /api/webhooks/pawapay responds 200 OK for FAILED deposit');
-    assert(failedWebhookRes.json?.status === 'Payment_Failed', 'Order status mapped to Payment_Failed on FAILED');
-    assert(failedWebhookRes.json?.paymentStatus === 'Failed', 'Payment status mapped to Failed on FAILED');
+    if (savedBilaSecret) process.env.BILA_SECRET_KEY = savedBilaSecret;
+    assert(bilaFallbackRes.statusCode === 200 && bilaFallbackRes.json?.gateway === 'bila', 'POST /api/checkout/bila supports safe staging fallback when BILA_SECRET_KEY is unset in staging/test');
+    assert(bilaFallbackRes.json?.escrowStatus === 'PAID_IN_ESCROW', 'Bila staging fallback locks order as PAID_IN_ESCROW');
 
-    // 4.8d: Orphaned reference responds 200 with warning so PawaPay does not retry endlessly
-    const orphanWebhookRes = await request(`${testBaseUrl}/api/webhooks/pawapay`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: {
-        depositId: 'DEP-PAWAPAY-99999',
-        status: 'COMPLETED',
-        reference: 'NON-EXISTENT-ORDER-ID',
-      },
-    });
-    assert(orphanWebhookRes.statusCode === 200 && orphanWebhookRes.json?.warning === 'Order not found', 'POST /api/webhooks/pawapay returns 200 with warning for non-existent reference');
-
-    // 4.9 PawaPay Checkout Deposit Initiation Tests (POST /api/checkout)
-    // 4.9a: Parameter validation
-    const invalidCheckoutRes = await request(`${testBaseUrl}/api/checkout`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: { amount: 100 },
-    });
-    assert(invalidCheckoutRes.statusCode === 400, 'POST /api/checkout rejects missing parameters with 400');
-
-    // 4.9b: Live PawaPay sandbox deposit initiation
-    const liveDepositRes = await request(`${testBaseUrl}/api/checkout`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: {
-        phoneNumber: '0971234567',
-        amount: '15.50',
-        orderId: trackingId,
-        network: 'mtn'
-      },
-    });
-    assert(liveDepositRes.statusCode === 200, 'POST /api/checkout responds 200 OK');
-    assert(liveDepositRes.json?.success === true, 'PawaPay checkout returns success: true');
-    assert(liveDepositRes.json?.depositId?.length === 36, 'PawaPay returns valid 36-character UUID depositId');
-    assert(liveDepositRes.json?.status === 'ACCEPTED', `PawaPay sandbox deposit status is ACCEPTED (received: ${liveDepositRes.json?.status})`);
+    // Verify unused legacy PawaPay & Flutterwave routes are gone
+    const deadPawaRes = await request(`${testBaseUrl}/api/checkout`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: {} });
+    assert(deadPawaRes.statusCode === 404, 'Legacy PawaPay route POST /api/checkout removed (404)');
+    const deadFlwRes = await request(`${testBaseUrl}/api/auth/token`, { method: 'GET' });
+    assert(deadFlwRes.statusCode === 404, 'Legacy Flutterwave route GET /api/auth/token removed (404)');
+    assert(!serverCode.includes('sandbox') && !serverCode.includes('flutterwave') && !serverCode.includes('pawapay'), 'server/app.js has zero Flutterwave, PawaPay, or sandbox references');
 
     // 4.10 Vendor Shop Setup & Subscription System Tests
     // 4.10a: Create Shop requires MTN and Airtel mobile money lines

@@ -636,9 +636,9 @@ export async function reserveAndDecrementStock(items = []) {
 
 export async function createOrder(uid, order) {
   const deliveryPin = order.deliveryPin || String(Math.floor(100000 + Math.random() * 900000));
-  const escrowStatus = order.escrowStatus || "escrow_held";
-  const payoutStatus = order.payoutStatus || "held_in_escrow";
-  const deliveryStatus = order.deliveryStatus || "processing";
+  const escrowStatus = order.escrowStatus || "PAID_IN_ESCROW";
+  const payoutStatus = order.payoutStatus || "HELD_IN_ESCROW";
+  const deliveryStatus = order.deliveryStatus || "PENDING";
   const delivery_lat = order.delivery_lat != null ? Number(order.delivery_lat) : (order.deliveryLat != null ? Number(order.deliveryLat) : null);
   const delivery_lng = order.delivery_lng != null ? Number(order.delivery_lng) : (order.deliveryLng != null ? Number(order.deliveryLng) : null);
   const deliveryZone = order.deliveryZone || "lusaka_local";
@@ -969,20 +969,18 @@ export function subscribeToMarketplaceRealtime({ onProducts, onShops, onOrders, 
   };
 }
 
-export async function assignOrderTransit(uid, orderDocId, riderInfo = {}) {
+export async function markOrderDeliveredInFirestore(uid, orderDocId) {
   const firestore = await resolveActiveDb();
   const orderRef = doc(firestore, "orders", uid, "history", orderDocId);
   await updateDoc(orderRef, {
-    escrowStatus: "in_transit",
-    deliveryStatus: "in_transit",
-    riderAssigned: riderInfo.riderName || "AfriBay Courier",
-    riderPhone: riderInfo.riderPhone || "+260 97 000000",
-    dispatchedAt: serverTimestamp(),
+    escrowStatus: "DELIVERED",
+    deliveryStatus: "DELIVERED",
+    deliveredAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
 }
 
-export async function verifyDeliveryAndReleaseEscrow(uid, orderDocId, inputPin, verifiedBy = "rider") {
+export async function verifyDeliveryAndReleaseEscrow(uid, orderDocId, inputPin, verifiedBy = "Deliverer PIN Entry") {
   const firestore = await resolveActiveDb();
   const orderRef = doc(firestore, "orders", uid, "history", orderDocId);
   const snap = await getDoc(orderRef);
@@ -994,14 +992,14 @@ export async function verifyDeliveryAndReleaseEscrow(uid, orderDocId, inputPin, 
     throw new Error("Invalid delivery confirmation PIN. Escrow remains held.");
   }
   await updateDoc(orderRef, {
-    escrowStatus: "completed",
-    deliveryStatus: "delivered",
-    payoutStatus: "released",
+    escrowStatus: "RELEASED_TO_SELLER",
+    deliveryStatus: "DELIVERED",
+    payoutStatus: "RELEASED_TO_SELLER",
     verifiedBy,
     releasedAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
-  return { success: true, released: true };
+  return { success: true, released: true, escrowStatus: "RELEASED_TO_SELLER" };
 }
 
 export async function loadOrders(uid) {

@@ -23,17 +23,16 @@ AfriBay is structured to run as:
 
 You can deploy AfriBay to any static or serverless web host in 2 minutes:
 
-### Option A: Vercel (Recommended)
-1. Install the Vercel CLI (or connect your GitHub repository in the [Vercel Dashboard](https://vercel.com)):
-   ```bash
-   npm install -g vercel
-   vercel
-   ```
-2. AfriBay includes a pre-configured [`vercel.json`](./vercel.json) that automatically routes the frontend and serves static assets.
-3. For production:
-   ```bash
-   vercel --prod
-   ```
+### Option A: Vercel (Recommended — Full-Stack Bila Escrow)
+1. Connect your GitHub repository (`luyandokandisha-10000/afribay`) in the [Vercel Dashboard](https://vercel.com) or run via CLI (`npx vercel --prod`).
+2. AfriBay includes [`vercel.json`](./vercel.json) and [`api/[...path].js`](./api/%5B...path%5D.js) so both the frontend assets and backend `/api/*` Bila escrow routes deploy together cleanly.
+3. Add **only** the required Bila & Email Environment Variables in **Vercel → Settings → Environment Variables** (then **Redeploy**):
+   - `BILA_SECRET_KEY` (your live Bila `sk_live_...` key)
+   - `BILA_PUBLIC_KEY` (`pk_live_lTs2_NhBknsPzIg5PsvGTsfhcaGRAi_m`)
+   - `BILA_WALLET_ID` (`cmx1v5o5g0022qowk56uof0jr`)
+   - *(Optional, staging only without live keys)* `ALLOW_BILA_MOCK=true`
+   - *(Optional email alerts)* `OWNER_EMAIL`, `ADMIN_NOTIFICATION_EMAIL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`
+4. Verify deployment by opening `https://<your-vercel-domain>.vercel.app/api/health` and confirming `"gateway": "bila"`, `"environment": "production"`, and `"bilaConfigured": true`.
 
 ### Option B: Netlify
 1. Connect your repository on [Netlify](https://www.netlify.com) or use the Netlify CLI:

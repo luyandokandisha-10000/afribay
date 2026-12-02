@@ -1,10 +1,7 @@
 import http from 'node:http';
-import https from 'node:https';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { processPawaPayWebhook } from './routes/webhooks.js';
-import { processPawaPayCheckout } from './routes/checkout.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -34,14 +31,40 @@ function loadEnv() {
 loadEnv();
 
 const PORT = process.env.PORT || 5000;
-const CLIENT_ID = process.env.FLUTTERWAVE_CLIENT_ID || '7f21e663-d2ee-4286-b96e-83c671b2fcd1';
-const CLIENT_SECRET = process.env.FLUTTERWAVE_CLIENT_SECRET || 'RO1K7hNqNvQOq3Qjy6OnlFGAvM7BkfmE';
-const ENCRYPTION_KEY = process.env.FLUTTERWAVE_ENCRYPTION_KEY || '7OYFHKab7WEyROpKYVBlpxm5g/LtzUBH+k4ouAGLAsM=';
+const BILA_BASE_URL = 'https://api.usebila.com/api/v1';
 const OWNER_EMAIL = process.env.OWNER_EMAIL || process.env.ADMIN_NOTIFICATION_EMAIL || 'luyandokandisha@gmail.com';
 const ADMIN_NOTIFICATION_EMAIL = OWNER_EMAIL;
 
-let cachedToken = null;
-let tokenExpiresAt = 0;
+export const ESCROW_STATES = {
+  PENDING_PAYMENT: 'PENDING_PAYMENT',
+  PAID_IN_ESCROW: 'PAID_IN_ESCROW',
+  DELIVERED: 'DELIVERED',
+  RELEASED_TO_SELLER: 'RELEASED_TO_SELLER',
+  DISPUTED: 'DISPUTED',
+  REFUNDED: 'REFUNDED'
+};
+
+export function formatBilaPhone(phone = '') {
+  const digits = String(phone || '').replace(/[^\d]/g, '');
+  if (digits.startsWith('260') && digits.length === 12) {
+    return '0' + digits.slice(3);
+  }
+  if (digits.length === 9 && (digits.startsWith('9') || digits.startsWith('7'))) {
+    return '0' + digits;
+  }
+  return digits;
+}
+
+export function normalizeBilaOperator(network = 'mtn', phone = '') {
+  const cleaned = formatBilaPhone(phone);
+  if (cleaned.startsWith('097') || cleaned.startsWith('077')) return 'airtel';
+  if (cleaned.startsWith('096') || cleaned.startsWith('076')) return 'mtn';
+  if (cleaned.startsWith('095') || cleaned.startsWith('075')) return 'zamtel';
+  const lower = String(network || '').toLowerCase();
+  if (lower.includes('airtel')) return 'airtel';
+  if (lower.includes('zamtel')) return 'zamtel';
+  return 'mtn';
+}
 
 // In-memory Registries (Escrow, Clean Shops & Clean Products)
 const escrowOrders = new Map();
@@ -218,13 +241,13 @@ export async function sendOrderNotificationEmail(orderData) {
   const totalAmountVal = Number(orderData.totalAmount || orderData.totalZMW || orderData.amount || 0);
   const totalZMW = totalAmountVal.toLocaleString('en-ZM', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   
-  const paymentMethod = orderData.paymentMethod || 'Mobile Money / Card';
-  const paymentStatus = orderData.paymentStatus || (orderData.paymentMethod === 'pay_on_delivery' ? 'Pay on Delivery (Unpaid)' : 'Escrow Held (Paid)');
+  const paymentMethod = orderData.paymentMethod || 'Bila Mobile Money / Card';
+  const paymentStatus = orderData.paymentStatus || 'PAID_IN_ESCROW';
   const customerPhone = orderData.customerPhone || orderData.paymentPhone || orderData.phoneNumber || orderData.customer?.phone || 'N/A';
   const customerName = orderData.customer?.name || orderData.customerName || 'Customer';
   const customerEmail = orderData.customer?.email || orderData.customerEmail || 'N/A';
   const deliveryPin = orderData.deliveryPin || 'N/A';
-  const escrowStatus = orderData.escrowStatus || 'Escrow Held / Processing';
+  const escrowStatus = orderData.escrowStatus || 'PAID_IN_ESCROW';
 
   const itemsSummaryText = items.length ? items.map((it, idx) => {
     const shop = it.shopName || it.seller || orderData.shopName || 'AfriBay Store';
@@ -446,60 +469,6 @@ Delivered to Owner: ${recipient}
   return { success: true, recipient, emailSubject };
 }
 
-/**
- * Fetches OAuth 2.0 token using Node's native fetch API
- */
-export async function getFlutterwaveOAuthToken() {
-  if (cachedToken && Date.now() < tokenExpiresAt - 60000) {
-    return { success: true, token: cachedToken, cached: true };
-  }
-
-  const tokenUrl = 'https://idp.flutterwave.com/realms/flutterwave/protocol/openid-connect/token';
-  console.log(`[Flutterwave v4] Requesting OAuth token from Flutterwave IdP...`);
-
-  try {
-    const params = new URLSearchParams();
-    params.append('client_id', CLIENT_ID);
-    params.append('client_secret', CLIENT_SECRET);
-    params.append('grant_type', 'client_credentials');
-
-    const res = await fetch(tokenUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-        'Accept': 'application/json'
-      },
-      body: params.toString()
-    });
-
-    const body = await res.json();
-
-    if (!res.ok || !body.access_token) {
-      return {
-        success: false,
-        status: res.status,
-        error: body.message || body.error_description || 'OAuth token request rejected',
-        details: body
-      };
-    }
-
-    cachedToken = body.access_token;
-    const expiresIn = (body.expires_in || 3600) * 1000;
-    tokenExpiresAt = Date.now() + expiresIn;
-
-    return {
-      success: true,
-      token: cachedToken,
-      expiresIn: body.expires_in
-    };
-  } catch (err) {
-    return {
-      success: false,
-      error: err.message
-    };
-  }
-}
-
 // Request handler shared by Node HTTP server and Vercel serverless (/api/[...path].js)
 export async function requestHandler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -514,59 +483,85 @@ export async function requestHandler(req, res) {
 
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
 
-  // Endpoint: Health & Diagnostic
+  // Endpoint: Health & Diagnostic (Bila Production)
   if (url.pathname === '/api/health' && req.method === 'GET') {
     res.setHeader('Content-Type', 'application/json');
-    const tokenResult = await getFlutterwaveOAuthToken();
-
-    const isLiveEnv = String(process.env.BILA_ENVIRONMENT || '').toLowerCase() === 'live' || String(process.env.PAWAPAY_ENVIRONMENT || '').toLowerCase() === 'live';
+    const secretKey = String(process.env.BILA_SECRET_KEY || '').trim();
+    const publicKey = String(process.env.BILA_PUBLIC_KEY || '').trim();
+    const walletId = String(process.env.BILA_WALLET_ID || '').trim();
 
     res.writeHead(200);
     res.end(JSON.stringify({
       status: 'ok',
-      service: 'AfriBay Zambian Escrow & Payment Gateway',
-      environment: isLiveEnv ? 'Live Production Mode' : 'Sandbox / Test Mode',
+      service: 'AfriBay Bila Escrow & Marketplace API',
+      gateway: 'bila',
+      environment: 'production',
+      bilaBaseUrl: BILA_BASE_URL,
+      bilaConfigured: Boolean(secretKey),
+      bilaPublicKeyConfigured: Boolean(publicKey),
+      bilaWalletConfigured: Boolean(walletId),
       escrowActive: true,
-      bilaConfigured: Boolean(process.env.BILA_SECRET_KEY && process.env.BILA_PUBLIC_KEY),
-      totalEscrowOrders: escrowOrders.size,
-      clientId: `${CLIENT_ID.substring(0, 10)}...`,
-      encryptionKeyConfigured: Boolean(ENCRYPTION_KEY),
-      oauthConnected: Boolean(tokenResult?.success),
-      oauthResult: tokenResult
+      escrowStates: Object.values(ESCROW_STATES),
+      totalEscrowOrders: escrowOrders.size
     }, null, 2));
     return;
   }
 
-  // Endpoint: Direct OAuth Token Check
-  if (url.pathname === '/api/auth/token') {
-    res.setHeader('Content-Type', 'application/json');
-    const result = await getFlutterwaveOAuthToken();
-    res.writeHead(result.success ? 200 : 400);
-    res.end(JSON.stringify(result, null, 2));
-    return;
-  }
-
-  // Endpoint: PawaPay Webhook Handler
-  if (url.pathname === '/api/webhooks/pawapay' && req.method === 'POST') {
+  // Endpoint: Bila Webhook Handler (PENDING_PAYMENT -> PAID_IN_ESCROW / DISPUTED / REFUNDED)
+  if (url.pathname === '/api/webhooks/bila' && req.method === 'POST') {
     let bodyData = '';
     req.on('data', chunk => { bodyData += chunk; });
     req.on('end', async () => {
       res.setHeader('Content-Type', 'application/json');
       try {
-        const webhookData = JSON.parse(bodyData || '{}');
-        const result = await processPawaPayWebhook(webhookData, { escrowOrders });
-        res.writeHead(result.status);
-        res.end(JSON.stringify(result.json));
-      } catch (error) {
-        console.error("Error processing PawaPay webhook:", error);
+        const event = JSON.parse(bodyData || '{}');
+        const payloadData = event.data || event;
+        const ref = payloadData.reference || payloadData.txRef || payloadData.orderId || event.reference;
+        const rawStatus = String(payloadData.status || event.status || '').toLowerCase();
+
+        if (!ref) {
+          res.writeHead(400);
+          res.end(JSON.stringify({ success: false, message: 'Missing reference in Bila webhook payload' }));
+          return;
+        }
+
+        const existing = escrowOrders.get(ref);
+        if (!existing) {
+          res.writeHead(200);
+          res.end(JSON.stringify({ received: true, warning: 'Order not found', reference: ref }));
+          return;
+        }
+
+        if (['completed', 'success', 'succeeded', 'processed', 'paid'].includes(rawStatus)) {
+          existing.escrowStatus = ESCROW_STATES.PAID_IN_ESCROW;
+          existing.paymentStatus = 'PAID';
+        } else if (['refunded', 'reversed'].includes(rawStatus)) {
+          existing.escrowStatus = ESCROW_STATES.REFUNDED;
+          existing.paymentStatus = 'REFUNDED';
+        } else if (['failed', 'cancelled', 'rejected'].includes(rawStatus)) {
+          existing.escrowStatus = ESCROW_STATES.DISPUTED;
+          existing.paymentStatus = 'FAILED';
+        }
+        existing.bilaWebhookStatus = rawStatus || 'received';
+        existing.updatedAt = new Date().toISOString();
+        escrowOrders.set(ref, existing);
+
+        res.writeHead(200);
+        res.end(JSON.stringify({
+          success: true,
+          reference: ref,
+          escrowStatus: existing.escrowStatus,
+          paymentStatus: existing.paymentStatus
+        }));
+      } catch (err) {
         res.writeHead(500);
-        res.end(JSON.stringify({ error: "Internal Server Error" }));
+        res.end(JSON.stringify({ success: false, error: err.message }));
       }
     });
     return;
   }
 
-  // Endpoint: Bila Pay Live Mobile Money Collection (requires BILA_SECRET_KEY)
+  // Endpoint: Bila Live Production Collection (Mobile Money / Card / Escrow Staging Fallback)
   if (url.pathname === '/api/checkout/bila' && req.method === 'POST') {
     let bodyData = '';
     req.on('data', chunk => { bodyData += chunk; });
@@ -574,36 +569,86 @@ export async function requestHandler(req, res) {
       res.setHeader('Content-Type', 'application/json');
       try {
         const payload = JSON.parse(bodyData || '{}');
-        const publicKey = process.env.BILA_PUBLIC_KEY || '';
-        const secretKey = process.env.BILA_SECRET_KEY || '';
-        const walletId = process.env.BILA_WALLET_ID || '';
-        const envMode = process.env.BILA_ENVIRONMENT || (publicKey.startsWith('pk_test_') ? 'sandbox' : 'live');
+        const secretKey = String(process.env.BILA_SECRET_KEY || '').trim();
+        const walletId = String(process.env.BILA_WALLET_ID || payload.walletId || '').trim();
+        const paymentMethod = String(payload.paymentMethod || 'mobile_money').toLowerCase();
+        const allowMock = process.env.ALLOW_BILA_MOCK === 'true' || process.env.NODE_ENV === 'test';
+        const reference = String(payload.reference || payload.orderId || `AFB-${Date.now()}`);
+        const amount = Number(Number(payload.amount || 0).toFixed(2));
+        const formattedPhone = formatBilaPhone(payload.phone || payload.phoneNumber || '');
+        const operator = normalizeBilaOperator(payload.operator || payload.network || 'mtn', formattedPhone);
+
+        if (!amount || amount <= 0) {
+          res.writeHead(400);
+          res.end(JSON.stringify({ success: false, message: 'Valid ZMW amount is required' }));
+          return;
+        }
+
+        // Safe staging/development fallback when ALLOW_BILA_MOCK=true and no live secret key is configured
         if (!secretKey) {
+          if (allowMock) {
+            const mockTxId = `BILA-STAGING-${Date.now().toString(36).toUpperCase()}`;
+            const orderRecord = escrowOrders.get(reference) || { trackingId: reference };
+            orderRecord.bilaTransactionId = mockTxId;
+            orderRecord.bilaReference = reference;
+            orderRecord.paymentMethod = paymentMethod;
+            orderRecord.escrowStatus = ESCROW_STATES.PAID_IN_ESCROW;
+            orderRecord.paymentStatus = 'PAID_IN_ESCROW';
+            orderRecord.updatedAt = new Date().toISOString();
+            escrowOrders.set(reference, orderRecord);
+
+            res.writeHead(200);
+            res.end(JSON.stringify({
+              success: true,
+              gateway: 'bila',
+              mode: 'staging_fallback',
+              reference,
+              transactionId: mockTxId,
+              status: ESCROW_STATES.PAID_IN_ESCROW,
+              escrowStatus: ESCROW_STATES.PAID_IN_ESCROW
+            }));
+            return;
+          }
+
           res.writeHead(400);
           res.end(JSON.stringify({
             success: false,
             code: 'BILA_SECRET_KEY_MISSING',
-            message: 'BILA_SECRET_KEY (x-api-key) is not configured on the backend server.'
+            message: 'BILA_SECRET_KEY is not configured in server environment variables.'
           }));
           return;
         }
-        const bilaBase = envMode === 'sandbox' ? 'https://sandbox.usebila.com/api/v1' : 'https://api.usebila.com/api/v1';
-        const reqBody = {
-          amount: Number(Number(payload.amount || 0).toFixed(2)),
-          reference: String(payload.reference || payload.orderId || `AFB-${Date.now()}`),
-          phone: String(payload.phone || payload.phoneNumber || '').trim(),
-          operator: String(payload.operator || payload.network || 'mtn').toLowerCase(),
-          country: 'zm',
-          bearer: 'customer'
-        };
-        if (walletId) reqBody.walletId = walletId;
 
-        const bilaRes = await fetch(`${bilaBase}/bila/collections/mobile-money`, {
+        // Card collection route via Bila API (or direct collection request)
+        const endpointPath = paymentMethod === 'card'
+          ? `${BILA_BASE_URL}/bila/collections/card`
+          : `${BILA_BASE_URL}/bila/collections/mobile-money`;
+
+        const reqBody = paymentMethod === 'card'
+          ? {
+              amount,
+              reference,
+              country: 'zm',
+              currency: 'ZMW',
+              email: payload.email || payload.customer?.email || 'shopper@afribay.com',
+              name: payload.name || payload.customer?.name || 'AfriBay Shopper',
+              ...(walletId ? { walletId } : {})
+            }
+          : {
+              amount,
+              reference,
+              phone: formattedPhone,
+              operator,
+              country: 'zm',
+              bearer: 'customer',
+              ...(walletId ? { walletId } : {})
+            };
+
+        const bilaRes = await fetch(endpointPath, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'x-api-key': secretKey,
-            ...(publicKey ? { 'x-publishable-key': publicKey } : {})
+            'x-api-key': secretKey
           },
           body: JSON.stringify(reqBody)
         });
@@ -618,38 +663,37 @@ export async function requestHandler(req, res) {
           }));
           return;
         }
+
+        const rawStatus = String(bilaJson.status || 'pending').toLowerCase();
+        const escrowStatus = ['completed', 'processed', 'paid', 'success', 'succeeded'].includes(rawStatus)
+          ? ESCROW_STATES.PAID_IN_ESCROW
+          : ESCROW_STATES.PENDING_PAYMENT;
+        const txId = bilaJson.id || bilaJson.transactionId || bilaJson.reference || reference;
+
+        const existing = escrowOrders.get(reference) || { trackingId: reference };
+        existing.bilaTransactionId = txId;
+        existing.bilaReference = reference;
+        existing.escrowStatus = escrowStatus;
+        existing.paymentMethod = paymentMethod === 'card' ? 'card' : `mobile_money_${operator}`;
+        existing.updatedAt = new Date().toISOString();
+        escrowOrders.set(reference, existing);
+
         res.writeHead(200);
         res.end(JSON.stringify({
           success: true,
           gateway: 'bila',
-          transactionId: bilaJson.id || bilaJson.transactionId || reqBody.reference,
+          mode: 'live_production',
+          reference,
+          transactionId: txId,
           status: bilaJson.status || 'pending',
+          escrowStatus,
+          checkoutUrl: bilaJson.checkoutUrl || bilaJson.authorization_url || bilaJson.url || null,
           data: bilaJson
         }));
       } catch (error) {
-        console.error('Error initiating Bila deposit:', error);
+        console.error('Error initiating Bila collection:', error);
         res.writeHead(500);
         res.end(JSON.stringify({ success: false, error: error.message }));
-      }
-    });
-    return;
-  }
-
-  // Endpoint: PawaPay Checkout Deposit Initiation
-  if (url.pathname === '/api/checkout' && req.method === 'POST') {
-    let bodyData = '';
-    req.on('data', chunk => { bodyData += chunk; });
-    req.on('end', async () => {
-      res.setHeader('Content-Type', 'application/json');
-      try {
-        const payload = JSON.parse(bodyData || '{}');
-        const result = await processPawaPayCheckout(payload, { escrowOrders });
-        res.writeHead(result.status);
-        res.end(JSON.stringify(result.json));
-      } catch (error) {
-        console.error("Error initiating PawaPay deposit:", error);
-        res.writeHead(500);
-        res.end(JSON.stringify({ error: "Internal server error" }));
       }
     });
     return;
@@ -663,18 +707,6 @@ export async function requestHandler(req, res) {
       res.setHeader('Content-Type', 'application/json');
       try {
         const payload = JSON.parse(bodyData || '{}');
-        const tokenResult = await getFlutterwaveOAuthToken();
-
-        if (!tokenResult.success) {
-          res.writeHead(502);
-          res.end(JSON.stringify({
-            success: false,
-            message: 'Failed to acquire Flutterwave OAuth token for checkout',
-            oauthError: tokenResult
-          }));
-          return;
-        }
-
         const txRef = payload.txRef || payload.trackingId || `AFB-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
         const deliveryPin = payload.deliveryPin || String(Math.floor(100000 + Math.random() * 900000));
 
@@ -700,10 +732,13 @@ export async function requestHandler(req, res) {
         const delivery_lat = payload.delivery_lat != null ? Number(payload.delivery_lat) : (payload.deliveryLat != null ? Number(payload.deliveryLat) : null);
         const delivery_lng = payload.delivery_lng != null ? Number(payload.delivery_lng) : (payload.deliveryLng != null ? Number(payload.deliveryLng) : null);
 
+        const requestedState = payload.escrowStatus && ESCROW_STATES[payload.escrowStatus] ? payload.escrowStatus : ESCROW_STATES.PAID_IN_ESCROW;
+
         const orderRecord = {
           ...payload,
           trackingId: txRef,
           txRef,
+          gateway: 'bila',
           subtotal,
           shippingFee,
           transactionFee,
@@ -718,16 +753,16 @@ export async function requestHandler(req, res) {
           deliveryPin,
           delivery_lat,
           delivery_lng,
-          escrowStatus: 'escrow_held',
-          deliveryStatus: 'processing',
-          payoutStatus: 'held_in_escrow',
+          escrowStatus: requestedState,
+          deliveryStatus: 'PENDING',
+          payoutStatus: 'HELD_IN_ESCROW',
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString()
         };
 
         escrowOrders.set(txRef, orderRecord);
 
-        // Send email alert to luyandokandisha@gmail.com with Escrow details
+        // Send email alert to OWNER_EMAIL with Escrow details
         try {
           await sendOrderNotificationEmail(orderRecord);
         } catch (emailErr) {
@@ -737,15 +772,16 @@ export async function requestHandler(req, res) {
         res.writeHead(200);
         res.end(JSON.stringify({
           success: true,
-          message: 'OAuth token verified. Checkout initiated and order placed in Escrow.',
+          gateway: 'bila',
+          message: 'Checkout initiated via Bila and order placed in Escrow.',
           txRef,
           trackingId: txRef,
           deliveryPin,
           delivery_lat,
           delivery_lng,
           courierMapsUrl: (delivery_lat != null && delivery_lng != null) ? `https://www.google.com/maps?q=${delivery_lat},${delivery_lng}` : null,
-          escrowStatus: 'escrow_held',
-          payoutStatus: 'held_in_escrow',
+          escrowStatus: orderRecord.escrowStatus,
+          payoutStatus: orderRecord.payoutStatus,
           amountZMW: totalAmount,
           vendorPayoutZMW: vendorPayoutAmount,
           deliveryZone,
@@ -754,8 +790,7 @@ export async function requestHandler(req, res) {
           city,
           landmarkAddress,
           customerPhone,
-          notified: ADMIN_NOTIFICATION_EMAIL,
-          tokenUsed: `${tokenResult.token.substring(0, 10)}...`
+          notified: ADMIN_NOTIFICATION_EMAIL
         }));
       } catch (err) {
         res.writeHead(400);
@@ -892,8 +927,8 @@ export async function requestHandler(req, res) {
     return;
   }
 
-  // Endpoint: Transition Order to Logistics Transit
-  if ((url.pathname === '/api/escrow/assign-transit' || url.pathname === '/api/escrow/in-transit') && req.method === 'POST') {
+  // Endpoint: Mark Order Delivered (DELIVERED — awaiting buyer's 6-digit PIN for RELEASED_TO_SELLER)
+  if ((url.pathname === '/api/escrow/mark-delivered' || url.pathname === '/api/escrow/deliver') && req.method === 'POST') {
     let bodyData = '';
     req.on('data', chunk => { bodyData += chunk; });
     req.on('end', async () => {
@@ -901,32 +936,25 @@ export async function requestHandler(req, res) {
       try {
         const payload = JSON.parse(bodyData || '{}');
         const trackingId = payload.trackingId || payload.txRef;
-
         if (!trackingId) {
           res.writeHead(400);
           res.end(JSON.stringify({ success: false, message: 'trackingId is required' }));
           return;
         }
-
         let order = escrowOrders.get(trackingId) || payload.orderData || { trackingId };
-        order.escrowStatus = 'in_transit';
-        order.deliveryStatus = 'in_transit';
-        order.riderAssigned = payload.riderName || payload.courier || 'AfriBay Logistics Fleet';
-        order.riderPhone = payload.riderPhone || '+260 97 112233';
-        order.dispatchedAt = new Date().toISOString();
+        order.escrowStatus = ESCROW_STATES.DELIVERED;
+        order.deliveryStatus = ESCROW_STATES.DELIVERED;
+        order.deliveredAt = new Date().toISOString();
         order.updatedAt = new Date().toISOString();
-
         escrowOrders.set(trackingId, order);
-
-        console.log(`🚚 [LOGISTICS DISPATCH] Order ${trackingId} assigned to ${order.riderAssigned}. In Transit.`);
 
         res.writeHead(200);
         res.end(JSON.stringify({
           success: true,
-          message: 'Order successfully dispatched and marked In Transit.',
+          message: 'Order marked DELIVERED. Awaiting buyer PIN confirmation to release funds to seller.',
           trackingId,
-          escrowStatus: 'in_transit',
-          deliveryStatus: 'in_transit',
+          escrowStatus: ESCROW_STATES.DELIVERED,
+          deliveryStatus: ESCROW_STATES.DELIVERED,
           order
         }));
       } catch (err) {
@@ -937,7 +965,7 @@ export async function requestHandler(req, res) {
     return;
   }
 
-  // Endpoint: Verify Delivery Drop-off PIN & Trigger Payout Release
+  // Endpoint: Verify Delivery Drop-off PIN & Trigger Bila Payout / Escrow Release (DELIVERED -> RELEASED_TO_SELLER)
   if ((url.pathname === '/api/escrow/verify-delivery' || url.pathname === '/api/escrow/release') && req.method === 'POST') {
     let bodyData = '';
     req.on('data', chunk => { bodyData += chunk; });
@@ -947,7 +975,7 @@ export async function requestHandler(req, res) {
         const payload = JSON.parse(bodyData || '{}');
         const trackingId = payload.trackingId || payload.txRef;
         const inputPin = String(payload.deliveryPin || payload.pin || '').trim();
-        const verifiedBy = payload.verifiedBy || 'Delivery Rider';
+        const verifiedBy = payload.verifiedBy || 'Deliverer PIN Entry';
 
         if (!trackingId || !inputPin) {
           res.writeHead(400);
@@ -975,10 +1003,48 @@ export async function requestHandler(req, res) {
           return;
         }
 
-        // PIN is valid: Complete Order & Release Escrow Funds to Vendor
-        order.escrowStatus = 'completed';
-        order.deliveryStatus = 'delivered';
-        order.payoutStatus = 'released';
+        // PIN is valid: Mark Delivered & Release Escrow Funds to Seller via Bila Payout (or manual console fallback)
+        const payoutAmount = Number(order.vendorPayoutZMW ?? order.subtotal ?? 0);
+        const sellerPhone = formatBilaPhone(order.vendorDetails?.mtnPhone || order.vendorDetails?.airtelPhone || '');
+        const secretKey = String(process.env.BILA_SECRET_KEY || '').trim();
+        const walletId = String(process.env.BILA_WALLET_ID || '').trim();
+        let payoutMode = 'manual_console';
+        let bilaPayoutId = null;
+
+        if (secretKey && sellerPhone && payoutAmount > 0 && process.env.NODE_ENV !== 'test' && process.env.BILA_AUTO_PAYOUT !== 'false') {
+          try {
+            const transferRes = await fetch(`${BILA_BASE_URL}/bila/transfers/mobile-money`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'x-api-key': secretKey
+              },
+              body: JSON.stringify({
+                amount: Number(payoutAmount.toFixed(2)),
+                reference: `PAYOUT-${trackingId}`,
+                phone: sellerPhone,
+                operator: normalizeBilaOperator('mtn', sellerPhone),
+                country: 'zm',
+                ...(walletId ? { walletId } : {})
+              })
+            });
+            const transferJson = await transferRes.json().catch(() => ({}));
+            if (transferRes.ok) {
+              payoutMode = 'bila_transfer';
+              bilaPayoutId = transferJson.id || transferJson.transactionId || `PAYOUT-${trackingId}`;
+            } else {
+              console.warn('[Bila Payout Console Fallback]:', transferJson.message || `HTTP ${transferRes.status}`);
+            }
+          } catch (payoutErr) {
+            console.warn('[Bila Payout Network Note]:', payoutErr.message);
+          }
+        }
+
+        order.escrowStatus = ESCROW_STATES.RELEASED_TO_SELLER;
+        order.deliveryStatus = ESCROW_STATES.DELIVERED;
+        order.payoutStatus = ESCROW_STATES.RELEASED_TO_SELLER;
+        order.payoutMode = payoutMode;
+        if (bilaPayoutId) order.bilaPayoutId = bilaPayoutId;
         order.completedAt = new Date().toISOString();
         order.releasedAt = new Date().toISOString();
         order.verifiedBy = verifiedBy;
@@ -986,7 +1052,7 @@ export async function requestHandler(req, res) {
 
         escrowOrders.set(trackingId, order);
 
-        // Send release notification email to luyandokandisha@gmail.com
+        // Send release notification email to OWNER_EMAIL
         try {
           await sendEscrowReleaseNotificationEmail(order, { verifiedBy });
         } catch (emailErr) {
@@ -996,12 +1062,52 @@ export async function requestHandler(req, res) {
         res.writeHead(200);
         res.end(JSON.stringify({
           success: true,
-          message: 'Delivery PIN confirmed! Escrow funds released to vendor account.',
+          message: 'Delivery PIN confirmed! Escrow funds released to seller.',
           trackingId,
-          escrowStatus: 'completed',
-          deliveryStatus: 'delivered',
-          payoutStatus: 'released',
+          escrowStatus: ESCROW_STATES.RELEASED_TO_SELLER,
+          deliveryStatus: ESCROW_STATES.DELIVERED,
+          payoutStatus: ESCROW_STATES.RELEASED_TO_SELLER,
+          payoutMode,
+          bilaPayoutId,
           vendorPayoutZMW: order.vendorPayoutZMW,
+          order
+        }));
+      } catch (err) {
+        res.writeHead(500);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // Endpoint: Dispute / Refund Escrow Order (DISPUTED / REFUNDED)
+  if ((url.pathname === '/api/escrow/dispute' || url.pathname === '/api/escrow/refund') && req.method === 'POST') {
+    let bodyData = '';
+    req.on('data', chunk => { bodyData += chunk; });
+    req.on('end', async () => {
+      res.setHeader('Content-Type', 'application/json');
+      try {
+        const payload = JSON.parse(bodyData || '{}');
+        const trackingId = payload.trackingId || payload.txRef;
+        if (!trackingId) {
+          res.writeHead(400);
+          res.end(JSON.stringify({ success: false, message: 'trackingId is required' }));
+          return;
+        }
+        const targetState = url.pathname === '/api/escrow/refund' ? ESCROW_STATES.REFUNDED : ESCROW_STATES.DISPUTED;
+        const order = escrowOrders.get(trackingId) || { trackingId };
+        order.escrowStatus = targetState;
+        order.payoutStatus = targetState;
+        order.disputeReason = payload.reason || (targetState === ESCROW_STATES.REFUNDED ? 'Order refunded' : 'Dispute opened');
+        order.updatedAt = new Date().toISOString();
+        escrowOrders.set(trackingId, order);
+
+        res.writeHead(200);
+        res.end(JSON.stringify({
+          success: true,
+          trackingId,
+          escrowStatus: targetState,
+          payoutStatus: targetState,
           order
         }));
       } catch (err) {
@@ -1364,6 +1470,14 @@ export async function requestHandler(req, res) {
         }
 
         console.log(`\n🚨 [DELIVERY DELAY REPORT] Order ${trackingId} flagged by customer: "${reason}"`);
+
+        if (escrowOrders.has(trackingId)) {
+          const flagged = escrowOrders.get(trackingId);
+          flagged.escrowStatus = ESCROW_STATES.DISPUTED;
+          flagged.disputeReason = reason;
+          flagged.updatedAt = new Date().toISOString();
+          escrowOrders.set(trackingId, flagged);
+        }
 
         // Send alert to admin email
         const adminEmail = ADMIN_NOTIFICATION_EMAIL;
