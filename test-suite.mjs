@@ -86,9 +86,7 @@ async function runTestSuite() {
     'deliveryAddress', 'deliveryLat', 'deliveryLng', 'deliveryGpsLabel', 'checkoutTotal', 'checkoutError',
     'deliveryZoneSelect', 'deliveryCity', 'deliveryLandmark', 'deliveryPhone',
     'checkoutSubtotal', 'checkoutShippingFee', 'checkoutGrandTotal',
-    'podFields', 'podVendorPref', 'podVendorMtn', 'podVendorAirtel', 'podBuyerPhone',
-    'receiptTracking', 'receiptAmount', 'receiptPin', 'receiptGpsInfo', 'receiptMapsLink', 'receiptEscrowBadge',
-    'receiptPodInfo', 'receiptVendorName', 'receiptVendorMtn', 'receiptVendorAirtel', 'receiptVendorPref',
+    'receiptTracking', 'receiptAmount', 'receiptPin', 'receiptGpsInfo', 'receiptMapsLink', 'receiptEscrowBadge', 'receiptMessageSellerBtn',
     'cartList', 'subtotal', 'delivery', 'total',
     'guideTabAll', 'guideTabBuyer', 'guideTabSeller', 'guideBuyerSection', 'guideSellerSection',
     'sellerProducts', 'sellerViews', 'sellerProductCount', 'sellerAdCount',
@@ -98,7 +96,10 @@ async function runTestSuite() {
     'cartTransactionFee', 'checkoutTransactionFee',
     'vendorSubCard', 'vendorSubTitle', 'vendorSubDetails',
     'subscriptionModal', 'subTierSelect', 'subPaymentLine', 'subTxRef', 'subSubmitBtn',
-    'detailRatingSummary', 'productRatingSection'
+    'detailRatingSummary', 'productRatingSection',
+    'topMessagesBtn', 'topMsgBadge', 'notifPermissionBanner', 'messagesModal',
+    'chatThreadsList', 'chatMessagesStream', 'chatMessageInput', 'messageSellerBtn',
+    'shopViewMessageBtn', 'settingsNotifBtn'
   ];
 
   for (const id of requiredElementIds) {
@@ -121,7 +122,10 @@ async function runTestSuite() {
   assert(!indexHtml.includes('markOrderInTransit'), 'Obsolete courier transit API call removed from frontend');
   assert(indexHtml.includes('https://yango.com/en_zm/'), 'Direct Yango Delivery link present for sellers');
   assert(indexHtml.includes('window.copyYangoDeliveryDetails') && indexHtml.includes('window.markOrderDelivered'), 'Yango delivery helpers exported to window');
-  assert(indexHtml.includes('TRANSACTION_FEE_ZMW = 20'), 'Flat K20 transaction fee configured on client');
+  assert(indexHtml.includes('window.calculateTransactionFee'), 'Tiered K5/K20 transaction fee helper exported to window');
+  assert(indexHtml.includes('window.requestAppNotificationPermission') && indexHtml.includes('Notification.requestPermission'), 'Browser notification permission & push alerts wired');
+  assert(indexHtml.includes('window.openMessagesModal') && indexHtml.includes('window.submitInAppChatMessage'), 'In-app buyer/seller chat helpers exported to window');
+  assert(!indexHtml.includes('wa.me/'), 'External WhatsApp redirect links removed in favor of in-app chat');
   assert(indexHtml.includes('window.selectRatingStar') && indexHtml.includes('window.submitProductReview'), 'Product rating helpers exported to window');
   assert(indexHtml.includes('<meta name="description"') && indexHtml.includes('property="og:title"') && indexHtml.includes('application/ld+json'), 'SEO meta tags, Open Graph, and JSON-LD structured data present');
   assert(fs.existsSync(path.join(__dirname, 'robots.txt')) && fs.existsSync(path.join(__dirname, 'sitemap.xml')), 'robots.txt and sitemap.xml exist for SEO');
@@ -130,7 +134,7 @@ async function runTestSuite() {
   assert(indexHtml.includes('More Details →'), 'Product cards include More Details button');
   assert(indexHtml.includes('subscribeToMarketplaceRealtime'), 'Real-time Firebase RTDB subscription wired in index.html');
   assert(indexHtml.includes('reserveAndDecrementStock'), 'Atomic stock reservation & decrement wired in index.html');
-  assert(indexHtml.includes('data-payment="pod"'), 'Pay on Delivery / Direct MoMo payment option present in checkout');
+  assert(!indexHtml.includes('data-payment="pod"') && !indexHtml.includes('id="podFields"'), 'Pay on Delivery payment option removed from checkout');
 
   // Check Firebase Realtime Database & named "default" Firestore DB configuration
   const firebaseConfigCode = fs.readFileSync(path.join(__dirname, 'src', 'firebase.js'), 'utf8');
@@ -169,6 +173,7 @@ async function runTestSuite() {
   assert(firestoreCode.includes('export async function createVideoAd'), 'src/firestore.js exports createVideoAd');
   assert(firestoreCode.includes('export async function loadAllShops'), 'src/firestore.js exports loadAllShops');
   assert(firestoreCode.includes('export async function submitProductRating'), 'src/firestore.js exports submitProductRating');
+  assert(firestoreCode.includes('export async function sendInAppChatMessage') && firestoreCode.includes('export async function loadAllChatThreads'), 'src/firestore.js exports in-app chat messaging functions');
   assert(firestoreCode.includes('Shop owners cannot rate their own products.'), 'src/firestore.js blocks shop owners from rating their own products');
   assert(fs.existsSync(path.join(__dirname, 'src', 'bila.js')), 'src/bila.js Bila payment module exists');
   const bilaCode = fs.readFileSync(path.join(__dirname, 'src', 'bila.js'), 'utf8');
@@ -353,13 +358,13 @@ async function runTestSuite() {
     assert(zoneNotifyRes.statusCode === 200, 'POST /api/orders/notify with delivery zone responds 200 OK');
     assert(zoneNotifyRes.json?.deliveryZone === 'lusaka_local', 'Order persists deliveryZone: "lusaka_local"');
     assert(zoneNotifyRes.json?.shippingFee === 45, 'Lusaka Local shipping fee correctly calculated as K45');
-    assert(zoneNotifyRes.json?.transactionFee === 20, 'Platform transaction fee correctly applied as K20');
-    assert(zoneNotifyRes.json?.totalAmount === 265, 'Grand total correctly verified as K265 (200 + 45 + 20 fee)');
+    assert(zoneNotifyRes.json?.transactionFee === 5, 'Platform transaction fee correctly applied as K5 for order <= K300');
+    assert(zoneNotifyRes.json?.totalAmount === 250, 'Grand total correctly verified as K250 (200 + 45 + 5 fee)');
     assert(zoneNotifyRes.json?.city === 'Lusaka', 'Order persists courier City: "Lusaka"');
     assert(zoneNotifyRes.json?.landmarkAddress === 'Woodlands, near Crossroads Mall', 'Order persists courier Landmark');
     assert(zoneNotifyRes.json?.customerPhone === '0971234567', 'Order persists courier WhatsApp Phone');
 
-    // 4.7c: Intercity Courier Zone Calculation (K80) + K20 transaction fee via Checkout
+    // 4.7c: Intercity Courier Zone Calculation (K80) + K5 transaction fee via Checkout (subtotal <= K300)
     const intercityCheckoutRes = await request(`${testBaseUrl}/api/checkout/initiate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -375,11 +380,11 @@ async function runTestSuite() {
     assert(intercityCheckoutRes.statusCode === 200, 'POST /api/checkout/initiate for Intercity Courier responds 200 OK');
     assert(intercityCheckoutRes.json?.deliveryZone === 'intercity', 'Checkout persists deliveryZone: "intercity"');
     assert(intercityCheckoutRes.json?.shippingFee === 80, 'Intercity Courier shipping fee correctly calculated as K80');
-    assert(intercityCheckoutRes.json?.transactionFee === 20, 'Checkout includes K20 transaction fee');
-    assert(intercityCheckoutRes.json?.amountZMW === 350, 'Grand total correctly verified as K350 (250 + 80 + 20 fee)');
+    assert(intercityCheckoutRes.json?.transactionFee === 5, 'Checkout includes K5 transaction fee for subtotal <= K300');
+    assert(intercityCheckoutRes.json?.amountZMW === 335, 'Grand total correctly verified as K335 (250 + 80 + 5 fee)');
     assert(intercityCheckoutRes.json?.city === 'Ndola', 'Checkout persists destination city: "Ndola"');
 
-    // 4.7d: Free Delivery Automatically Applied for Orders >= K500 (+ K20 fee)
+    // 4.7d: Free Delivery Automatically Applied for Orders >= K500 (+ K20 fee since > K300)
     const freeDeliveryRes = await request(`${testBaseUrl}/api/checkout/initiate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -393,9 +398,10 @@ async function runTestSuite() {
     });
     assert(freeDeliveryRes.statusCode === 200, 'POST /api/checkout/initiate for K500+ order responds 200 OK');
     assert(freeDeliveryRes.json?.shippingFee === 0, 'Free delivery automatically applied (shipping fee = K0)');
+    assert(freeDeliveryRes.json?.transactionFee === 20, 'Checkout includes K20 transaction fee for subtotal > K300');
     assert(freeDeliveryRes.json?.amountZMW === 570, 'Grand total correctly verified as K570 (550 + 0 shipping + 20 fee)');
 
-    // 4.7e: Self Pickup Option (K0 shipping + K20 transaction fee)
+    // 4.7e: Self Pickup Option (K0 shipping + K5 transaction fee for subtotal <= K300)
     const pickupDeliveryRes = await request(`${testBaseUrl}/api/checkout/initiate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -407,7 +413,7 @@ async function runTestSuite() {
     });
     assert(pickupDeliveryRes.statusCode === 200, 'POST /api/checkout/initiate for pickup responds 200 OK');
     assert(pickupDeliveryRes.json?.shippingFee === 0, 'Self pickup shipping fee is K0');
-    assert(pickupDeliveryRes.json?.amountZMW === 170, 'Grand total for pickup equals K170 (150 subtotal + 20 fee)');
+    assert(pickupDeliveryRes.json?.amountZMW === 155, 'Grand total for pickup equals K155 (150 subtotal + 5 fee)');
 
     // 4.8 PawaPay Webhook Tests (POST /api/webhooks/pawapay)
     // 4.8a: Reject invalid payload missing depositId or status

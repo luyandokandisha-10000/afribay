@@ -106,6 +106,23 @@
     body.dark .rating-pill { background: #2c2411; border-color: #6b4e13; color: #fbbf24; }
     body.dark .topbar { background: rgba(16, 26, 21, 0.92); border-bottom-color: var(--line); }
     body.dark .site-footer a, body.dark .site-footer button { color: #6ee7b7; }
+    .notif-banner { margin: 14px clamp(18px, 5vw, 72px) 0; padding: 12px 16px; border-radius: 14px; background: linear-gradient(135deg, #ecfdf5, #f0f9ff); border: 1px solid #bae6fd; display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    body.dark .notif-banner { background: #142620; border-color: #244a3c; }
+    .chat-shell { display: grid; grid-template-columns: 210px 1fr; gap: 12px; margin-top: 12px; min-height: 360px; max-height: 62vh; }
+    .chat-threads { border: 1px solid var(--line); border-radius: 14px; overflow-y: auto; padding: 6px; display: flex; flex-direction: column; gap: 4px; background: var(--paper); }
+    .chat-thread-btn { width: 100%; border: 0; background: transparent; text-align: left; padding: 9px 10px; border-radius: 10px; display: flex; flex-direction: column; gap: 2px; color: var(--ink); }
+    .chat-thread-btn:hover { background: var(--green-soft); }
+    .chat-thread-btn.active { background: var(--green-soft); border: 1px solid #a7d7b8; }
+    .chat-pane { border: 1px solid var(--line); border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; background: var(--card); }
+    .chat-pane-head { padding: 10px 14px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: var(--paper); min-height: 220px; }
+    .chat-bubble { max-width: 82%; padding: 9px 12px; border-radius: 14px; font-size: 13px; line-height: 1.45; word-break: break-word; }
+    .chat-bubble.mine { align-self: flex-end; background: var(--green); color: #fff; border-bottom-right-radius: 4px; }
+    .chat-bubble.theirs { align-self: flex-start; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+    .chat-bubble small { display: block; font-size: 10px; opacity: 0.78; margin-top: 3px; }
+    .chat-compose { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--line); background: var(--card); }
+    .chat-compose input { flex: 1; padding: 10px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); }
+    @media (max-width: 640px) { .chat-shell { grid-template-columns: 1fr; max-height: none; } .chat-threads { max-height: 160px; } }
     button, input, select { font: inherit; }
     button { cursor: pointer; }
     .app-shell { min-height: 100vh; padding-bottom: max(96px, calc(76px + env(safe-area-inset-bottom, 0px))); }
@@ -373,7 +390,7 @@
       <button class="brand" onclick="showPanel('home')"><span class="brand-mark">✦</span> AfriBay</button>
       <div class="top-actions">
         <button id="topStoreAdminBtn" class="button" onclick="startSelling()" style="display:inline-flex;padding:8px 14px;font-size:12px;border-radius:999px;">▦ Sell / Your Shop</button>
-        <button class="icon-btn" onclick="showToast('Your saved finds will appear here')" aria-label="Saved items">♡</button>
+        <button id="topMessagesBtn" class="icon-btn" onclick="openMessagesModal()" aria-label="In-app Messages" title="Messages">💬<i id="topMsgBadge" class="badge" style="display:none">0</i></button>
         <button class="icon-btn" onclick="showPanel('cart')" aria-label="Cart" title="View Cart">🛒<i id="topCartBadge" class="badge" style="display:none">0</i></button>
         <div class="menu-wrap">
           <button id="avatarButton" class="avatar-btn" onclick="toggleMenu()" aria-label="Open account menu">AF</button>
@@ -401,6 +418,21 @@
     </header>
 
     <main>
+      <!-- Permission Prompt Banner for Instant Order & Chat Push Notifications -->
+      <div id="notifPermissionBanner" class="notif-banner" role="region" aria-label="Notification permission">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <span style="font-size:20px;line-height:1;">🔔</span>
+          <div style="font-size:12.5px;line-height:1.4;">
+            <strong style="color:var(--ink);display:block;">Get instant alerts when someone buys or messages you</strong>
+            <span style="color:var(--muted);">Allow AfriBay notifications so new orders and buyer messages ping your device right away.</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;">
+          <button type="button" id="notifEnableBtn" class="button" style="padding:7px 14px;font-size:12px;" onclick="requestAppNotificationPermission(false)">Enable Alerts</button>
+          <button type="button" class="link-btn" style="font-size:12px;color:var(--muted);" onclick="dismissNotifPermissionBanner()">Later</button>
+        </div>
+      </div>
+
       <!-- Real-time Incoming Order Alert Banner for Sellers -->
       <div id="sellerNewOrderAlert" style="display:none;margin:16px clamp(18px, 5vw, 72px) 0;background:linear-gradient(135deg,#fffbeb,#fef3c7);border:2px solid #f59e0b;border-radius:16px;padding:16px 20px;box-shadow:0 10px 28px rgba(217,119,6,0.16);animation:rise 0.25s ease-out;">
         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;">
@@ -412,7 +444,7 @@
               <p id="sellerOrderAlertBody" style="margin:4px 0 10px;font-size:13px;color:#92400e;line-height:1.45;"></p>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button type="button" class="button" style="padding:8px 14px;font-size:12px;background:#b45309;" onclick="openSellerIncomingOrders()">📦 View Order &amp; Dispatch →</button>
-                <a id="sellerOrderAlertWa" href="#" target="_blank" rel="noopener noreferrer" class="button" style="display:none;padding:8px 14px;font-size:12px;background:#15803d;text-decoration:none;">💬 WhatsApp Buyer</a>
+                <button type="button" id="sellerOrderAlertChatBtn" class="button ghost" style="padding:8px 14px;font-size:12px;" onclick="openChatForLatestSellerOrder()">💬 Message Buyer</button>
               </div>
             </div>
           </div>
@@ -429,7 +461,7 @@
               <div class="eyebrow" style="color:#15803d;margin-bottom:4px;font-weight:900;">Order Received Successfully</div>
               <h2 style="margin:0 0 6px 0;font-size:22px;color:#14532d;letter-spacing:-0.03em;">Thank You for Your Order!</h2>
               <p style="margin:0 0 10px 0;font-size:14px;color:#166534;line-height:1.5;max-width:720px;">
-                Your order has been safely received by AfriBay Store! We have received your order details and delivery information. Our team will contact you shortly via <strong>WhatsApp or phone call</strong> to coordinate your delivery dispatch.
+                Your order has been safely received by AfriBay! The seller has been alerted in real time and you can coordinate delivery right inside <strong>AfriBay Messages</strong> or via phone.
               </p>
               <div id="orderConfirmationDetails" style="display:none;margin-bottom:12px;padding:12px 14px;background:white;border-radius:10px;border:1px dashed #86efac;font-size:13px;color:#166534;">
                 <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:6px;">
@@ -439,9 +471,8 @@
                 </div>
               </div>
               <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:13px;color:#166534;">
-                <span>📞 Official Store Support: <strong>0760312951</strong> (MTN) · <strong>0778085670</strong> (Airtel)</span>
-                <span>•</span>
-                <a id="confirmWhatsAppBtn" href="https://wa.me/260760312951?text=Hi%20AfriBay!%20I%20just%20placed%20an%20order%20on%20your%20site." target="_blank" rel="noopener noreferrer" style="color:#15803d;font-weight:800;text-decoration:underline;">Chat with Owner on WhatsApp ↗</a>
+                <span>📞 Support: <strong>0760312951</strong> (MTN) · <strong>0778085670</strong> (Airtel)</span>
+                <button type="button" id="confirmMessageSellerBtn" class="button" style="padding:7px 14px;font-size:12px;" onclick="openMessagesModal()">💬 Message Seller in App</button>
               </div>
             </div>
           </div>
@@ -544,8 +575,9 @@
               <div class="auth-card">
                 <h3 style="margin-top:0">Selling tools</h3>
                 <div class="feature-row" id="createListingToolRow"><div class="feature-icon">＋</div><div><strong>Create a listing</strong><small id="createListingToolHint">Add photos, price, quantity, condition &amp; description — updates live for all buyers.</small></div><button id="createListingToolBtn" class="link-btn" onclick="openListingEditor()">Open</button></div>
-                <div class="feature-row"><div class="feature-icon">✦</div><div><strong>Promote a product</strong><small>Get more eyes on your best finds.</small></div><button class="link-btn" onclick="showPanel('ads')">Open</button></div>
-                <div class="feature-row"><div class="feature-icon">▣</div><div><strong>Orders & payouts</strong><small>Track sales and fulfillment in one place.</small></div><button class="link-btn" onclick="openOrdersModal()">Open</button></div>
+                <div class="feature-row"><div class="feature-icon">💬</div><div><strong>In-app Messages</strong><small>Chat directly with shoppers inside AfriBay — no WhatsApp needed.</small></div><button class="link-btn" onclick="openMessagesModal()">Open</button></div>
+                <div class="feature-row"><div class="feature-icon">🔔</div><div><strong>Order Alerts</strong><small id="shopNotifStatus">Turn on push alerts when someone buys your product.</small></div><button class="link-btn" onclick="requestAppNotificationPermission(false)">Enable</button></div>
+                <div class="feature-row"><div class="feature-icon">▣</div><div><strong>Orders &amp; payouts</strong><small>Track sales and fulfillment in one place.</small></div><button class="link-btn" onclick="openOrdersModal()">Open</button></div>
               </div>
             </div>
             <!-- Vendor Subscription & Billing Card (1-Week Free Trial · K20/wk or K100/mo) -->
@@ -703,7 +735,7 @@
               <div class="auth-card" style="padding:18px;border-top:4px solid var(--orange);">
                 <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
                   <span style="width:32px;height:32px;border-radius:50%;background:var(--orange);color:white;display:grid;place-items:center;font-weight:900;font-size:14px;">2</span>
-                  <h3 style="margin:0;font-size:16px;">Cart, Delivery &amp; K20 Fee</h3>
+                  <h3 style="margin:0;font-size:16px;">Cart, Delivery &amp; Platform Fee</h3>
                 </div>
                 <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 10px;">
                   Open 🛒 Cart and tap <strong>"Continue to checkout →"</strong>. Choose your delivery zone and share your landmark or GPS pin:
@@ -712,20 +744,20 @@
                   <li><strong>Lusaka Local:</strong> K45 (Yango / Local Delivery)</li>
                   <li><strong>Intercity Courier:</strong> K80 (Ndola, Kitwe, Kabwe &amp; provincial towns)</li>
                   <li><strong>Free Delivery:</strong> K0 on orders <strong>K500+</strong> or <strong>Self Pickup</strong></li>
-                  <li><strong>Platform Transaction Fee:</strong> Flat <strong>K20</strong> per order</li>
+                  <li><strong>Transaction Fee:</strong> <strong>K5</strong> on orders up to K300 · <strong>K20</strong> on orders over K300</li>
                 </ul>
               </div>
 
               <div class="auth-card" style="padding:18px;border-top:4px solid #3b82f6;">
                 <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
                   <span style="width:32px;height:32px;border-radius:50%;background:#3b82f6;color:white;display:grid;place-items:center;font-weight:900;font-size:14px;">3</span>
-                  <h3 style="margin:0;font-size:16px;">Place Order &amp; Coordinate</h3>
+                  <h3 style="margin:0;font-size:16px;">Pay &amp; Message Seller in App</h3>
                 </div>
                 <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 10px;">
-                  Complete checkout and get your Tracking ID plus the seller's WhatsApp and Mobile Money details right away.
+                  Pay via <strong>Mobile Money</strong> or <strong>Card</strong>, get your Tracking ID, and chat with the seller right inside AfriBay Messages.
                 </p>
                 <div style="font-size:12px;background:#eff6ff;padding:10px;border-radius:8px;border:1px solid #bfdbfe;">
-                  👉 <strong>Instant Alert:</strong> The seller receives your order immediately and dispatches your package via <strong>Yango Delivery</strong>.
+                  👉 <strong>Instant Alert:</strong> The seller receives a notification immediately and dispatches your package via <strong>Yango Delivery</strong>.
                 </div>
               </div>
 
@@ -791,7 +823,7 @@
                   When an order arrives in <strong>Your Shop → Orders &amp; Yango Delivery</strong>, copy the buyer's address/GPS pin and tap <strong>"🚕 Book Yango Delivery"</strong> to arrange pickup straight to the buyer.
                 </p>
                 <div style="font-size:12px;background:#eff6ff;padding:10px;border-radius:8px;border:1px solid #bfdbfe;">
-                  🚕 <strong>Direct Contact:</strong> Use WhatsApp or phone on the order card to confirm drop-off timing with the buyer.
+                  🚕 <strong>Direct Contact:</strong> Use in-app <strong>AfriBay Messages</strong> or call directly from the order card to confirm drop-off timing with the buyer.
                 </div>
               </div>
 
@@ -817,7 +849,7 @@
         <div class="section">
           <div class="cart-layout">
             <div class="cart-list" id="cartList"></div>
-            <div class="summary"><h3>Order summary</h3><div class="summary-line"><span>Subtotal</span><span id="subtotal">ZMW 0.00</span></div><div class="summary-line"><span>Delivery</span><span id="delivery">ZMW 0.00</span></div><div class="summary-line"><span>Transaction Fee</span><span id="cartTransactionFee">ZMW 0.00</span></div><div class="summary-line total"><span>Total</span><span id="total">ZMW 0.00</span></div><button class="button" onclick="openCheckout()">Continue to checkout →</button><p style="font-size:11px;color:var(--muted);text-align:center;margin-bottom:0">Secure checkout · Direct MoMo · Card</p><p style="font-size:12px;color:var(--muted);text-align:center;margin-top:10px;margin-bottom:0">Need help? <button type="button" class="link-btn" style="padding:0;font-size:12px;" onclick="showPanel('howToBuy')">Read How to Buy &amp; Sell Guide →</button></p></div>
+            <div class="summary"><h3>Order summary</h3><div class="summary-line"><span>Subtotal</span><span id="subtotal">ZMW 0.00</span></div><div class="summary-line"><span>Delivery</span><span id="delivery">ZMW 0.00</span></div><div class="summary-line"><span>Transaction Fee <small style="font-size:10px">(K5 ≤ K300 · K20 &gt; K300)</small></span><span id="cartTransactionFee">ZMW 0.00</span></div><div class="summary-line total"><span>Total</span><span id="total">ZMW 0.00</span></div><button class="button" onclick="openCheckout()">Continue to checkout →</button><p style="font-size:11px;color:var(--muted);text-align:center;margin-bottom:0">Secure Escrow · Mobile Money · Card</p><p style="font-size:12px;color:var(--muted);text-align:center;margin-top:10px;margin-bottom:0">Need help? <button type="button" class="link-btn" style="padding:0;font-size:12px;" onclick="showPanel('howToBuy')">Read How to Buy &amp; Sell Guide →</button></p></div>
           </div>
         </div>
       </section>
@@ -826,7 +858,7 @@
         <div class="page-title"><div class="eyebrow">Personalize AfriBay</div><h1>Your <em>settings.</em></h1></div>
         <div class="section"><div class="account-grid">
           <div class="auth-card"><h3 style="margin-top:0">Language</h3><p style="color:var(--muted);font-size:13px">Choose the language used for key navigation and marketplace labels.</p><div class="form-row"><label for="languageSelect">App language</label><select id="languageSelect" onchange="changeLanguage(this.value)"><option value="en">English</option><option value="bem">Icibemba</option><option value="ton">Chitonga</option></select></div></div>
-          <div class="auth-card"><h3 style="margin-top:0">Preferences</h3><div class="feature-row"><div class="feature-icon">◐</div><div><strong>Dark appearance</strong><small>Switch between light and dark theme.</small></div><button id="themeToggle" class="button ghost" onclick="toggleTheme()">Turn on</button></div><div class="feature-row"><div class="feature-icon">◇</div><div><strong>Privacy</strong><small>Keep saved items and browsing preferences on this device.</small></div><label style="margin-left:auto"><input id="privacyToggle" type="checkbox" checked onchange="savePrivacySetting(this.checked)" aria-label="Save preferences on this device"></label></div></div>
+          <div class="auth-card"><h3 style="margin-top:0">Preferences</h3><div class="feature-row"><div class="feature-icon">🔔</div><div><strong>Push notifications</strong><small id="settingsNotifState">Get alerted when someone buys your product or messages you.</small></div><button id="settingsNotifBtn" class="button ghost" onclick="requestAppNotificationPermission(false)">Enable</button></div><div class="feature-row"><div class="feature-icon">◐</div><div><strong>Dark appearance</strong><small>Switch between light and dark theme.</small></div><button id="themeToggle" class="button ghost" onclick="toggleTheme()">Turn on</button></div><div class="feature-row"><div class="feature-icon">◇</div><div><strong>Privacy</strong><small>Keep saved items and browsing preferences on this device.</small></div><label style="margin-left:auto"><input id="privacyToggle" type="checkbox" checked onchange="savePrivacySetting(this.checked)" aria-label="Save preferences on this device"></label></div></div>
         </div></div>
       </section>
 
@@ -1073,9 +1105,9 @@
         <strong id="detailShop"></strong>
         <p id="detailCondition" style="margin:6px 0 0;color:var(--muted);font-size:12px"></p>
         <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+          <button type="button" class="button" id="messageSellerBtn" onclick="openChatWithCurrentProductSeller()">💬 Message Seller</button>
           <button type="button" class="button ghost" id="detailViewShopBtn" style="display:none;" onclick="viewCurrentProductShop()">🏬 View Shop</button>
-          <a id="sellerWhatsApp" class="button ghost" href="#" target="_blank" rel="noopener">WhatsApp Seller</a>
-          <a id="sellerCall" class="button ghost" href="#">Call Seller</a>
+          <a id="sellerCall" class="button ghost" href="#">📞 Call</a>
         </div>
       </div>
 
@@ -1115,9 +1147,9 @@
           </div>
         </div>
         <p id="shopViewDescription" style="color:var(--muted);font-size:13px;line-height:1.5;margin:12px 0 8px;">Explore all available finds from this shop.</p>
-        <div style="display:flex;gap:8px;margin-top:10px;">
-          <a id="shopViewWhatsApp" class="button ghost" href="#" target="_blank" rel="noopener" style="padding:8px 12px;font-size:12px;">WhatsApp Seller</a>
-          <a id="shopViewCall" class="button ghost" href="#" style="padding:8px 12px;font-size:12px;">Call Seller</a>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+          <button type="button" id="shopViewMessageBtn" class="button" style="padding:8px 14px;font-size:12px;" onclick="openChatWithViewedShop()">💬 Message Shop</button>
+          <a id="shopViewCall" class="button ghost" href="#" style="padding:8px 12px;font-size:12px;">📞 Call Seller</a>
         </div>
       </div>
       <div class="section-head" style="margin:20px 0 12px;">
@@ -1206,8 +1238,8 @@
           <strong id="checkoutShippingFee" style="color:var(--green-deep)">ZMW 45.00</strong>
         </div>
         <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px;color:var(--text);">
-          <span>Platform Transaction Fee:</span>
-          <strong id="checkoutTransactionFee" style="color:var(--ink)">ZMW 20.00</strong>
+          <span>Transaction Fee <small style="color:var(--muted)">(K5 ≤ K300 · K20 &gt; K300)</small>:</span>
+          <strong id="checkoutTransactionFee" style="color:var(--ink)">ZMW 5.00</strong>
         </div>
         <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:900;border-top:1px dashed #c0e0c5;padding-top:6px;margin-top:4px;color:var(--ink);">
           <span>Order Grand Total:</span>
@@ -1216,7 +1248,7 @@
       </div>
 
       <!-- 4. Pin/Written Address Toggle (Backwards Compatible) -->
-      <div class="form-row" style="margin-bottom:14px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><label style="margin:0;font-weight:700;">Drop-off Location Pin / Details</label><span style="font-size:11px;color:var(--muted)">Option: Map Pin or Address</span></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;"><button type="button" id="deliveryTabGps" class="button ghost selected" onclick="toggleDeliveryMode('gps')" style="font-size:11px;padding:7px 4px;font-weight:800;border:2px solid var(--green);">📍 Google Maps Pin</button><button type="button" id="deliveryTabAddress" class="button ghost" onclick="toggleDeliveryMode('address')" style="font-size:11px;padding:7px 4px;font-weight:800;border:1px solid var(--border);">✍️ Written Address</button></div><div id="deliveryGpsSection" style="padding:10px;background:#f4f9f5;border-radius:8px;border:1px dashed var(--green);"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><button type="button" class="button" onclick="captureDeliveryLocation()" style="font-size:11px;padding:6px 12px;background:var(--green);color:white;font-weight:700;">📍 Pin Live GPS Location</button><button type="button" class="button ghost" onclick="toggleManualGpsInput()" style="font-size:11px;padding:6px 8px;font-weight:600;">Manual Lat/Lng</button><span id="deliveryGpsLabel" style="font-size:11px;color:var(--muted)">Pin live location for courier navigation</span></div><input id="deliveryMapLink" placeholder="Or paste Google Maps link / coordinates (e.g. -15.3875, 28.3228)" oninput="syncManualMapLink()" style="margin-top:8px;width:100%;font-size:12px;padding:7px 10px;" /><div id="manualGpsFields" style="display:none;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);"><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><input id="manualLat" type="number" step="any" placeholder="Latitude (e.g. -15.3875)" oninput="syncManualCoordinates()" /><input id="manualLng" type="number" step="any" placeholder="Longitude (e.g. 28.3228)" oninput="syncManualCoordinates()" /></div><small style="color:var(--muted);font-size:10px;display:block;margin-top:4px;">Tip: Copy & paste coordinates directly from Google Maps if browser GPS permission is disabled.</small></div><small style="display:block;color:var(--muted);margin-top:6px;font-size:11px;">The courier will navigate directly to your drop-off coordinates on Google Maps.</small></div><div id="deliveryAddressSection" style="display:none;margin-top:6px;"><input id="deliveryAddress" placeholder="Street, area, city (e.g. Plot 42, Woodlands, Lusaka)" /><small style="display:block;color:var(--muted);margin-top:4px;font-size:11px;">Include nearby landmarks or gate color for easy finding.</small></div><input type="hidden" id="deliveryLat" /><input type="hidden" id="deliveryLng" /></div><div class="form-row"><label>Payment method</label><div class="pay-options" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));"><button type="button" class="pay-option selected" data-payment="pod" onclick="selectPay(this)">🚚 Pay on Delivery<br />Direct MoMo / Cash</button><button type="button" class="pay-option" data-payment="mobile_money" onclick="selectPay(this)">📱 Mobile Money Prompt<br />USSD PIN (Server)</button><button type="button" class="pay-option" data-payment="card" onclick="selectPay(this)">💳 Card<br />Visa · Mastercard</button></div></div><div id="podFields" class="form-row" style="display:block"><div style="padding:12px;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;font-size:12px;color:#166534"><div style="font-weight:800;font-size:13px;margin-bottom:4px;">🚚 Direct Pay on Delivery</div><p style="margin:0 0 8px 0;line-height:1.4;">Inspect your items upon arrival. You will transfer payment directly to the seller via Mobile Money or Cash upon package handover.</p><div style="background:white;padding:10px;border-radius:6px;border:1px dashed #22c55e;"><div style="font-weight:700;color:var(--green-deep);margin-bottom:4px;">Vendor Direct Payout Details:</div><div style="font-size:11px;color:var(--ink);line-height:1.6;"><div>• <strong>Payout Preference:</strong> <span id="podVendorPref" style="font-weight:700;">Send Money (Mobile Money)</span></div><div>• <strong>MTN MoMo:</strong> <span id="podVendorMtn" style="font-weight:700;">0760312951</span></div><div>• <strong>Airtel Money:</strong> <span id="podVendorAirtel" style="font-weight:700;">0778085670</span></div></div></div><label for="podBuyerPhone" style="display:block;margin-top:10px;font-weight:700;color:var(--ink)">Your Contact Phone Number</label><input id="podBuyerPhone" type="tel" placeholder="e.g. 097... or 096..." style="margin-top:4px;" /><small style="display:block;color:var(--muted);margin-top:4px;font-size:11px;">The courier and seller will see your order immediately on the live dashboard.</small></div></div><div id="mobileMoneyFields" class="form-row" style="display:none"><label>Mobile Money Provider</label><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;"><button type="button" class="button ghost selected" data-provider="mtn" onclick="selectMomoProvider(this)" style="padding:6px 2px;font-size:11px;font-weight:800;border:2px solid var(--green)">MTN MoMo</button><button type="button" class="button ghost" data-provider="airtel" onclick="selectMomoProvider(this)" style="padding:6px 2px;font-size:11px;font-weight:800;border:1px solid var(--border)">Airtel Money</button><button type="button" class="button ghost" data-provider="zamtel" onclick="selectMomoProvider(this)" style="padding:6px 2px;font-size:11px;font-weight:800;border:1px solid var(--border)">Zamtel</button></div><label for="paymentPhone">Zambian Mobile Money number</label><input id="paymentPhone" type="tel" placeholder="+260 97... or 096..." /><small style="display:block;color:var(--muted);margin-top:5px;font-size:11px;">Instant mobile prompt will be sent to your phone for PIN authorization.</small></div><div id="cardFields" class="form-row" style="display:none"><div style="padding:10px;background:var(--green-soft);border-radius:8px;font-size:12px;color:var(--green-deep)">🔒 Secure Zambian & International Card processing powered by Flutterwave.</div></div><div id="checkoutError" class="auth-error"></div><div class="modal-foot"><button type="submit" class="button" id="checkoutSubmitBtn">Place Order · <span id="checkoutTotal">ZMW 0.00</span></button></div></form></div>
+      <div class="form-row" style="margin-bottom:14px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><label style="margin:0;font-weight:700;">Drop-off Location Pin / Details</label><span style="font-size:11px;color:var(--muted)">Option: Map Pin or Address</span></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;"><button type="button" id="deliveryTabGps" class="button ghost selected" onclick="toggleDeliveryMode('gps')" style="font-size:11px;padding:7px 4px;font-weight:800;border:2px solid var(--green);">📍 Google Maps Pin</button><button type="button" id="deliveryTabAddress" class="button ghost" onclick="toggleDeliveryMode('address')" style="font-size:11px;padding:7px 4px;font-weight:800;border:1px solid var(--border);">✍️ Written Address</button></div><div id="deliveryGpsSection" style="padding:10px;background:#f4f9f5;border-radius:8px;border:1px dashed var(--green);"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><button type="button" class="button" onclick="captureDeliveryLocation()" style="font-size:11px;padding:6px 12px;background:var(--green);color:white;font-weight:700;">📍 Pin Live GPS Location</button><button type="button" class="button ghost" onclick="toggleManualGpsInput()" style="font-size:11px;padding:6px 8px;font-weight:600;">Manual Lat/Lng</button><span id="deliveryGpsLabel" style="font-size:11px;color:var(--muted)">Pin live location for courier navigation</span></div><input id="deliveryMapLink" placeholder="Or paste Google Maps link / coordinates (e.g. -15.3875, 28.3228)" oninput="syncManualMapLink()" style="margin-top:8px;width:100%;font-size:12px;padding:7px 10px;" /><div id="manualGpsFields" style="display:none;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);"><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><input id="manualLat" type="number" step="any" placeholder="Latitude (e.g. -15.3875)" oninput="syncManualCoordinates()" /><input id="manualLng" type="number" step="any" placeholder="Longitude (e.g. 28.3228)" oninput="syncManualCoordinates()" /></div><small style="color:var(--muted);font-size:10px;display:block;margin-top:4px;">Tip: Copy & paste coordinates directly from Google Maps if browser GPS permission is disabled.</small></div><small style="display:block;color:var(--muted);margin-top:6px;font-size:11px;">The courier will navigate directly to your drop-off coordinates on Google Maps.</small></div><div id="deliveryAddressSection" style="display:none;margin-top:6px;"><input id="deliveryAddress" placeholder="Street, area, city (e.g. Plot 42, Woodlands, Lusaka)" /><small style="display:block;color:var(--muted);margin-top:4px;font-size:11px;">Include nearby landmarks or gate color for easy finding.</small></div><input type="hidden" id="deliveryLat" /><input type="hidden" id="deliveryLng" /></div><div class="form-row"><label>Payment method</label><div class="pay-options" style="grid-template-columns:1fr 1fr;"><button type="button" class="pay-option selected" data-payment="mobile_money" onclick="selectPay(this)">📱 Mobile Money<br />MTN · Airtel · Zamtel</button><button type="button" class="pay-option" data-payment="card" onclick="selectPay(this)">💳 Card<br />Visa · Mastercard</button></div></div><div id="mobileMoneyFields" class="form-row" style="display:block"><label>Mobile Money Provider</label><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;"><button type="button" class="button ghost selected" data-provider="mtn" onclick="selectMomoProvider(this)" style="padding:6px 2px;font-size:11px;font-weight:800;border:2px solid var(--green)">MTN MoMo</button><button type="button" class="button ghost" data-provider="airtel" onclick="selectMomoProvider(this)" style="padding:6px 2px;font-size:11px;font-weight:800;border:1px solid var(--border)">Airtel Money</button><button type="button" class="button ghost" data-provider="zamtel" onclick="selectMomoProvider(this)" style="padding:6px 2px;font-size:11px;font-weight:800;border:1px solid var(--border)">Zamtel</button></div><label for="paymentPhone">Zambian Mobile Money number</label><input id="paymentPhone" type="tel" placeholder="+260 97... or 096..." /><small style="display:block;color:var(--muted);margin-top:5px;font-size:11px;">Instant USSD prompt will be sent to your phone for PIN authorization.</small></div><div id="cardFields" class="form-row" style="display:none"><div style="padding:10px;background:var(--green-soft);border-radius:8px;font-size:12px;color:var(--green-deep)">🔒 Secure Zambian &amp; International Card processing powered by Flutterwave.</div></div><div id="checkoutError" class="auth-error"></div><div class="modal-foot"><button type="submit" class="button" id="checkoutSubmitBtn">Place Order · <span id="checkoutTotal">ZMW 0.00</span></button></div></form></div>
   </div>
   <div id="receiptModal" class="modal-backdrop" onclick="closeOnBackdrop(event, 'receiptModal')">
     <div class="modal" style="max-width: 520px; width: 100%;">
@@ -1233,17 +1265,6 @@
         <strong id="receiptTracking" style="font-size:18px;display:block;letter-spacing:0.5px;"></strong>
         <div id="receiptGpsInfo" style="display:none;margin-top:6px;font-size:12px;color:var(--green-deep);font-weight:600;">
           📍 GPS Drop-off Pinned: <a id="receiptMapsLink" href="#" target="_blank" rel="noopener noreferrer" style="color:var(--green-deep);text-decoration:underline;">View on Google Maps ↗</a>
-        </div>
-
-        <div id="receiptPodInfo" style="display:none;margin-top:10px;padding:12px;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;font-size:12px;color:#166534;">
-          <strong>🚚 Pay on Delivery Instructions:</strong>
-          <p style="margin:4px 0 6px 0;">Upon package delivery, inspect your items and complete payment directly to the vendor:</p>
-          <div style="background:white;padding:8px 10px;border-radius:6px;border:1px dashed #22c55e;color:var(--ink);">
-            <div>• <strong>Vendor:</strong> <span id="receiptVendorName">AfriBay Merchant</span></div>
-            <div>• <strong>MTN MoMo:</strong> <span id="receiptVendorMtn">0760312951</span></div>
-            <div>• <strong>Airtel Money:</strong> <span id="receiptVendorAirtel">0778085670</span></div>
-            <div>• <strong>Payout Preference:</strong> <span id="receiptVendorPref">Send Money (Mobile Money)</span></div>
-          </div>
         </div>
 
         <div class="escrow-pin-box" style="margin:14px 0;">
@@ -1276,11 +1297,11 @@
         <div style="margin-top:14px;padding:12px;background:#f0fdf4;border:1px solid #86efac;border-radius:10px;text-align:center;">
           <div style="font-size:12px;font-weight:700;color:#166534;margin-bottom:4px;">✉️ Order Sent Live to Seller</div>
           <p style="font-size:11px;color:#15803d;margin:0 0 10px;line-height:1.4;">
-            Your order &amp; drop-off details have appeared live in the seller's dashboard for Yango Delivery booking. Message the seller directly on WhatsApp below.
+            Your order &amp; drop-off details have appeared live in the seller's dashboard for Yango Delivery booking. Message the seller directly inside AfriBay below.
           </p>
-          <a id="receiptWhatsAppNotify" href="https://wa.me/260760312951" target="_blank" rel="noopener noreferrer" class="button" style="background:#25d366;color:white;width:100%;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px;text-decoration:none;">
-            📱 Chat / Confirm Order with Seller on WhatsApp →
-          </a>
+          <button type="button" id="receiptMessageSellerBtn" class="button" style="width:100%;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px;" onclick="openChatFromReceipt()">
+            💬 Message Seller Inside AfriBay →
+          </button>
         </div>
       </div>
       <div class="modal-foot">
@@ -1340,6 +1361,35 @@
       </form>
     </div>
   </div>
+  <div id="messagesModal" class="modal-backdrop" onclick="closeOnBackdrop(event, 'messagesModal')">
+    <div class="modal" style="max-width: 720px; width: 100%;">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow" style="color:var(--green-deep);font-weight:800;">Direct In-App Chat</div>
+          <h2>AfriBay Messages</h2>
+        </div>
+        <button class="close" type="button" onclick="closeModal('messagesModal')">×</button>
+      </div>
+      <div id="chatContainerShell" class="chat-shell">
+        <div id="chatThreadsList" class="chat-threads"></div>
+        <div class="chat-pane">
+          <div class="chat-pane-head">
+            <div>
+              <strong id="chatActiveTitle" style="font-size:14px;display:block;">Select a conversation</strong>
+              <small id="chatActiveSubtitle" style="color:var(--muted);font-size:11px;">Buyers &amp; sellers message securely inside the app</small>
+            </div>
+          </div>
+          <div id="chatMessagesStream" class="chat-messages">
+            <div class="empty" style="padding:28px;border:0;">Open any listing and tap <strong>💬 Message Seller</strong> to start chatting.</div>
+          </div>
+          <form class="chat-compose" onsubmit="submitInAppChatMessage(event)">
+            <input id="chatMessageInput" type="text" placeholder="Write a message inside AfriBay..." maxlength="1000" />
+            <button id="chatSendBtn" type="submit" class="button" style="padding:8px 16px;font-size:12px;">Send →</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
   <div id="toast" class="toast"></div>
 
   <script src="https://checkout.flutterwave.com/v3.js" async></script>
@@ -1365,6 +1415,7 @@
       createShop,
       createVideoAd,
       loadActiveAds,
+      loadAllChatThreads,
       loadAllOrders,
       loadAllRatings,
       loadAllShops,
@@ -1375,6 +1426,7 @@
       reserveAndDecrementStock,
       saveCart,
       seedMarketplace,
+      sendInAppChatMessage,
       submitProductRating,
       subscribeToMarketplaceRealtime,
       updateOrderInRtdb,
@@ -1478,24 +1530,30 @@
     async function hydrateMarketplace() {
       try {
         try { await wipeDummyDataFromFirestore(); } catch (_) {}
-        const [prodRes, adsRes, shopsRes, ordersRes, ratingsRes] = await Promise.allSettled([
+        const [prodRes, adsRes, shopsRes, ordersRes, ratingsRes, chatsRes] = await Promise.allSettled([
           loadProducts(),
           loadActiveAds(),
           loadAllShops(),
           loadAllOrders(),
-          loadAllRatings()
+          loadAllRatings(),
+          loadAllChatThreads()
         ]);
         const productsLoaded = prodRes.status === "fulfilled";
         const shopsLoaded = shopsRes.status === "fulfilled";
         const ordersLoaded = ordersRes.status === "fulfilled";
         const ratingsLoaded = ratingsRes.status === "fulfilled";
+        const chatsLoaded = chatsRes.status === "fulfilled";
         const remoteProducts = productsLoaded ? prodRes.value : [];
         const remoteAds = adsRes.status === "fulfilled" ? adsRes.value : [];
         const remoteShops = shopsLoaded ? shopsRes.value : [];
         const remoteOrders = ordersLoaded ? ordersRes.value : [];
         const remoteRatings = ratingsLoaded ? ratingsRes.value : {};
+        const remoteChats = chatsLoaded ? chatsRes.value : {};
         if (ratingsLoaded && window.applyRemoteRatings) {
           window.applyRemoteRatings(remoteRatings);
+        }
+        if (chatsLoaded && window.applyRemoteChatThreads) {
+          window.applyRemoteChatThreads(remoteChats);
         }
         if (window.applyRemoteMarketplace) {
           window.applyRemoteMarketplace(remoteProducts, remoteAds, remoteShops, { productsLoaded, shopsLoaded, remoteOrders, ordersLoaded });
@@ -1551,6 +1609,11 @@
             if (window.applyRemoteRatings) {
               window.applyRemoteRatings(map || {});
             }
+          },
+          onChatThreads(map) {
+            if (window.applyRemoteChatThreads) {
+              window.applyRemoteChatThreads(map || {});
+            }
           }
         });
       } catch (rtErr) {
@@ -1560,9 +1623,9 @@
 
     window.afriBayBackend = {
       checkCloudConnectionStatus, createOrder, createProduct, createShop, createVideoAd, hydrateMarketplace,
-      loadActiveAds, loadAllOrders, loadAllRatings, loadAllShops, loadCart, loadProducts, loadUserProducts, loadUserShop,
+      loadActiveAds, loadAllChatThreads, loadAllOrders, loadAllRatings, loadAllShops, loadCart, loadProducts, loadUserProducts, loadUserShop,
       deleteShop, deleteProduct, reportOrderDelayed,
-      reserveAndDecrementStock, saveCart, seedMarketplace, submitProductRating, subscribeToMarketplaceRealtime,
+      reserveAndDecrementStock, saveCart, seedMarketplace, sendInAppChatMessage, submitProductRating, subscribeToMarketplaceRealtime,
       updateOrderInRtdb, updateShopSubscriptionInRtdb,
       wipeDummyDataFromFirestore, uploadUserMedia, assignOrderTransit, verifyDeliveryAndReleaseEscrow, loadOrders
     };
@@ -1646,8 +1709,6 @@
         } else if (order.paymentMethod === "pawapay") {
           const net = (order.network || "MTN").toUpperCase();
           paymentDescription = `PawaPay Mobile Money (${net}) - Official Lines: MTN 0760312951 | Airtel 0778085670`;
-        } else if (order.paymentMethod === "pay_on_delivery" || order.paymentMethod === "pod") {
-          paymentDescription = `Pay on Delivery (Cash or MoMo on arrival) - Official Lines: MTN 0760312951 | Airtel 0778085670`;
         } else if (order.paymentMethod === "card") {
           paymentDescription = "Credit/Debit Card (Flutterwave Escrow)";
         }
@@ -1661,7 +1722,7 @@
           `Items Subtotal:      ZMW ${Number(order.subtotal || 0).toFixed(2)}`,
           `Delivery Zone:       ${order.deliveryZoneLabel || order.deliveryZone || 'Lusaka Local'}`,
           `Shipping Fee:        ZMW ${Number(order.shippingFee || 0).toFixed(2)}`,
-          `Transaction Fee:     ZMW ${Number(order.transactionFee ?? 20).toFixed(2)}`,
+          `Transaction Fee:     ZMW ${Number(order.transactionFee ?? calculateTransactionFee(order.subtotal || 0)).toFixed(2)}`,
           "",
           "CUSTOMER & COURIER CONTACT:",
           "------------------------------------------------------",
@@ -2155,39 +2216,493 @@
 
         if (unseenPending.length > 0) {
           const latest = unseenPending[0];
+          latestSellerAlertOrder = latest;
           const banner = document.getElementById("sellerNewOrderAlert");
           const titleEl = document.getElementById("sellerOrderAlertTitle");
           const bodyEl = document.getElementById("sellerOrderAlertBody");
-          const waEl = document.getElementById("sellerOrderAlertWa");
           const itemNames = (latest.items || []).map(i => `${i.title} × ${i.quantity || 1}`).join(", ");
           const buyerName = latest.customer?.name || "A buyer";
           const buyerPhone = latest.customerPhone || latest.customer?.phone || latest.paymentPhone || "";
 
-          if (titleEl) {
-            titleEl.textContent = unseenPending.length > 1
-              ? `${unseenPending.length} new orders received in your shop!`
-              : `New order #${latest.trackingId} from ${buyerName}!`;
-          }
-          if (bodyEl) {
-            bodyEl.textContent = `${itemNames || "Items"} · Total: ${money(latest.totalZMW || latest.totalAmount || 0)} · Deliver to: ${latest.landmarkAddress || latest.deliveryAddress || latest.city || "Lusaka"}${buyerPhone ? ` · Phone: ${buyerPhone}` : ""}`;
-          }
-          if (waEl) {
-            const digits = String(buyerPhone).replace(/[^\d]/g, "");
-            if (digits) {
-              waEl.href = `https://wa.me/${digits.startsWith("0") ? "260" + digits.slice(1) : digits}?text=${encodeURIComponent(`Hi ${buyerName}, I received your AfriBay order #${latest.trackingId}!`)}`;
-              waEl.style.display = "inline-flex";
-            } else {
-              waEl.style.display = "none";
-            }
-          }
+          const msgTitle = unseenPending.length > 1
+            ? `${unseenPending.length} new orders received in your shop!`
+            : `New order #${latest.trackingId} from ${buyerName}!`;
+          const msgBody = `${itemNames || "Items"} · Total: ${money(latest.totalZMW || latest.totalAmount || 0)} · Deliver to: ${latest.landmarkAddress || latest.deliveryAddress || latest.city || "Lusaka"}${buyerPhone ? ` · Phone: ${buyerPhone}` : ""}`;
+
+          if (titleEl) titleEl.textContent = msgTitle;
+          if (bodyEl) bodyEl.textContent = msgBody;
           if (banner) {
             banner.dataset.latestOrderId = String(latest.trackingId || latest.id || "");
             banner.style.display = "block";
           }
-          showToast(`🔔 New order received: ${latest.trackingId}!`);
+
+          // Send browser push notification once per new order ID
+          const pushNotifiedKey = `afribay_pushed_orders_${key}`;
+          const pushedIds = new Set(JSON.parse(localStorage.getItem(pushNotifiedKey) || "[]"));
+          const orderUniqueId = String(latest.trackingId || latest.id || "");
+          if (orderUniqueId && !pushedIds.has(orderUniqueId)) {
+            pushedIds.add(orderUniqueId);
+            try { localStorage.setItem(pushNotifiedKey, JSON.stringify(Array.from(pushedIds).slice(-60))); } catch (_) {}
+            sendBrowserNotification(`🔔 ${msgTitle}`, msgBody, {
+              tag: `order-${orderUniqueId}`,
+              onClick: () => openSellerIncomingOrders()
+            });
+            showToast(`🔔 New order received: ${latest.trackingId}!`);
+          }
         }
       } catch (err) {
         console.warn("checkIncomingSellerOrdersAlert error:", err);
+      }
+    }
+
+    let latestSellerAlertOrder = null;
+
+    function syncNotificationPermissionUI() {
+      try {
+        const supported = typeof window !== "undefined" && "Notification" in window;
+        const perm = supported ? Notification.permission : "unsupported";
+        const banner = document.getElementById("notifPermissionBanner");
+        const dismissed = sessionStorage.getItem("afribay_notif_dismissed") === "1";
+
+        if (banner) {
+          banner.style.display = (supported && perm === "default" && !dismissed) ? "flex" : "none";
+        }
+
+        const stateEl = document.getElementById("settingsNotifState");
+        const btnEl = document.getElementById("settingsNotifBtn");
+        const shopEl = document.getElementById("shopNotifStatus");
+        if (perm === "granted") {
+          if (stateEl) stateEl.textContent = "Notifications enabled — instant order & chat alerts are active.";
+          if (btnEl) { btnEl.textContent = "✓ Active"; btnEl.disabled = true; }
+          if (shopEl) shopEl.textContent = "✓ Push alerts active for new orders & messages.";
+        } else if (perm === "denied") {
+          if (stateEl) stateEl.textContent = "Blocked by browser settings. Enable site notifications in your browser bar.";
+          if (btnEl) { btnEl.textContent = "Blocked"; btnEl.disabled = false; }
+          if (shopEl) shopEl.textContent = "Browser notifications blocked — enable in browser settings.";
+        } else if (!supported) {
+          if (stateEl) stateEl.textContent = "Push notifications are not supported in this browser.";
+          if (btnEl) { btnEl.textContent = "Unavailable"; btnEl.disabled = true; }
+        } else {
+          if (stateEl) stateEl.textContent = "Get alerted when someone buys your product or messages you.";
+          if (btnEl) { btnEl.textContent = "Enable"; btnEl.disabled = false; }
+        }
+      } catch (_) {}
+    }
+
+    function dismissNotifPermissionBanner() {
+      try { sessionStorage.setItem("afribay_notif_dismissed", "1"); } catch (_) {}
+      const banner = document.getElementById("notifPermissionBanner");
+      if (banner) banner.style.display = "none";
+    }
+
+    async function requestAppNotificationPermission(silent = false) {
+      try {
+        if (typeof window === "undefined" || !("Notification" in window)) {
+          if (!silent) showToast("This browser does not support push notifications.");
+          return "unsupported";
+        }
+        if (Notification.permission === "granted") {
+          syncNotificationPermissionUI();
+          if (!silent) showToast("🔔 Order & message notifications are already enabled!");
+          return "granted";
+        }
+        if (Notification.permission === "denied") {
+          syncNotificationPermissionUI();
+          if (!silent) showToast("Notifications are blocked in your browser. Allow notifications in site settings.");
+          return "denied";
+        }
+        const res = await Notification.requestPermission();
+        syncNotificationPermissionUI();
+        if (res === "granted") {
+          showToast("🔔 Notifications enabled! You'll get alerts for new orders & messages.");
+          sendBrowserNotification("AfriBay Notifications Active", "You will now receive alerts whenever someone buys or messages you.", { tag: "afribay-welcome" });
+        } else if (!silent) {
+          showToast("You can enable notifications anytime in Settings or Your Shop.");
+        }
+        return res;
+      } catch (err) {
+        console.warn("Notification permission request note:", err);
+        return "default";
+      }
+    }
+
+    async function sendBrowserNotification(title, body, opts = {}) {
+      try {
+        if (typeof window === "undefined" || !("Notification" in window) || Notification.permission !== "granted") {
+          return false;
+        }
+        const options = {
+          body: String(body || ""),
+          icon: "./icons/icon-192.png",
+          badge: "./icons/icon-192.png",
+          tag: opts.tag || `afribay-${Date.now()}`
+        };
+        if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+          try {
+            const reg = await Promise.race([
+              navigator.serviceWorker.ready,
+              new Promise((_, rej) => setTimeout(() => rej(new Error("sw timeout")), 800))
+            ]);
+            if (reg && typeof reg.showNotification === "function") {
+              await reg.showNotification(title, options);
+              return true;
+            }
+          } catch (_) {}
+        }
+        const notif = new Notification(title, options);
+        if (typeof opts.onClick === "function") {
+          notif.onclick = () => {
+            try { window.focus(); } catch (_) {}
+            opts.onClick();
+            notif.close();
+          };
+        }
+        return true;
+      } catch (err) {
+        console.warn("sendBrowserNotification note:", err);
+        return false;
+      }
+    }
+
+    // ── In-App Buyer <-> Seller Real-Time Messaging ───────────────
+    let chatThreadsMap = {};
+    let activeChatThreadId = "";
+    let draftChatContext = null;
+    let viewedShopContext = null;
+    let lastReceiptOrder = null;
+
+    function buildThreadId(uidA, uidB, productOrOrderKey = "") {
+      const a = String(uidA || "guest").replace(/[.#$/\[\]\s@]/g, "_");
+      const b = String(uidB || "seller").replace(/[.#$/\[\]\s@]/g, "_");
+      const pair = [a, b].sort().join("__");
+      const extra = productOrOrderKey ? "__" + String(productOrOrderKey).replace(/[.#$/\[\]\s]/g, "_") : "";
+      return (pair + extra).slice(0, 120);
+    }
+
+    function doesThreadBelongToMe(thread) {
+      if (!thread || !currentUser) return false;
+      const myUid = String(currentUser.firebaseUid || "");
+      const myEmail = String(currentUser.email || "").toLowerCase();
+      const myShopId = String(currentShop?.id || "");
+      return (
+        (myUid && (thread.buyerUid === myUid || thread.sellerUid === myUid)) ||
+        (myEmail && (String(thread.buyerEmail || "").toLowerCase() === myEmail || String(thread.sellerEmail || "").toLowerCase() === myEmail)) ||
+        (myShopId && thread.shopId === myShopId)
+      );
+    }
+
+    function getMyChatThreads() {
+      const all = Object.values(chatThreadsMap || {}).filter(t => t && typeof t === "object");
+      return all.filter(doesThreadBelongToMe).sort((a, b) => Number(b.updatedAtMs || 0) - Number(a.updatedAtMs || 0));
+    }
+
+    function updateMessagesBadge() {
+      try {
+        const badge = document.getElementById("topMsgBadge");
+        if (!badge) return;
+        if (!currentUser) {
+          badge.style.display = "none";
+          return;
+        }
+        const myUid = String(currentUser.firebaseUid || "");
+        const myEmail = String(currentUser.email || "").toLowerCase();
+        const threads = getMyChatThreads();
+        const seenMap = JSON.parse(localStorage.getItem(`afribay_seen_chats_${myUid || myEmail}`) || "{}");
+        const unreadCount = threads.filter(t => {
+          const fromOther = (t.lastSenderUid && t.lastSenderUid !== myUid) && (!myEmail || String(t.lastSenderEmail || "").toLowerCase() !== myEmail);
+          return fromOther && Number(t.updatedAtMs || 0) > Number(seenMap[t.threadId] || 0);
+        }).length;
+        badge.textContent = String(unreadCount);
+        badge.style.display = unreadCount > 0 ? "grid" : "none";
+      } catch (_) {}
+    }
+
+    window.applyRemoteChatThreads = function(remoteMap = {}) {
+      const prevThreads = chatThreadsMap || {};
+      chatThreadsMap = (remoteMap && typeof remoteMap === "object") ? remoteMap : {};
+      updateMessagesBadge();
+
+      if (currentUser) {
+        const myUid = String(currentUser.firebaseUid || "");
+        const myEmail = String(currentUser.email || "").toLowerCase();
+        getMyChatThreads().forEach(t => {
+          const prevUpdated = Number(prevThreads[t.threadId]?.updatedAtMs || 0);
+          const nextUpdated = Number(t.updatedAtMs || 0);
+          const fromOther = (t.lastSenderUid && t.lastSenderUid !== myUid) && (!myEmail || String(t.lastSenderEmail || "").toLowerCase() !== myEmail);
+          if (nextUpdated > prevUpdated && prevUpdated > 0 && fromOther) {
+            sendBrowserNotification(`💬 Message from ${t.lastSenderName || "AfriBay User"}`, t.lastMessage || "Sent you a message", {
+              tag: `chat-${t.threadId}-${nextUpdated}`,
+              onClick: () => openMessagesModal(t.threadId)
+            });
+            showToast(`💬 ${t.lastSenderName || "New message"}: ${String(t.lastMessage || "").slice(0, 50)}`);
+          }
+        });
+      }
+
+      if (document.getElementById("messagesModal")?.classList.contains("open")) {
+        renderMessagesModal();
+      }
+    };
+
+    function openMessagesModal(preselectThreadId = "") {
+      if (!currentUser) {
+        pendingPanel = "home";
+        openModal("signinModal");
+        showToast("Please sign in to send and read in-app messages.");
+        return;
+      }
+      if (preselectThreadId) {
+        activeChatThreadId = preselectThreadId;
+        draftChatContext = null;
+      } else if (!activeChatThreadId && !draftChatContext) {
+        const mine = getMyChatThreads();
+        if (mine.length) activeChatThreadId = mine[0].threadId;
+      }
+      renderMessagesModal();
+      openModal("messagesModal");
+    }
+
+    function startChatContext(ctx = {}) {
+      if (!currentUser) {
+        openModal("signinModal");
+        showToast("Sign in to message directly inside AfriBay.");
+        return;
+      }
+      const myUid = String(currentUser.firebaseUid || currentUser.email || "");
+      const targetUid = String(ctx.recipientUid || ctx.recipientEmail || ctx.shopId || "seller");
+      const threadId = buildThreadId(myUid, targetUid, ctx.productId || ctx.orderId || ctx.shopId || "general");
+      const existing = chatThreadsMap[threadId];
+      if (existing) {
+        activeChatThreadId = threadId;
+        draftChatContext = null;
+      } else {
+        activeChatThreadId = threadId;
+        draftChatContext = {
+          threadId,
+          recipientUid: String(ctx.recipientUid || ""),
+          recipientEmail: String(ctx.recipientEmail || ""),
+          recipientName: String(ctx.recipientName || ctx.shopName || "Seller"),
+          shopId: String(ctx.shopId || ""),
+          shopName: String(ctx.shopName || ""),
+          productId: String(ctx.productId || ""),
+          productTitle: String(ctx.productTitle || ""),
+          orderId: String(ctx.orderId || "")
+        };
+      }
+      renderMessagesModal();
+      openModal("messagesModal");
+      setTimeout(() => document.getElementById("chatMessageInput")?.focus(), 120);
+    }
+
+    function openChatWithCurrentProductSeller() {
+      const p = currentModalProduct;
+      if (!p) return;
+      if (isProductOwnedByCurrentUser(p)) {
+        openMessagesModal();
+        return;
+      }
+      closeModal("productModal");
+      startChatContext({
+        recipientUid: p.ownerId || p.ownerEmail || p.shopId || "seller",
+        recipientEmail: p.ownerEmail || "",
+        recipientName: p.seller || p.shopName || "Seller",
+        shopId: p.shopId || "",
+        shopName: p.seller || p.shopName || "AfriBay Shop",
+        productId: String(p.id || ""),
+        productTitle: p.title || ""
+      });
+    }
+
+    function openChatWithViewedShop() {
+      if (!viewedShopContext) return;
+      closeModal("shopViewModal");
+      startChatContext(viewedShopContext);
+    }
+
+    function openChatWithOrderParty(trackingId, role = "buyer") {
+      if (!trackingId) return;
+      const merged = typeof getMergedAllOrders === "function" ? getMergedAllOrders() : [];
+      const ord = merged.find(o => o.trackingId === trackingId);
+      if (!ord) {
+        openMessagesModal();
+        return;
+      }
+      if (role === "buyer") {
+        startChatContext({
+          recipientUid: ord.buyerUid || ord.buyerEmail || ord.customer?.email || "buyer",
+          recipientEmail: ord.buyerEmail || ord.customer?.email || "",
+          recipientName: ord.customer?.name || "Buyer",
+          orderId: ord.trackingId,
+          productTitle: `Order ${ord.trackingId}`,
+          shopName: ord.vendorDetails?.shopName || currentShop?.shopName || "AfriBay Shop"
+        });
+      } else {
+        const firstIt = (ord.items && ord.items[0]) || {};
+        startChatContext({
+          recipientUid: firstIt.ownerId || firstIt.ownerEmail || firstIt.shopId || "seller",
+          recipientEmail: firstIt.ownerEmail || "",
+          recipientName: ord.vendorDetails?.shopName || firstIt.shopName || "Seller",
+          shopId: firstIt.shopId || "",
+          shopName: ord.vendorDetails?.shopName || firstIt.shopName || "AfriBay Shop",
+          orderId: ord.trackingId,
+          productTitle: `Order ${ord.trackingId}`
+        });
+      }
+    }
+
+    function openChatForLatestSellerOrder() {
+      if (latestSellerAlertOrder?.trackingId) {
+        openChatWithOrderParty(latestSellerAlertOrder.trackingId, "buyer");
+      } else {
+        openMessagesModal();
+      }
+    }
+
+    function openChatFromReceipt() {
+      closeModal("receiptModal");
+      if (lastReceiptOrder?.trackingId) {
+        openChatWithOrderParty(lastReceiptOrder.trackingId, "seller");
+      } else {
+        openMessagesModal();
+      }
+    }
+
+    function renderMessagesModal() {
+      const threadsEl = document.getElementById("chatThreadsList");
+      const titleEl = document.getElementById("chatActiveTitle");
+      const subEl = document.getElementById("chatActiveSubtitle");
+      const streamEl = document.getElementById("chatMessagesStream");
+      if (!threadsEl || !streamEl) return;
+
+      const mine = getMyChatThreads();
+      const myUid = String(currentUser?.firebaseUid || "");
+      const myEmail = String(currentUser?.email || "").toLowerCase();
+
+      const cards = [...mine];
+      if (draftChatContext && !mine.some(t => t.threadId === draftChatContext.threadId)) {
+        cards.unshift({
+          threadId: draftChatContext.threadId,
+          sellerName: draftChatContext.recipientName,
+          shopName: draftChatContext.shopName,
+          productTitle: draftChatContext.productTitle,
+          lastMessage: "New conversation",
+          isDraft: true
+        });
+      }
+
+      threadsEl.innerHTML = cards.length ? cards.map(t => {
+        const iAmBuyer = (myUid && t.buyerUid === myUid) || (myEmail && String(t.buyerEmail || "").toLowerCase() === myEmail);
+        const peerName = t.isDraft
+          ? (t.recipientName || t.shopName || "Seller")
+          : (iAmBuyer ? (t.sellerName || t.shopName || "Seller") : (t.buyerName || "Shopper"));
+        const isActive = t.threadId === activeChatThreadId;
+        return `
+          <button type="button" class="chat-thread-btn ${isActive ? 'active' : ''}" onclick="selectChatThread('${escapeHTML(t.threadId)}')">
+            <strong style="font-size:13px;">${escapeHTML(peerName)}</strong>
+            <small style="font-size:11px;color:var(--green-deep);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(t.productTitle || t.shopName || 'AfriBay Chat')}</small>
+            <small style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(t.lastMessage || '')}</small>
+          </button>
+        `;
+      }).join("") : '<div class="empty" style="padding:20px;border:0;font-size:12px;">No conversations yet.</div>';
+
+      const activeThread = chatThreadsMap[activeChatThreadId] || (draftChatContext?.threadId === activeChatThreadId ? draftChatContext : null);
+      if (!activeThread) {
+        if (titleEl) titleEl.textContent = "AfriBay Inbox";
+        if (subEl) subEl.textContent = "Select a chat or open a product to message a seller directly";
+        streamEl.innerHTML = '<div class="empty" style="padding:28px;border:0;">Open any listing and tap <strong>💬 Message Seller</strong> to start chatting inside AfriBay.</div>';
+        return;
+      }
+
+      const isDraft = !chatThreadsMap[activeChatThreadId];
+      const iAmBuyer = isDraft || (myUid && activeThread.buyerUid === myUid) || (myEmail && String(activeThread.buyerEmail || "").toLowerCase() === myEmail);
+      const peer = isDraft
+        ? (activeThread.recipientName || activeThread.shopName || "Seller")
+        : (iAmBuyer ? (activeThread.sellerName || activeThread.shopName || "Seller") : (activeThread.buyerName || "Shopper"));
+
+      if (titleEl) titleEl.textContent = peer;
+      if (subEl) subEl.textContent = activeThread.productTitle ? `About: ${activeThread.productTitle}` : (activeThread.shopName || "Direct AfriBay Chat");
+
+      if (!isDraft && currentUser) {
+        try {
+          const seenKey = `afribay_seen_chats_${myUid || myEmail}`;
+          const seenMap = JSON.parse(localStorage.getItem(seenKey) || "{}");
+          seenMap[activeThread.threadId] = Math.max(Number(seenMap[activeThread.threadId] || 0), Number(activeThread.updatedAtMs || Date.now()));
+          localStorage.setItem(seenKey, JSON.stringify(seenMap));
+          updateMessagesBadge();
+        } catch (_) {}
+      }
+
+      const msgs = (!isDraft && activeThread.messages && typeof activeThread.messages === "object")
+        ? Object.values(activeThread.messages).sort((a, b) => Number(a.createdAtMs || 0) - Number(b.createdAtMs || 0))
+        : [];
+
+      streamEl.innerHTML = msgs.length ? msgs.map(m => {
+        const isMine = (myUid && m.senderUid === myUid) || (myEmail && String(m.senderEmail || "").toLowerCase() === myEmail);
+        const timeStr = m.createdAtMs ? new Date(m.createdAtMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+        return `
+          <div class="chat-bubble ${isMine ? 'mine' : 'theirs'}">
+            <div>${escapeHTML(m.text || "")}</div>
+            <small>${escapeHTML(isMine ? "You" : (m.senderName || peer))}${timeStr ? ` · ${timeStr}` : ""}</small>
+          </div>
+        `;
+      }).join("") : '<div class="empty" style="padding:24px;border:0;font-size:12px;">Say hello! Start the conversation below — no WhatsApp needed.</div>';
+
+      streamEl.scrollTop = streamEl.scrollHeight;
+    }
+
+    function selectChatThread(threadId) {
+      activeChatThreadId = threadId;
+      renderMessagesModal();
+    }
+
+    async function submitInAppChatMessage(event) {
+      if (event && event.preventDefault) event.preventDefault();
+      if (!currentUser) {
+        openModal("signinModal");
+        return;
+      }
+      const input = document.getElementById("chatMessageInput");
+      const btn = document.getElementById("chatSendBtn");
+      const text = input ? input.value.trim() : "";
+      if (!text) return;
+
+      const existing = chatThreadsMap[activeChatThreadId];
+      const ctx = existing || draftChatContext;
+      if (!ctx) {
+        showToast("Open a listing and tap Message Seller first.");
+        return;
+      }
+
+      try {
+        if (btn) btn.disabled = true;
+        if (window.afriBayBackend?.sendInAppChatMessage) {
+          const res = await window.afriBayBackend.sendInAppChatMessage(activeChatThreadId, {
+            senderUid: currentUser.firebaseUid || currentUser.email,
+            senderEmail: currentUser.email || "",
+            senderName: currentUser.name || "AfriBay User",
+            recipientUid: ctx.recipientUid || ctx.sellerUid || "",
+            recipientEmail: ctx.recipientEmail || ctx.sellerEmail || "",
+            recipientName: ctx.recipientName || ctx.sellerName || ctx.shopName || "Seller",
+            shopId: ctx.shopId || "",
+            shopName: ctx.shopName || "",
+            productId: ctx.productId || "",
+            productTitle: ctx.productTitle || "",
+            orderId: ctx.orderId || "",
+            text
+          });
+          if (res?.thread) {
+            chatThreadsMap[res.thread.threadId] = res.thread;
+            activeChatThreadId = res.thread.threadId;
+            draftChatContext = null;
+          }
+        }
+        if (input) input.value = "";
+        renderMessagesModal();
+        showToast("✓ Message sent inside AfriBay");
+      } catch (err) {
+        showToast(err?.message || "Could not send message.");
+      } finally {
+        if (btn) btn.disabled = false;
       }
     }
 
@@ -2573,6 +3088,8 @@
         const shopAvatar = document.getElementById("shopAvatar"); if (shopAvatar) shopAvatar.textContent = signedIn ? initials(currentUser.name) : "AF";
         const shopWelcome = document.getElementById("shopWelcome"); if (shopWelcome) shopWelcome.textContent = signedIn ? (currentShop?.shopName || `Welcome, ${currentUser.name.split(" ")[0]}`) : "Welcome back";
         renderSellerDashboard();
+        syncNotificationPermissionUI();
+        updateMessagesBadge();
       } catch (err) {
         console.error("renderAuthUI error:", err);
       }
@@ -2585,6 +3102,9 @@
           openModal("signinModal");
           showToast("Sign in or create an account to open your shop");
           return;
+        }
+        if (typeof Notification !== "undefined" && Notification.permission === "default") {
+          requestAppNotificationPermission(true);
         }
         showPanel("shop");
         if (!currentShop) {
@@ -3120,22 +3640,18 @@
               const isCompleted = ord.escrowStatus === 'completed' || ord.deliveryStatus === 'delivered' || ord.payoutStatus === 'released';
               const badge = isCompleted
                 ? '<span class="escrow-badge escrow-completed">✓ Delivered</span>'
-                : (ord.paymentMethod === 'pay_on_delivery'
-                  ? '<span class="escrow-badge escrow-held">🚚 New Order · Pay on Delivery / Direct MoMo</span>'
-                  : '<span class="escrow-badge escrow-held">📦 New Order · Ready for Yango Delivery</span>');
+                : '<span class="escrow-badge escrow-held">📦 New Order · Ready for Yango Delivery</span>';
 
               const buyerPhoneRaw = ord.customerPhone || ord.customer?.phone || ord.paymentPhone || "";
-              const waDigits = String(buyerPhoneRaw).replace(/[^\d]/g, "");
-              const waNumber = waDigits ? (waDigits.startsWith("0") ? "260" + waDigits.slice(1) : waDigits) : "";
               const buyerMapLink = ord.courierMapsUrl || (ord.delivery_lat != null && ord.delivery_lng != null ? `https://www.google.com/maps?q=${ord.delivery_lat},${ord.delivery_lng}` : "");
 
               const action = isCompleted
                 ? `<span style="color:var(--green-deep);font-weight:700;font-size:11px;">✓ Marked Delivered</span>`
                 : `
                   <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+                    <button type="button" class="button ghost" style="font-size:11px;padding:6px 10px;" onclick="openChatWithOrderParty('${escapeHTML(ord.trackingId)}', 'buyer')">💬 Message Buyer</button>
                     <button type="button" class="button ghost" style="font-size:11px;padding:6px 10px;" onclick="copyYangoDeliveryDetails('${escapeHTML(ord.trackingId)}')">📋 Copy for Yango</button>
                     <a href="https://yango.com/en_zm/" target="_blank" rel="noopener noreferrer" class="button" style="font-size:11px;padding:6px 12px;background:#ef4444;color:white;text-decoration:none;">🚕 Book Yango ↗</a>
-                    ${waNumber ? `<a href="https://wa.me/${waNumber}" target="_blank" rel="noopener noreferrer" class="button ghost" style="font-size:11px;padding:6px 10px;text-decoration:none;">💬 WhatsApp</a>` : ""}
                     <button type="button" class="button" style="font-size:11px;padding:6px 12px;" onclick="markOrderDelivered('${escapeHTML(ord.trackingId)}')">✓ Mark Delivered</button>
                   </div>
                 `;
@@ -4065,10 +4581,9 @@
         }
 
         const phone = (product.contactPhone || currentShop?.contactPhone || "0760312951").replace(/[^\d+]/g, "");
-        const wa = document.getElementById("sellerWhatsApp");
-        if (wa) {
-          wa.href = phone ? `https://wa.me/${phone.replace(/\D/g, "")}` : "https://wa.me/260760312951";
-          wa.style.display = "inline-flex";
+        const msgBtn = document.getElementById("messageSellerBtn");
+        if (msgBtn) {
+          msgBtn.style.display = isProductOwnedByCurrentUser(product) ? "none" : "inline-flex";
         }
         const call = document.getElementById("sellerCall");
         if (call) {
@@ -4286,7 +4801,13 @@
         const countEl = document.getElementById("shopViewCount"); if (countEl) countEl.textContent = `${sellerProducts.length} listing${sellerProducts.length === 1 ? "" : "s"} from this seller`;
 
         const phone = (matchedShop?.contactPhone || matchedShop?.mtnPhone || matchedShop?.airtelPhone || product.contactPhone || "+260971234567").replace(/[^\d+]/g, "");
-        const wa = document.getElementById("shopViewWhatsApp"); if (wa) wa.href = `https://wa.me/${phone.replace(/\D/g, "")}`;
+        viewedShopContext = {
+          recipientUid: matchedShop?.ownerId || product.ownerId || matchedShop?.ownerEmail || product.ownerEmail || matchedShop?.id || product.shopId || "seller",
+          recipientEmail: matchedShop?.ownerEmail || product.ownerEmail || "",
+          recipientName: shopDisplayName,
+          shopId: matchedShop?.id || product.shopId || "",
+          shopName: shopDisplayName
+        };
         const call = document.getElementById("shopViewCall"); if (call) call.href = `tel:${phone}`;
 
         const grid = document.getElementById("shopViewGrid");
@@ -4408,13 +4929,17 @@
         console.error("buyNow error:", err);
       }
     }
-    const TRANSACTION_FEE_ZMW = 20;
+    function calculateTransactionFee(subtotal = 0) {
+      const calcSub = Number(subtotal || 0);
+      if (calcSub <= 0) return 0;
+      return calcSub > 300 ? 20 : 5;
+    }
     function calculateClientDeliveryAndTotal(zone = "lusaka_local", subtotal = 0) {
       const calcSub = Number(subtotal || 0);
       if (calcSub <= 0) {
         return { subtotal: 0, shippingFee: 0, transactionFee: 0, totalAmount: 0, zone: "lusaka_local", label: "Lusaka Local", isFree: false };
       }
-      const transactionFee = TRANSACTION_FEE_ZMW;
+      const transactionFee = calculateTransactionFee(calcSub);
       let cleanZone = String(zone || "lusaka_local").toLowerCase().trim();
       if (calcSub >= 500) {
         return {
@@ -4474,10 +4999,6 @@
         addrEl.value = [landmark, city].filter(Boolean).join(", ");
       }
 
-      const podPhone = document.getElementById("podBuyerPhone");
-      if (podPhone && phone) {
-        podPhone.value = phone;
-      }
       const payPhone = document.getElementById("paymentPhone");
       if (payPhone && phone && !payPhone.value) {
         payPhone.value = phone;
@@ -4678,17 +5199,11 @@
       const orders = Array.from(orderMap.values()).sort((a, b) => Number(b.createdAtMs || 0) - Number(a.createdAtMs || 0));
 
       list.innerHTML = orders.length ? orders.map(ord => {
-        const isPod = ord.paymentMethod === "pay_on_delivery";
         const isCompleted = ord.escrowStatus === "completed" || ord.payoutStatus === "released" || ord.deliveryStatus === "delivered";
 
-        let badgeHtml = '';
-        if (isCompleted) {
-          badgeHtml = '<span class="escrow-badge escrow-completed">✓ Delivered & Completed</span>';
-        } else if (isPod) {
-          badgeHtml = '<span class="escrow-badge escrow-held" style="background:#e0f2fe;color:#0369a1;border-color:#7dd3fc">🚕 Pay on Delivery · Yango</span>';
-        } else {
-          badgeHtml = '<span class="escrow-badge escrow-held">🚕 Processing · Yango Delivery</span>';
-        }
+        const badgeHtml = isCompleted
+          ? '<span class="escrow-badge escrow-completed">✓ Delivered & Completed</span>'
+          : '<span class="escrow-badge escrow-held">🚕 Processing · Yango Delivery</span>';
 
         const feeNote = ord.transactionFee != null ? ` · Incl. ${money(ord.transactionFee)} platform fee` : '';
 
@@ -4705,15 +5220,13 @@
               </div>
             </div>
             <p style="font-size:12px;color:var(--muted);margin:0 0 6px;">Delivery Destination: ${escapeHTML(ord.deliveryAddress || 'Lusaka, Zambia')}</p>
-            ${ord.vendorDetails ? `
-              <div style="font-size:11px;background:#f0fdf4;border:1px dashed #86efac;border-radius:6px;padding:6px 8px;margin:6px 0;color:#166534">
-                <strong>Seller Line:</strong> MTN: ${escapeHTML(ord.vendorDetails.mtnPhone || '0760312951')} · Airtel: ${escapeHTML(ord.vendorDetails.airtelPhone || '0778085670')}
-              </div>
-            ` : ''}
             ${!isCompleted ? `
               <div style="margin:8px 0;padding:8px 10px;border-radius:8px;background:var(--surface-muted);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-                <span style="font-size:11.5px;color:var(--muted);">Seller dispatches your parcel via <strong>Yango Delivery</strong>.</span>
-                <button type="button" class="button" style="padding:5px 12px;font-size:11px;" onclick="markOrderDelivered('${escapeHTML(ord.trackingId)}')">✓ Confirm Received</button>
+                <span style="font-size:11.5px;color:var(--muted);">Seller dispatches via <strong>Yango Delivery</strong>.</span>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="button ghost" style="padding:5px 10px;font-size:11px;" onclick="closeModal('ordersModal');openChatWithOrderParty('${escapeHTML(ord.trackingId)}', 'seller')">💬 Message Seller</button>
+                  <button type="button" class="button" style="padding:5px 12px;font-size:11px;" onclick="markOrderDelivered('${escapeHTML(ord.trackingId)}')">✓ Confirm Received</button>
+                </div>
               </div>
               <div style="margin-top:8px;padding-top:6px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
                 <span style="font-size:11px;color:var(--muted)">
@@ -4920,24 +5433,6 @@
           }
         }
 
-        // Populate vendor payout details from cart items
-        const firstItem = cart.length ? findProduct(cart[0].id) : null;
-        const vendorPref = firstItem?.payoutPreference === 'cash' ? 'Cash Collection' : 'Send Money (Mobile Money)';
-        const vendorMtn = firstItem?.mtnPhone || currentShop?.mtnPhone || "0760312951";
-        const vendorAirtel = firstItem?.airtelPhone || currentShop?.airtelPhone || "0778085670";
-
-        const prefEl = document.getElementById("podVendorPref");
-        const mtnEl = document.getElementById("podVendorMtn");
-        const airtelEl = document.getElementById("podVendorAirtel");
-        if (prefEl) prefEl.textContent = vendorPref;
-        if (mtnEl) mtnEl.textContent = vendorMtn;
-        if (airtelEl) airtelEl.textContent = vendorAirtel;
-
-        const buyerPhoneEl = document.getElementById("podBuyerPhone");
-        if (buyerPhoneEl && !buyerPhoneEl.value && currentUser.phone) {
-          buyerPhoneEl.value = currentUser.phone;
-        }
-
         // Prepopulate courier fields
         const cityEl = document.getElementById("deliveryCity");
         if (cityEl && !cityEl.value) cityEl.value = "Lusaka";
@@ -4949,8 +5444,8 @@
         syncCourierAddressFields();
         updateCart();
 
-        const podBtn = document.querySelector('#checkoutModal .pay-option[data-payment="pod"]');
-        if (podBtn) selectPay(podBtn);
+        const mmBtn = document.querySelector('#checkoutModal .pay-option[data-payment="mobile_money"]');
+        if (mmBtn) selectPay(mmBtn);
 
         openModal("checkoutModal");
       } catch (err) {
@@ -4971,11 +5466,9 @@
         if (!button || !button.parentElement) return;
         button.parentElement.querySelectorAll(".pay-option").forEach(el => el.classList.remove("selected"));
         button.classList.add("selected");
-        const podFields = document.getElementById("podFields");
         const mmFields = document.getElementById("mobileMoneyFields");
         const cardFields = document.getElementById("cardFields");
         const paymentType = button.dataset.payment;
-        if (podFields) podFields.style.display = paymentType === "pod" ? "block" : "none";
         if (mmFields) mmFields.style.display = paymentType === "mobile_money" ? "block" : "none";
         if (cardFields) cardFields.style.display = paymentType === "card" ? "block" : "none";
       } catch (err) {
@@ -4996,19 +5489,12 @@
         if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Processing order..."; }
         setAuthError("checkoutError", "");
         const selectedPayment = document.querySelector("#checkoutModal .pay-option.selected")?.dataset.payment || "mobile_money";
-        const isPod = selectedPayment === "pod";
 
-        const podPhone = document.getElementById("podBuyerPhone")?.value?.trim() || "";
         const payPhone = document.getElementById("paymentPhone")?.value?.trim() || "";
-        const buyerContactPhone = podPhone || payPhone || currentUser.phone || "";
+        const buyerContactPhone = payPhone || document.getElementById("deliveryPhone")?.value?.trim() || currentUser.phone || "";
 
-        if (isPod && !buyerContactPhone) {
-          setAuthError("checkoutError", "Please provide your contact phone number for the courier and vendor.");
-          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = `Place Order · ${document.getElementById("checkoutTotal")?.textContent || "ZMW 0.00"}`; }
-          return;
-        }
         if (selectedPayment === "mobile_money" && !payPhone) {
-          setAuthError("checkoutError", "Enter your mobile money number to receive the payment prompt.");
+          setAuthError("checkoutError", "Enter your mobile money number to receive the USSD payment prompt.");
           if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = `Place Order · ${document.getElementById("checkoutTotal")?.textContent || "ZMW 0.00"}`; }
           return;
         }
@@ -5076,7 +5562,7 @@
           deliveryAddress = `Map Location: ${mapLinkVal}`;
         }
 
-        const rawCustomerPhone = deliveryPhone || (isPod ? buyerContactPhone : (payPhone || buyerContactPhone));
+        const rawCustomerPhone = deliveryPhone || payPhone || buyerContactPhone;
         let cleanPhone = rawCustomerPhone.replace(/[^\d]/g, "");
         if (cleanPhone.startsWith("0")) {
           cleanPhone = "260" + cleanPhone.substring(1);
@@ -5158,12 +5644,12 @@
             totalAmount: totalZMW,
             totalZMW,
             vendorPayoutZMW: subtotal,
-            paymentMethod: isPod ? "pay_on_delivery" : (selectedPayment === "mobile_money" ? `mobile_money_${selectedMomoNetwork}` : "card"),
+            paymentMethod: selectedPayment === "mobile_money" ? `mobile_money_${selectedMomoNetwork}` : "card",
             paymentPhone: cleanPhone || deliveryPhone || buyerContactPhone,
-            paymentStatus: isPod ? "pay_on_delivery" : "escrow_held",
-            escrowStatus: isPod ? "pay_on_delivery" : "escrow_held",
+            paymentStatus: "escrow_held",
+            escrowStatus: "escrow_held",
             deliveryStatus: "processing",
-            payoutStatus: isPod ? "pay_on_delivery" : "held_in_escrow",
+            payoutStatus: "held_in_escrow",
             vendorDetails: {
               shopName: vendorName,
               mtnPhone: vendorMtn,
@@ -5229,31 +5715,15 @@
           } catch (_) {}
           renderSellerDashboard();
           closeModal("checkoutModal");
+          lastReceiptOrder = order;
 
           const recTrack = document.getElementById("receiptTracking"); if (recTrack) recTrack.textContent = trackingId;
           const recAmt = document.getElementById("receiptAmount"); if (recAmt) recAmt.textContent = money(totalZMW);
           const recPin = document.getElementById("receiptPin"); if (recPin) recPin.textContent = deliveryPin;
           const recBadge = document.getElementById("receiptEscrowBadge");
           const recEyebrow = document.getElementById("receiptEyebrow");
-          const recPod = document.getElementById("receiptPodInfo");
-          const recVName = document.getElementById("receiptVendorName");
-          const recVMtn = document.getElementById("receiptVendorMtn");
-          const recVAirtel = document.getElementById("receiptVendorAirtel");
-          const recVPref = document.getElementById("receiptVendorPref");
-
-          if (isPod) {
-            if (recBadge) { recBadge.className = "escrow-badge escrow-held"; recBadge.textContent = "🚚 Pay on Delivery · Confirmed"; }
-            if (recEyebrow) recEyebrow.textContent = "Order Placed · Pay on Delivery";
-            if (recPod) recPod.style.display = "block";
-            if (recVName) recVName.textContent = vendorName;
-            if (recVMtn) recVMtn.textContent = vendorMtn;
-            if (recVAirtel) recVAirtel.textContent = vendorAirtel;
-            if (recVPref) recVPref.textContent = vendorPref;
-          } else {
-            if (recBadge) { recBadge.className = "escrow-badge escrow-held"; recBadge.textContent = "🛡️ Escrow Held / Processing"; }
-            if (recEyebrow) recEyebrow.textContent = "Escrow Payment Secured";
-            if (recPod) recPod.style.display = "none";
-          }
+          if (recBadge) { recBadge.className = "escrow-badge escrow-held"; recBadge.textContent = "🛡️ Escrow Held / Processing"; }
+          if (recEyebrow) recEyebrow.textContent = "Escrow Payment Secured";
 
           const recGps = document.getElementById("receiptGpsInfo");
           const recMaps = document.getElementById("receiptMapsLink");
@@ -5264,14 +5734,6 @@
             } else {
               recGps.style.display = "none";
             }
-          }
-
-          const waLink = document.getElementById("receiptWhatsAppNotify");
-          if (waLink) {
-            const digits = String(vendorContact).replace(/[^\d]/g, "");
-            const waNumber = digits ? (digits.startsWith("0") ? "260" + digits.slice(1) : digits) : "260760312951";
-            const msg = encodeURIComponent(`Hi ${vendorName}! I just placed order ${trackingId} for ZMW ${totalZMW.toFixed(2)} (${order.deliveryZoneLabel || 'Delivery'}). Drop-off PIN: ${deliveryPin}. Destination: ${order.landmarkAddress || order.deliveryAddress}, ${order.city || 'Lusaka'}. Contact phone: ${cleanPhone || buyerContactPhone}.`);
-            waLink.href = `https://wa.me/${waNumber}?text=${msg}`;
           }
 
           openModal("receiptModal");
@@ -5328,14 +5790,7 @@
           console.warn("[AfriBay Checkout] Server initiate note:", initErr.message);
         }
 
-        // 2. Direct Pay on Delivery / Direct MoMo
-        if (isPod) {
-          const ok = await finalizeOrder({ gateway: "pay_on_delivery", status: "confirmed" });
-          if (ok) showToast("🎉 Order sent live to seller! View receipt & PIN.");
-          return;
-        }
-
-        // 3. Mobile Money USSD STK Push (Server Bila endpoint -> Direct Bila -> PawaPay fallback)
+        // 2. Mobile Money USSD STK Push (Server Bila endpoint -> PawaPay fallback)
         if (selectedPayment === "mobile_money") {
           let momoFailReason = "";
 
@@ -5398,14 +5853,14 @@
             }
           }
 
-          // Honest feedback instead of faking a USSD prompt: browser-only GitHub Pages cannot invoke Bila collections without the server x-api-key
+          // Honest feedback when Bila secret key / backend server is not yet configured
           if (submitBtn) {
             submitBtn.disabled = false;
             submitBtn.textContent = `Place Order · ${document.getElementById("checkoutTotal")?.textContent || "ZMW 0.00"}`;
           }
           setAuthError(
             "checkoutError",
-            `Live Mobile Money USSD prompt could not be sent${momoFailReason ? ` (${momoFailReason})` : " because direct browser calls require the payment server + Bila Secret Key"}. Please choose "Pay on Delivery / Direct MoMo" above to complete your order directly with the seller.`
+            `Mobile Money USSD requires your backend server (server/app.js) with BILA_SECRET_KEY configured in .env.local or your server host environment variables${momoFailReason ? ` (${momoFailReason})` : ""}. You can also pay by Card.`
           );
           return;
         }
@@ -5552,6 +6007,17 @@
     window.resetStoreAndListings      = resetStoreAndListings;
     window.dismissSellerOrderAlert    = dismissSellerOrderAlert;
     window.openSellerIncomingOrders   = openSellerIncomingOrders;
+    window.requestAppNotificationPermission = requestAppNotificationPermission;
+    window.dismissNotifPermissionBanner = dismissNotifPermissionBanner;
+    window.openMessagesModal          = openMessagesModal;
+    window.selectChatThread           = selectChatThread;
+    window.submitInAppChatMessage     = submitInAppChatMessage;
+    window.openChatWithCurrentProductSeller = openChatWithCurrentProductSeller;
+    window.openChatWithViewedShop     = openChatWithViewedShop;
+    window.openChatWithOrderParty     = openChatWithOrderParty;
+    window.openChatForLatestSellerOrder = openChatForLatestSellerOrder;
+    window.openChatFromReceipt        = openChatFromReceipt;
+    window.calculateTransactionFee    = calculateTransactionFee;
 
     function checkOrderSubmittedBanner() {
       try {
@@ -5567,15 +6033,10 @@
                 const trackEl = document.getElementById("confirmTrackingId");
                 const pinEl = document.getElementById("confirmDeliveryPin");
                 const totEl = document.getElementById("confirmTotal");
-                const waBtn = document.getElementById("confirmWhatsAppBtn");
                 if (detailsBox) detailsBox.style.display = "block";
                 if (trackEl) trackEl.textContent = lastOrder.trackingId;
                 if (pinEl) pinEl.textContent = lastOrder.deliveryPin || "Included in confirmation email";
                 if (totEl) totEl.textContent = `ZMW ${Number(lastOrder.totalAmount || lastOrder.totalZMW || 0).toFixed(2)}`;
-                if (waBtn) {
-                  const msg = encodeURIComponent(`Hi AfriBay! I just submitted order ${lastOrder.trackingId} for ZMW ${Number(lastOrder.totalAmount || lastOrder.totalZMW || 0).toFixed(2)}. Drop-off destination: ${lastOrder.landmarkAddress || lastOrder.city || 'Lusaka'}.`);
-                  waBtn.href = `https://wa.me/260760312951?text=${msg}`;
-                }
               }
             } catch (_) {}
             banner.scrollIntoView({ behavior: "smooth", block: "start" });

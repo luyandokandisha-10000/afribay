@@ -809,7 +809,81 @@ export async function submitProductRating(productId, uid, { rating, comment = ""
   return record;
 }
 
-export function subscribeToMarketplaceRealtime({ onProducts, onShops, onOrders, onRatings } = {}) {
+export async function loadAllChatThreads() {
+  if (!RTDB_URL) return {};
+  const token = await getIdTokenSafe();
+  const data = await rtdbRequest("chatThreads", "GET", null, token);
+  return (data && typeof data === "object") ? data : {};
+}
+
+export async function sendInAppChatMessage(threadId, {
+  senderUid = "",
+  senderEmail = "",
+  senderName = "",
+  recipientUid = "",
+  recipientEmail = "",
+  recipientName = "",
+  shopId = "",
+  shopName = "",
+  productId = "",
+  productTitle = "",
+  orderId = "",
+  text = ""
+} = {}) {
+  const cleanText = String(text || "").trim();
+  if (!cleanText) throw new Error("Message cannot be empty.");
+  if (!threadId || !senderUid) throw new Error("Sign in to send an in-app message.");
+
+  const safeThreadId = sanitizeRtdbKey(threadId);
+  const nowMs = Date.now();
+  const nowIso = new Date(nowMs).toISOString();
+  const msgId = `msg_${nowMs}_${Math.random().toString(36).slice(2, 7)}`;
+  const token = await getIdTokenSafe();
+
+  const existing = RTDB_URL ? await rtdbRequest(`chatThreads/${safeThreadId}`, "GET", null, token).catch(() => null) : null;
+  const msgRecord = {
+    id: msgId,
+    senderUid: String(senderUid),
+    senderEmail: String(senderEmail || "").trim().toLowerCase(),
+    senderName: String(senderName || "AfriBay User").trim(),
+    text: cleanText.slice(0, 1000),
+    createdAtMs: nowMs,
+    createdAt: nowIso
+  };
+
+  const prevMessages = (existing && existing.messages && typeof existing.messages === "object") ? existing.messages : {};
+  const nextThread = {
+    threadId: safeThreadId,
+    buyerUid: existing?.buyerUid || String(senderUid),
+    buyerEmail: existing?.buyerEmail || String(senderEmail || "").trim().toLowerCase(),
+    buyerName: existing?.buyerName || String(senderName || "Shopper").trim(),
+    sellerUid: existing?.sellerUid || String(recipientUid || ""),
+    sellerEmail: existing?.sellerEmail || String(recipientEmail || "").trim().toLowerCase(),
+    sellerName: existing?.sellerName || String(recipientName || shopName || "Seller").trim(),
+    shopId: existing?.shopId || String(shopId || ""),
+    shopName: existing?.shopName || String(shopName || ""),
+    productId: String(productId || existing?.productId || ""),
+    productTitle: String(productTitle || existing?.productTitle || ""),
+    orderId: String(orderId || existing?.orderId || ""),
+    lastMessage: cleanText.slice(0, 180),
+    lastSenderUid: String(senderUid),
+    lastSenderEmail: String(senderEmail || "").trim().toLowerCase(),
+    lastSenderName: String(senderName || "AfriBay User").trim(),
+    updatedAtMs: nowMs,
+    updatedAt: nowIso,
+    messages: {
+      ...prevMessages,
+      [msgId]: msgRecord
+    }
+  };
+
+  if (RTDB_URL) {
+    await rtdbRequest(`chatThreads/${safeThreadId}`, "PUT", nextThread, token);
+  }
+  return { thread: nextThread, message: msgRecord };
+}
+
+export function subscribeToMarketplaceRealtime({ onProducts, onShops, onOrders, onRatings, onChatThreads } = {}) {
   if (!rtdb) return () => {};
   const unsubs = [];
   const demoShops = ["Lusaka Motors", "Mimi's Closet", "SmartHub Zambia", "Second Lap", "Home Tech ZA", "Naya Collective"];
@@ -878,6 +952,16 @@ export function subscribeToMarketplaceRealtime({ onProducts, onShops, onOrders, 
       console.warn("[RTDB ratings stream notice]:", err?.message || err);
     });
     unsubs.push(unsubRat);
+  }
+
+  if (typeof onChatThreads === "function") {
+    const unsubChat = onValue(dbRef(rtdb, "chatThreads"), (snap) => {
+      const val = snap.val();
+      onChatThreads((val && typeof val === "object") ? val : {});
+    }, (err) => {
+      console.warn("[RTDB chatThreads stream notice]:", err?.message || err);
+    });
+    unsubs.push(unsubChat);
   }
 
   return () => {

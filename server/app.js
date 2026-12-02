@@ -169,7 +169,7 @@ export function calculateDeliveryAndTotal({ items = [], deliveryZone = 'lusaka_l
     zoneLabel = 'Lusaka Local Delivery (Same-Day Moto/Courier) — K45';
   }
 
-  const transactionFee = calcSubtotal > 0 ? 20 : 0;
+  const transactionFee = calcSubtotal > 300 ? 20 : (calcSubtotal > 0 ? 5 : 0);
 
   // Gracefully handle legacy tests/requests that passed an explicit amount without deliveryZone
   if (!deliveryZone && requestedAmount != null && Number(requestedAmount) > 0) {
