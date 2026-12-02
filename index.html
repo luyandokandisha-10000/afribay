@@ -90,11 +90,16 @@
     body {
       margin: 0;
       color: var(--ink);
-      background: var(--paper);
+      background: radial-gradient(circle at top right, rgba(28, 107, 77, 0.055), transparent 42%), var(--paper);
       font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       -webkit-font-smoothing: antialiased;
       line-height: 1.45;
     }
+    body.dark {
+      background: radial-gradient(circle at top right, rgba(52, 211, 153, 0.06), transparent 45%), var(--paper);
+    }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; display: inline-block; animation: pulseDot 1.8s infinite; margin-right: 5px; }
     h1, h2, h3, .brand { font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif; }
     .rating-pill { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 800; color: #b45309; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 2px 7px; }
     .star-picker { display: inline-flex; gap: 4px; align-items: center; }
@@ -183,13 +188,15 @@
     .promo strong { font-size: 20px; letter-spacing: -.04em; }
     .promo p { margin: 7px 0 0; color: #c7d8cf; font-size: 13px; }
     .promo .button { position: relative; z-index: 2; }
-    .button { border: 0; border-radius: 12px; padding: 12px 17px; font-weight: 800; background: var(--green); color: white; }
+    .button { border: 0; border-radius: 12px; padding: 12px 17px; font-weight: 800; background: var(--green); color: white; transition: transform .12s ease, opacity .15s ease, box-shadow .15s ease; }
+    .button:hover:not(:disabled) { opacity: .94; transform: translateY(-1px); }
+    .button:active:not(:disabled) { transform: translateY(0); }
     .button.light { color: var(--green-deep); background: white; }
     .button.ghost { background: var(--green-soft); color: var(--green-deep); }
     .button.orange { background: var(--orange); }
     .product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 17px; }
-    .product-card { border: 1px solid var(--line); background: var(--card); border-radius: 18px; overflow: hidden; transition: transform .18s, box-shadow .18s; display: flex; flex-direction: column; }
-    .product-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+    .product-card { border: 1px solid var(--line); background: var(--card); border-radius: 18px; overflow: hidden; transition: transform .18s, box-shadow .18s, border-color .18s; display: flex; flex-direction: column; }
+    .product-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: #b7d7c3; }
     .product-image { height: 215px; margin: 8px; border-radius: 13px; display: grid; place-items: center; font-size: 75px; position: relative; overflow: hidden; }
     .product-image.t1 { background: linear-gradient(135deg, #f3d7c2, #bacfe1); }
     .product-image.t2 { background: linear-gradient(135deg, #cadcbf, #f0c37d); }
@@ -500,56 +507,22 @@
                 <p>Live listings from shops across Zambia</p>
               </div>
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                <span id="liveSyncIndicator" style="font-size:11px;font-weight:800;color:#15803d;background:#ecfdf5;border:1px solid #86efac;padding:5px 10px;border-radius:999px;">🟢 Live Auto-Sync</span>
-                <button class="link-btn" onclick="clearSearch();document.getElementById('products').scrollIntoView({behavior:'smooth'})">See all →</button>
+                <span id="liveSyncIndicator" style="font-size:11px;font-weight:800;color:#15803d;background:#ecfdf5;border:1px solid #86efac;padding:5px 11px;border-radius:999px;display:inline-flex;align-items:center;"><span class="live-dot"></span>Live Store</span>
+                <button class="link-btn" onclick="clearSearch();document.getElementById('products').scrollIntoView({behavior:'smooth'})">Reset filters</button>
               </div>
             </div>
             <div id="productGrid" class="product-grid"></div>
           </div>
 
-          <!-- Official Social Communities & Founder Links -->
-          <div class="auth-card" style="margin-top:32px;background:linear-gradient(135deg, #f9fafb, #f3f6f4);border:1px solid #d1ded6;padding:20px;">
-            <div class="eyebrow" style="color:var(--green-deep);font-weight:800;">Official AfriBay & NexGen Communities</div>
-            <h3 style="margin:4px 0 8px;font-size:18px;">Connect with Us on Social Media</h3>
-            <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 16px;">
-              Join our active community of Zambian thrifters, shoppers, and tech creators. Get the latest arrivals, special announcements, and direct store support.
-            </p>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:10px;">
-              <a href="https://www.facebook.com/groups/4159169450883484" target="_blank" rel="noopener" class="button ghost" style="display:flex;align-items:center;gap:10px;text-align:left;padding:10px 14px;background:white;border-radius:10px;text-decoration:none;">
-                <span style="font-size:20px;">👥</span>
-                <div>
-                  <strong style="display:block;font-size:13px;color:var(--text);">Facebook Group</strong>
-                  <small style="color:var(--muted);font-size:11px;">Join AfriBay Community</small>
-                </div>
-              </a>
-              <a href="https://www.facebook.com/profile.php?id=61575486501290" target="_blank" rel="noopener" class="button ghost" style="display:flex;align-items:center;gap:10px;text-align:left;padding:10px 14px;background:white;border-radius:10px;text-decoration:none;">
-                <span style="font-size:20px;">📘</span>
-                <div>
-                  <strong style="display:block;font-size:13px;color:var(--text);">Nexen Facebook</strong>
-                  <small style="color:var(--muted);font-size:11px;">Official Profile</small>
-                </div>
-              </a>
-              <a href="https://www.instagram.com/real_nextgen_founder/" target="_blank" rel="noopener" class="button ghost" style="display:flex;align-items:center;gap:10px;text-align:left;padding:10px 14px;background:white;border-radius:10px;text-decoration:none;">
-                <span style="font-size:20px;">📸</span>
-                <div>
-                  <strong style="display:block;font-size:13px;color:var(--text);">Instagram</strong>
-                  <small style="color:var(--muted);font-size:11px;">@real_nextgen_founder</small>
-                </div>
-              </a>
-              <a href="https://www.linkedin.com/in/nexgen-founder-18518240a/" target="_blank" rel="noopener" class="button ghost" style="display:flex;align-items:center;gap:10px;text-align:left;padding:10px 14px;background:white;border-radius:10px;text-decoration:none;">
-                <span style="font-size:20px;">💼</span>
-                <div>
-                  <strong style="display:block;font-size:13px;color:var(--text);">LinkedIn</strong>
-                  <small style="color:var(--muted);font-size:11px;">NexGen Founder</small>
-                </div>
-              </a>
-              <a href="https://www.reddit.com/user/next-gen-founder/?persist-lb-on-conversion=true&screen_view_count=1&ext-referrer=SEO" target="_blank" rel="noopener" class="button ghost" style="display:flex;align-items:center;gap:10px;text-align:left;padding:10px 14px;background:white;border-radius:10px;text-decoration:none;">
-                <span style="font-size:20px;">🤖</span>
-                <div>
-                  <strong style="display:block;font-size:13px;color:var(--text);">Reddit Community</strong>
-                  <small style="color:var(--muted);font-size:11px;">u/next-gen-founder</small>
-                </div>
-              </a>
+          <!-- Compact Official Community Links -->
+          <div style="margin-top:26px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+            <span style="font-size:12px;font-weight:800;color:var(--muted);">Community &amp; Updates:</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a href="https://www.facebook.com/groups/4159169450883484" target="_blank" rel="noopener" class="button ghost" style="padding:6px 12px;font-size:11.5px;text-decoration:none;border-radius:999px;">👥 Facebook Group</a>
+              <a href="https://www.facebook.com/profile.php?id=61575486501290" target="_blank" rel="noopener" class="button ghost" style="padding:6px 12px;font-size:11.5px;text-decoration:none;border-radius:999px;">📘 Facebook Page</a>
+              <a href="https://www.instagram.com/real_nextgen_founder/" target="_blank" rel="noopener" class="button ghost" style="padding:6px 12px;font-size:11.5px;text-decoration:none;border-radius:999px;">📸 Instagram</a>
+              <a href="https://www.linkedin.com/in/nexgen-founder-18518240a/" target="_blank" rel="noopener" class="button ghost" style="padding:6px 12px;font-size:11.5px;text-decoration:none;border-radius:999px;">💼 LinkedIn</a>
+              <a href="https://www.reddit.com/user/next-gen-founder/?persist-lb-on-conversion=true&screen_view_count=1&ext-referrer=SEO" target="_blank" rel="noopener" class="button ghost" style="padding:6px 12px;font-size:11.5px;text-decoration:none;border-radius:999px;">🤖 Reddit</a>
             </div>
           </div>
         </div>
@@ -751,13 +724,13 @@
               <div class="auth-card" style="padding:18px;border-top:4px solid #3b82f6;">
                 <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
                   <span style="width:32px;height:32px;border-radius:50%;background:#3b82f6;color:white;display:grid;place-items:center;font-weight:900;font-size:14px;">3</span>
-                  <h3 style="margin:0;font-size:16px;">Pay &amp; Message Seller in App</h3>
+                  <h3 style="margin:0;font-size:16px;">Save Your Random Delivery PIN</h3>
                 </div>
                 <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 10px;">
-                  Pay via <strong>Mobile Money</strong> or <strong>Card</strong>, get your Tracking ID, and chat with the seller right inside AfriBay Messages.
+                  Pay cashlessly via <strong>Mobile Money</strong> or <strong>Card</strong> (<strong>no physical cash allowed</strong>). You receive a randomly generated 6-digit PIN — save it!
                 </p>
                 <div style="font-size:12px;background:#eff6ff;padding:10px;border-radius:8px;border:1px solid #bfdbfe;">
-                  👉 <strong>Instant Alert:</strong> The seller receives a notification immediately and dispatches your package via <strong>Yango Delivery</strong>.
+                  🔐 <strong>Escrow Protection:</strong> Give your saved PIN to the deliverer only when your parcel arrives in hand.
                 </div>
               </div>
 
@@ -817,13 +790,13 @@
               <div class="auth-card" style="padding:18px;border-top:4px solid #2563eb;">
                 <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
                   <span style="width:32px;height:32px;border-radius:50%;background:#2563eb;color:white;display:grid;place-items:center;font-weight:900;font-size:14px;">3</span>
-                  <h3 style="margin:0;font-size:16px;">Book Yango Delivery Directly</h3>
+                  <h3 style="margin:0;font-size:16px;">Book Yango &amp; Enter Delivery PIN</h3>
                 </div>
                 <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 10px;">
-                  When an order arrives in <strong>Your Shop → Orders &amp; Yango Delivery</strong>, copy the buyer's address/GPS pin and tap <strong>"🚕 Book Yango Delivery"</strong> to arrange pickup straight to the buyer.
+                  When an order notification arrives, dispatch via <strong>Yango Delivery</strong>. On arrival, ask the buyer for their <strong>6-digit PIN</strong> and type it in to unlock your money (<strong>no cash allowed</strong>).
                 </p>
                 <div style="font-size:12px;background:#eff6ff;padding:10px;border-radius:8px;border:1px solid #bfdbfe;">
-                  🚕 <strong>Direct Contact:</strong> Use in-app <strong>AfriBay Messages</strong> or call directly from the order card to confirm drop-off timing with the buyer.
+                  🔓 <strong>PIN Release:</strong> Funds stay safely held in escrow until the exact 6-digit PIN is entered.
                 </div>
               </div>
 
@@ -932,18 +905,19 @@
         <div class="form-row">
           <label for="shopMtnPhone">MTN Mobile Money Number *</label>
           <input id="shopMtnPhone" type="tel" placeholder="e.g. 0760000000 or 0960000000" required />
-          <small style="color:var(--muted);font-size:11px">Required for buyer pay-on-delivery mobile money payouts</small>
+          <small style="color:var(--muted);font-size:11px">Required for cashless escrow payouts (no physical cash allowed)</small>
         </div>
         <div class="form-row">
           <label for="shopAirtelPhone">Airtel Mobile Money Number *</label>
           <input id="shopAirtelPhone" type="tel" placeholder="e.g. 0770000000 or 0970000000" required />
-          <small style="color:var(--muted);font-size:11px">Required for buyer pay-on-delivery mobile money payouts</small>
+          <small style="color:var(--muted);font-size:11px">Required for cashless escrow payouts (no physical cash allowed)</small>
         </div>
         <div class="form-row">
-          <label for="shopPayoutPreference">Vendor Payout Preference *</label>
+          <label for="shopPayoutPreference">Cashless Escrow Payout Channel *</label>
           <select id="shopPayoutPreference">
-            <option value="mobile_money">Send Money (Mobile Money)</option>
-            <option value="cash_collection">Cash on Delivery</option>
+            <option value="mobile_money">MTN / Airtel Mobile Money (Escrow)</option>
+            <option value="mobile_money_mtn">MTN MoMo Primary</option>
+            <option value="mobile_money_airtel">Airtel Money Primary</option>
           </select>
         </div>
         <div class="form-row"><label for="shopPhone">Alternative contact phone (optional)</label><input id="shopPhone" type="tel" placeholder="+260 97... or 096..." /></div>
@@ -1250,15 +1224,15 @@
       <!-- 4. Pin/Written Address Toggle (Backwards Compatible) -->
       <div class="form-row" style="margin-bottom:14px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><label style="margin:0;font-weight:700;">Drop-off Location Pin / Details</label><span style="font-size:11px;color:var(--muted)">Option: Map Pin or Address</span></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;"><button type="button" id="deliveryTabGps" class="button ghost selected" onclick="toggleDeliveryMode('gps')" style="font-size:11px;padding:7px 4px;font-weight:800;border:2px solid var(--green);">📍 Google Maps Pin</button><button type="button" id="deliveryTabAddress" class="button ghost" onclick="toggleDeliveryMode('address')" style="font-size:11px;padding:7px 4px;font-weight:800;border:1px solid var(--border);">✍️ Written Address</button></div><div id="deliveryGpsSection" style="padding:10px;background:#f4f9f5;border-radius:8px;border:1px dashed var(--green);"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><button type="button" class="button" onclick="captureDeliveryLocation()" style="font-size:11px;padding:6px 12px;background:var(--green);color:white;font-weight:700;">📍 Pin Live GPS Location</button><button type="button" class="button ghost" onclick="toggleManualGpsInput()" style="font-size:11px;padding:6px 8px;font-weight:600;">Manual Lat/Lng</button><span id="deliveryGpsLabel" style="font-size:11px;color:var(--muted)">Pin live location for courier navigation</span></div><input id="deliveryMapLink" placeholder="Or paste Google Maps link / coordinates (e.g. -15.3875, 28.3228)" oninput="syncManualMapLink()" style="margin-top:8px;width:100%;font-size:12px;padding:7px 10px;" /><div id="manualGpsFields" style="display:none;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);"><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><input id="manualLat" type="number" step="any" placeholder="Latitude (e.g. -15.3875)" oninput="syncManualCoordinates()" /><input id="manualLng" type="number" step="any" placeholder="Longitude (e.g. 28.3228)" oninput="syncManualCoordinates()" /></div><small style="color:var(--muted);font-size:10px;display:block;margin-top:4px;">Tip: Copy & paste coordinates directly from Google Maps if browser GPS permission is disabled.</small></div><small style="display:block;color:var(--muted);margin-top:6px;font-size:11px;">The courier will navigate directly to your drop-off coordinates on Google Maps.</small></div><div id="deliveryAddressSection" style="display:none;margin-top:6px;"><input id="deliveryAddress" placeholder="Street, area, city (e.g. Plot 42, Woodlands, Lusaka)" /><small style="display:block;color:var(--muted);margin-top:4px;font-size:11px;">Include nearby landmarks or gate color for easy finding.</small></div><input type="hidden" id="deliveryLat" /><input type="hidden" id="deliveryLng" /></div><div class="form-row"><label>Payment method</label><div class="pay-options" style="grid-template-columns:1fr 1fr;"><button type="button" class="pay-option selected" data-payment="mobile_money" onclick="selectPay(this)">📱 Mobile Money<br />MTN · Airtel · Zamtel</button><button type="button" class="pay-option" data-payment="card" onclick="selectPay(this)">💳 Card<br />Visa · Mastercard</button></div></div><div id="mobileMoneyFields" class="form-row" style="display:block"><label>Mobile Money Provider</label><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;"><button type="button" class="button ghost selected" data-provider="mtn" onclick="selectMomoProvider(this)" style="padding:6px 2px;font-size:11px;font-weight:800;border:2px solid var(--green)">MTN MoMo</button><button type="button" class="button ghost" data-provider="airtel" onclick="selectMomoProvider(this)" style="padding:6px 2px;font-size:11px;font-weight:800;border:1px solid var(--border)">Airtel Money</button><button type="button" class="button ghost" data-provider="zamtel" onclick="selectMomoProvider(this)" style="padding:6px 2px;font-size:11px;font-weight:800;border:1px solid var(--border)">Zamtel</button></div><label for="paymentPhone">Zambian Mobile Money number</label><input id="paymentPhone" type="tel" placeholder="+260 97... or 096..." /><small style="display:block;color:var(--muted);margin-top:5px;font-size:11px;">Instant USSD prompt will be sent to your phone for PIN authorization.</small></div><div id="cardFields" class="form-row" style="display:none"><div style="padding:10px;background:var(--green-soft);border-radius:8px;font-size:12px;color:var(--green-deep)">🔒 Secure Zambian &amp; International Card processing powered by Flutterwave.</div></div><div id="checkoutError" class="auth-error"></div><div class="modal-foot"><button type="submit" class="button" id="checkoutSubmitBtn">Place Order · <span id="checkoutTotal">ZMW 0.00</span></button></div></form></div>
   </div>
-  <div id="receiptModal" class="modal-backdrop" onclick="closeOnBackdrop(event, 'receiptModal')">
+  <div id="receiptModal" class="modal-backdrop">
     <div class="modal" style="max-width: 520px; width: 100%;">
       <div class="modal-head">
-        <div><div class="eyebrow" id="receiptEyebrow">Order Secured</div><h2>Order Confirmed!</h2></div>
-        <button class="close" onclick="closeModal('receiptModal')">×</button>
+        <div><div class="eyebrow" id="receiptEyebrow">Escrow Payment Secured</div><h2>Order Confirmed!</h2></div>
+        <button class="close" type="button" onclick="closeReceiptAfterPinSave()">×</button>
       </div>
       <div class="auth-card" style="padding:16px;">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <div class="escrow-badge escrow-held" id="receiptEscrowBadge">🛡️ Escrow Held / Processing</div>
+          <div class="escrow-badge escrow-held" id="receiptEscrowBadge">🛡️ Escrow Held (No Cash)</div>
           <span id="receiptAmount" style="font-weight:900;color:var(--green-deep);font-size:16px;"></span>
         </div>
         <p style="color:var(--muted);font-size:12px;margin:8px 0 2px;">Tracking reference</p>
@@ -1268,12 +1242,19 @@
         </div>
 
         <div class="escrow-pin-box" style="margin:14px 0;">
-          <small style="text-transform:uppercase;font-size:11px;font-weight:800;color:var(--green-deep);letter-spacing:1px;display:block;">Your Delivery Confirmation PIN</small>
+          <small style="text-transform:uppercase;font-size:11px;font-weight:800;color:var(--green-deep);letter-spacing:1px;display:block;">Save Your Random Delivery PIN (Required)</small>
           <div class="escrow-pin-code" id="receiptPin">------</div>
-          <div style="font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4;">
-            🔒 <strong>Delivery Protection:</strong><br />
-            Share this PIN with your courier <strong>only</strong> when you receive and inspect your items. Entering this PIN confirms handover and releases order fulfillment.
+          <div style="display:flex;justify-content:center;margin:8px 0;">
+            <button type="button" id="receiptCopyPinBtn" class="button ghost" style="padding:7px 14px;font-size:12px;" onclick="copyAndSaveReceiptPin()">📋 Copy &amp; Save PIN</button>
           </div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.45;">
+            🔒 <strong>Cashless Escrow (No Physical Cash Allowed):</strong><br />
+            Save this PIN now. When your item arrives, the deliverer will ask for this PIN and type it in to receive their payment.
+          </div>
+          <label style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.8);font-size:12px;font-weight:800;color:var(--green-deep);cursor:pointer;">
+            <input type="checkbox" id="receiptPinSavedCheck" />
+            <span>I have saved this 6-digit PIN</span>
+          </label>
         </div>
 
         <!-- 3-stage visual order progress -->
@@ -1290,14 +1271,14 @@
           <div class="escrow-step-line"></div>
           <div class="escrow-step">
             <div class="escrow-step-dot">3</div>
-            <span>Delivered</span>
+            <span>PIN Verified</span>
           </div>
         </div>
 
         <div style="margin-top:14px;padding:12px;background:#f0fdf4;border:1px solid #86efac;border-radius:10px;text-align:center;">
-          <div style="font-size:12px;font-weight:700;color:#166534;margin-bottom:4px;">✉️ Order Sent Live to Seller</div>
+          <div style="font-size:12px;font-weight:700;color:#166534;margin-bottom:4px;">✉️ Order Notification Sent</div>
           <p style="font-size:11px;color:#15803d;margin:0 0 10px;line-height:1.4;">
-            Your order &amp; drop-off details have appeared live in the seller's dashboard for Yango Delivery booking. Message the seller directly inside AfriBay below.
+            The seller has been notified live. Message them directly inside AfriBay below.
           </p>
           <button type="button" id="receiptMessageSellerBtn" class="button" style="width:100%;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px;" onclick="openChatFromReceipt()">
             💬 Message Seller Inside AfriBay →
@@ -1305,8 +1286,8 @@
         </div>
       </div>
       <div class="modal-foot">
-        <button class="button ghost" type="button" onclick="closeModal('receiptModal');openOrdersModal();">View in My Orders</button>
-        <button class="button" onclick="closeModal('receiptModal')">Done</button>
+        <button class="button ghost" type="button" onclick="closeReceiptAfterPinSave(true)">View in My Orders</button>
+        <button id="receiptDoneBtn" class="button" type="button" onclick="closeReceiptAfterPinSave(false)">Done</button>
       </div>
     </div>
   </div>
@@ -3639,20 +3620,30 @@
             fulfillList.innerHTML = sellerOrders.map(ord => {
               const isCompleted = ord.escrowStatus === 'completed' || ord.deliveryStatus === 'delivered' || ord.payoutStatus === 'released';
               const badge = isCompleted
-                ? '<span class="escrow-badge escrow-completed">✓ Delivered</span>'
-                : '<span class="escrow-badge escrow-held">📦 New Order · Ready for Yango Delivery</span>';
+                ? '<span class="escrow-badge escrow-completed">✓ PIN Verified · Payout Released</span>'
+                : '<span class="escrow-badge escrow-held">🛡️ Escrow Held · No Cash · Enter Buyer PIN on Delivery</span>';
 
               const buyerPhoneRaw = ord.customerPhone || ord.customer?.phone || ord.paymentPhone || "";
               const buyerMapLink = ord.courierMapsUrl || (ord.delivery_lat != null && ord.delivery_lng != null ? `https://www.google.com/maps?q=${ord.delivery_lat},${ord.delivery_lng}` : "");
 
               const action = isCompleted
-                ? `<span style="color:var(--green-deep);font-weight:700;font-size:11px;">✓ Marked Delivered</span>`
+                ? `<div style="padding:8px 10px;border-radius:8px;background:#ecfdf5;color:var(--green-deep);font-weight:800;font-size:12px;">✓ Delivery PIN Verified · Funds released to your Mobile Money line</div>`
                 : `
-                  <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
-                    <button type="button" class="button ghost" style="font-size:11px;padding:6px 10px;" onclick="openChatWithOrderParty('${escapeHTML(ord.trackingId)}', 'buyer')">💬 Message Buyer</button>
-                    <button type="button" class="button ghost" style="font-size:11px;padding:6px 10px;" onclick="copyYangoDeliveryDetails('${escapeHTML(ord.trackingId)}')">📋 Copy for Yango</button>
-                    <a href="https://yango.com/en_zm/" target="_blank" rel="noopener noreferrer" class="button" style="font-size:11px;padding:6px 12px;background:#ef4444;color:white;text-decoration:none;">🚕 Book Yango ↗</a>
-                    <button type="button" class="button" style="font-size:11px;padding:6px 12px;" onclick="markOrderDelivered('${escapeHTML(ord.trackingId)}')">✓ Mark Delivered</button>
+                  <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">
+                    <div style="padding:10px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;">
+                      <label for="delivererPinInput_${escapeHTML(ord.trackingId)}" style="display:block;font-size:11px;font-weight:800;color:#92400e;margin-bottom:6px;">
+                        🔐 Deliverer PIN Entry (Ask buyer on arrival — No physical cash allowed):
+                      </label>
+                      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                        <input id="delivererPinInput_${escapeHTML(ord.trackingId)}" type="text" inputmode="numeric" maxlength="6" placeholder="Type 6-digit PIN" style="flex:1;min-width:140px;padding:8px 11px;border-radius:9px;border:1px solid #f59e0b;font-weight:800;letter-spacing:3px;font-family:monospace;background:white;color:#111;" />
+                        <button type="button" class="button" style="font-size:11.5px;padding:8px 14px;" onclick="submitDelivererPin('${escapeHTML(ord.trackingId)}')">🔓 Confirm PIN &amp; Receive Money</button>
+                      </div>
+                    </div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+                      <button type="button" class="button ghost" style="font-size:11px;padding:6px 10px;" onclick="openChatWithOrderParty('${escapeHTML(ord.trackingId)}', 'buyer')">💬 Message Buyer</button>
+                      <button type="button" class="button ghost" style="font-size:11px;padding:6px 10px;" onclick="copyYangoDeliveryDetails('${escapeHTML(ord.trackingId)}')">📋 Copy for Yango</button>
+                      <a href="https://yango.com/en_zm/" target="_blank" rel="noopener noreferrer" class="button" style="font-size:11px;padding:6px 12px;background:#ef4444;color:white;text-decoration:none;">🚕 Book Yango ↗</a>
+                    </div>
                   </div>
                 `;
 
@@ -4877,9 +4868,9 @@
             </div>
             <div class="location">${escapeHTML(p.location || "Zambia")} · ${escapeHTML(p.seller)}</div>
             ${p.description ? `<p style="font-size:12px;color:var(--muted);line-height:1.45;margin:8px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${escapeHTML(p.description)}</p>` : ""}
-            <div class="product-card-actions">
-              <button type="button" class="button ghost" style="padding:9px 8px;font-size:12px;width:100%;font-weight:800;border:1px solid var(--green);" onclick="viewProduct('${escapeHTML(String(p.id))}')">More Details →</button>
-              <button type="button" class="button" style="width:100%;padding:9px" ${isSoldOut ? 'disabled style="width:100%;padding:9px;opacity:0.5;cursor:not-allowed;background:#94a3b8;"' : ''} onclick="addToCart('${escapeHTML(String(p.id))}', this)">${isSoldOut ? 'Sold Out' : 'Add to cart'}</button>
+            <div class="product-card-actions" style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+              <button type="button" class="button ghost" style="padding:8px 6px;font-size:12px;font-weight:800;" onclick="viewProduct('${escapeHTML(String(p.id))}')">More Details →</button>
+              <button type="button" class="button" style="padding:8px 6px;font-size:12px;" ${isSoldOut ? 'disabled style="padding:8px 6px;font-size:12px;opacity:0.5;cursor:not-allowed;background:#94a3b8;"' : ''} onclick="addToCart('${escapeHTML(String(p.id))}', this)">${isSoldOut ? 'Sold Out' : '+ Cart'}</button>
             </div>
           </div>
         </article>`;
@@ -5202,8 +5193,8 @@
         const isCompleted = ord.escrowStatus === "completed" || ord.payoutStatus === "released" || ord.deliveryStatus === "delivered";
 
         const badgeHtml = isCompleted
-          ? '<span class="escrow-badge escrow-completed">✓ Delivered & Completed</span>'
-          : '<span class="escrow-badge escrow-held">🚕 Processing · Yango Delivery</span>';
+          ? '<span class="escrow-badge escrow-completed">✓ Delivered &amp; Payout Released</span>'
+          : '<span class="escrow-badge escrow-held">🛡️ Escrow Held · Cashless (Save PIN)</span>';
 
         const feeNote = ord.transactionFee != null ? ` · Incl. ${money(ord.transactionFee)} platform fee` : '';
 
@@ -5221,11 +5212,22 @@
             </div>
             <p style="font-size:12px;color:var(--muted);margin:0 0 6px;">Delivery Destination: ${escapeHTML(ord.deliveryAddress || 'Lusaka, Zambia')}</p>
             ${!isCompleted ? `
-              <div style="margin:8px 0;padding:8px 10px;border-radius:8px;background:var(--surface-muted);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-                <span style="font-size:11.5px;color:var(--muted);">Seller dispatches via <strong>Yango Delivery</strong>.</span>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <button type="button" class="button ghost" style="padding:5px 10px;font-size:11px;" onclick="closeModal('ordersModal');openChatWithOrderParty('${escapeHTML(ord.trackingId)}', 'seller')">💬 Message Seller</button>
-                  <button type="button" class="button" style="padding:5px 12px;font-size:11px;" onclick="markOrderDelivered('${escapeHTML(ord.trackingId)}')">✓ Confirm Received</button>
+              <div class="escrow-pin-box" style="margin:8px 0;text-align:left;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                <div>
+                  <small style="color:var(--green-deep);font-weight:800;text-transform:uppercase;font-size:10px;display:block;">Your Saved Delivery PIN (No Cash Allowed)</small>
+                  <span class="escrow-pin-code" style="font-size:20px;">${escapeHTML(ord.deliveryPin || '------')}</span>
+                  <small style="display:block;color:var(--muted);font-size:10px;margin-top:2px;">Tell the deliverer this PIN ONLY when items arrive in hand.</small>
+                </div>
+                <button type="button" class="button ghost" style="padding:6px 12px;font-size:11px;" onclick="copyOrderPin('${escapeHTML(ord.deliveryPin || '')}')">📋 Copy PIN</button>
+              </div>
+              <div style="margin:8px 0;padding:10px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;">
+                <label for="buyerOrderPinInput_${escapeHTML(ord.trackingId)}" style="display:block;font-size:11px;font-weight:800;color:#92400e;margin-bottom:6px;">
+                  🔐 Deliverer PIN Entry (Enter PIN upon delivery to release seller payout):
+                </label>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                  <input id="buyerOrderPinInput_${escapeHTML(ord.trackingId)}" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit PIN" style="flex:1;min-width:130px;padding:7px 10px;border-radius:8px;border:1px solid #f59e0b;font-weight:800;letter-spacing:3px;font-family:monospace;background:white;color:#111;" />
+                  <button type="button" class="button" style="padding:7px 12px;font-size:11px;" onclick="submitDelivererPin('${escapeHTML(ord.trackingId)}', 'buyerOrderPinInput_')">🔓 Verify PIN</button>
+                  <button type="button" class="button ghost" style="padding:7px 10px;font-size:11px;" onclick="closeModal('ordersModal');openChatWithOrderParty('${escapeHTML(ord.trackingId)}', 'seller')">💬 Message</button>
                 </div>
               </div>
               <div style="margin-top:8px;padding-top:6px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
@@ -5238,7 +5240,7 @@
               </div>
             ` : `
               <div style="margin:8px 0 4px;font-size:12px;color:var(--green-deep);font-weight:700;">
-                ✓ Package marked delivered
+                ✓ PIN verified on delivery · Funds released to seller
               </div>
             `}
             <div style="font-size:12px;border-top:1px solid var(--line);padding-top:6px;display:flex;flex-direction:column;gap:4px;">
@@ -5247,6 +5249,47 @@
           </div>
         `;
       }).join('') : '<div class="empty" style="padding:24px">No orders placed yet.<br /><button class="button ghost" type="button" style="margin-top:12px" onclick="closeModal(\'ordersModal\');showPanel(\'home\')">Shop finds now →</button></div>';
+    }
+
+    function copyOrderPin(pin) {
+      if (!pin) return;
+      try {
+        navigator.clipboard?.writeText(String(pin));
+      } catch (_) {}
+      showToast(`📋 Saved PIN ${pin} copied! Keep it safe until delivery.`);
+    }
+
+    function copyAndSaveReceiptPin() {
+      const pinEl = document.getElementById("receiptPin");
+      const pin = pinEl ? pinEl.textContent.trim() : "";
+      const chk = document.getElementById("receiptPinSavedCheck");
+      if (chk) chk.checked = true;
+      if (pin && pin !== "------") {
+        try { navigator.clipboard?.writeText(pin); } catch (_) {}
+        try {
+          const saved = JSON.parse(localStorage.getItem("afribay_saved_pins") || "{}");
+          if (lastReceiptOrder?.trackingId) saved[lastReceiptOrder.trackingId] = pin;
+          localStorage.setItem("afribay_saved_pins", JSON.stringify(saved));
+        } catch (_) {}
+        showToast(`✓ PIN ${pin} copied & saved! Give it to the deliverer only on arrival.`);
+      }
+    }
+
+    function closeReceiptAfterPinSave(openOrdersAfter = false) {
+      const chk = document.getElementById("receiptPinSavedCheck");
+      if (chk && !chk.checked) {
+        showToast("⚠️ Please save your 6-digit Delivery PIN first and tick the confirmation box.");
+        chk.focus();
+        return;
+      }
+      closeModal("receiptModal");
+      if (openOrdersAfter) openOrdersModal();
+    }
+
+    async function submitDelivererPin(trackingId, inputPrefix = "delivererPinInput_") {
+      const inputEl = document.getElementById(`${inputPrefix}${trackingId}`);
+      const entered = inputEl ? inputEl.value.trim() : "";
+      return markOrderDelivered(trackingId, entered);
     }
 
     function openOrdersModal() {
@@ -5296,12 +5339,26 @@
       }
     }
 
-    async function markOrderDelivered(trackingId) {
-      if (!trackingId) return;
+    async function markOrderDelivered(trackingId, pinInput = "") {
+      if (!trackingId) return false;
       try {
         const key = currentUser ? (currentUser.firebaseUid || currentUser.email) : "guest";
         const allOrders = JSON.parse(localStorage.getItem("afribay_all_orders") || "[]");
         const userOrders = JSON.parse(localStorage.getItem(`afribay_orders_${key}`) || "[]");
+        const merged = typeof getMergedAllOrders === "function" ? getMergedAllOrders() : [];
+        const ord = merged.find(o => o.trackingId === trackingId) || allOrders.find(o => o.trackingId === trackingId) || userOrders.find(o => o.trackingId === trackingId);
+
+        const cleanPin = String(pinInput || "").trim();
+        if (!cleanPin || cleanPin.length < 4) {
+          showToast("❌ Enter the buyer's 6-digit Delivery PIN to release payout.");
+          return false;
+        }
+        const expectedPin = String(ord?.deliveryPin || "").trim();
+        if (expectedPin && expectedPin !== cleanPin) {
+          showToast("❌ Incorrect Delivery PIN! Escrow money stays safely held.");
+          return false;
+        }
+
         const nowIso = new Date().toISOString();
 
         const patchLocal = (o) => {
@@ -5309,6 +5366,7 @@
             o.escrowStatus = "completed";
             o.deliveryStatus = "delivered";
             o.payoutStatus = "released";
+            o.verifiedBy = "Deliverer PIN Entry";
             o.completedAt = nowIso;
             o.releasedAt = nowIso;
           }
@@ -5324,17 +5382,32 @@
             escrowStatus: "completed",
             deliveryStatus: "delivered",
             payoutStatus: "released",
+            verifiedBy: "Deliverer PIN Entry",
             completedAt: nowIso,
             releasedAt: nowIso
           }).catch(() => {});
         }
 
+        try {
+          const apiBase = getApiBase();
+          if (apiBase || window.location.protocol.startsWith("http")) {
+            fetch(`${apiBase}/api/escrow/release`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ trackingId, deliveryPin: cleanPin, verifiedBy: "Deliverer PIN Entry", orderData: ord })
+            }).catch(() => {});
+          }
+        } catch (_) {}
+
         renderOrdersView();
         renderSellerDashboard();
-        showToast(`✓ Order ${trackingId} marked delivered.`);
+        sendBrowserNotification(`💰 Payout Released (#${trackingId})`, "Delivery PIN verified! Escrow funds released to Mobile Money (no cash).", { tag: `payout-${trackingId}` });
+        showToast(`🎉 Delivery PIN verified! Payout released for order ${trackingId}.`);
+        return true;
       } catch (err) {
         console.error("markOrderDelivered error:", err);
-        showToast("Error marking order delivered");
+        showToast("Error verifying delivery PIN");
+        return false;
       }
     }
 
@@ -5575,7 +5648,7 @@
         const vendorMtn = firstItem?.mtnPhone || "0760312951";
         const vendorAirtel = firstItem?.airtelPhone || "0778085670";
         const vendorContact = firstItem?.contactPhone || vendorMtn || vendorAirtel || "0760312951";
-        const vendorPref = firstItem?.payoutPreference === 'cash' ? 'Cash Collection' : 'Send Money (Mobile Money)';
+        const vendorPref = "Mobile Money Escrow (No Cash)";
 
         const finalizeOrder = async (flwResponse = {}) => {
           const detailedItems = cart.map(item => {
@@ -5720,10 +5793,23 @@
           const recTrack = document.getElementById("receiptTracking"); if (recTrack) recTrack.textContent = trackingId;
           const recAmt = document.getElementById("receiptAmount"); if (recAmt) recAmt.textContent = money(totalZMW);
           const recPin = document.getElementById("receiptPin"); if (recPin) recPin.textContent = deliveryPin;
+          const recPinChk = document.getElementById("receiptPinSavedCheck"); if (recPinChk) recPinChk.checked = false;
           const recBadge = document.getElementById("receiptEscrowBadge");
           const recEyebrow = document.getElementById("receiptEyebrow");
-          if (recBadge) { recBadge.className = "escrow-badge escrow-held"; recBadge.textContent = "🛡️ Escrow Held / Processing"; }
-          if (recEyebrow) recEyebrow.textContent = "Escrow Payment Secured";
+          if (recBadge) { recBadge.className = "escrow-badge escrow-held"; recBadge.textContent = "🛡️ Escrow Held · Cashless"; }
+          if (recEyebrow) recEyebrow.textContent = "Order Confirmed · Save Your PIN";
+
+          try {
+            const savedPins = JSON.parse(localStorage.getItem("afribay_saved_pins") || "{}");
+            savedPins[trackingId] = deliveryPin;
+            localStorage.setItem("afribay_saved_pins", JSON.stringify(savedPins));
+          } catch (_) {}
+
+          sendBrowserNotification(
+            `🔐 Order Placed (#${trackingId})`,
+            `Save your Delivery PIN: ${deliveryPin}. Share it with the deliverer ONLY when items arrive (no physical cash allowed).`,
+            { tag: `buyer-order-${trackingId}`, onClick: () => openOrdersModal() }
+          );
 
           const recGps = document.getElementById("receiptGpsInfo");
           const recMaps = document.getElementById("receiptMapsLink");
@@ -5968,6 +6054,10 @@
     window.selectMomoProvider  = selectMomoProvider;
     window.openOrdersModal     = openOrdersModal;
     window.markOrderDelivered  = markOrderDelivered;
+    window.submitDelivererPin  = submitDelivererPin;
+    window.copyOrderPin        = copyOrderPin;
+    window.copyAndSaveReceiptPin = copyAndSaveReceiptPin;
+    window.closeReceiptAfterPinSave = closeReceiptAfterPinSave;
     window.copyYangoDeliveryDetails = copyYangoDeliveryDetails;
     window.reportDelayedOrder  = reportDelayedOrder;
     window.requestVendorPayout = requestVendorPayout;

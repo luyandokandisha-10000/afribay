@@ -86,7 +86,7 @@ async function runTestSuite() {
     'deliveryAddress', 'deliveryLat', 'deliveryLng', 'deliveryGpsLabel', 'checkoutTotal', 'checkoutError',
     'deliveryZoneSelect', 'deliveryCity', 'deliveryLandmark', 'deliveryPhone',
     'checkoutSubtotal', 'checkoutShippingFee', 'checkoutGrandTotal',
-    'receiptTracking', 'receiptAmount', 'receiptPin', 'receiptGpsInfo', 'receiptMapsLink', 'receiptEscrowBadge', 'receiptMessageSellerBtn',
+    'receiptTracking', 'receiptAmount', 'receiptPin', 'receiptPinSavedCheck', 'receiptCopyPinBtn', 'receiptDoneBtn', 'receiptGpsInfo', 'receiptMapsLink', 'receiptEscrowBadge', 'receiptMessageSellerBtn',
     'cartList', 'subtotal', 'delivery', 'total',
     'guideTabAll', 'guideTabBuyer', 'guideTabSeller', 'guideBuyerSection', 'guideSellerSection',
     'sellerProducts', 'sellerViews', 'sellerProductCount', 'sellerAdCount',
@@ -125,6 +125,8 @@ async function runTestSuite() {
   assert(indexHtml.includes('window.calculateTransactionFee'), 'Tiered K5/K20 transaction fee helper exported to window');
   assert(indexHtml.includes('window.requestAppNotificationPermission') && indexHtml.includes('Notification.requestPermission'), 'Browser notification permission & push alerts wired');
   assert(indexHtml.includes('window.openMessagesModal') && indexHtml.includes('window.submitInAppChatMessage'), 'In-app buyer/seller chat helpers exported to window');
+  assert(indexHtml.includes('window.submitDelivererPin') && indexHtml.includes('window.closeReceiptAfterPinSave') && indexHtml.includes('delivererPinInput_'), 'Mandatory PIN save and deliverer PIN payout release wired');
+  assert(!indexHtml.includes('cash_collection'), 'Physical cash payout preference removed (100% cashless escrow)');
   assert(!indexHtml.includes('wa.me/'), 'External WhatsApp redirect links removed in favor of in-app chat');
   assert(indexHtml.includes('window.selectRatingStar') && indexHtml.includes('window.submitProductReview'), 'Product rating helpers exported to window');
   assert(indexHtml.includes('<meta name="description"') && indexHtml.includes('property="og:title"') && indexHtml.includes('application/ld+json'), 'SEO meta tags, Open Graph, and JSON-LD structured data present');
