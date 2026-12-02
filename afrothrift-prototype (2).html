@@ -44,6 +44,7 @@
     body.dark .menu button, body.dark .icon-btn { color: var(--ink); }
     body.dark .form-row input, body.dark .form-row select, body.dark .pay-option { background: var(--paper); color: var(--ink); }
     * { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; }
     body {
       margin: 0;
       color: var(--ink);
@@ -116,9 +117,9 @@
     .button.ghost { background: var(--green-soft); color: var(--green-deep); }
     .button.orange { background: var(--orange); }
     .product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 17px; }
-    .product-card { border: 1px solid var(--line); background: var(--card); border-radius: 18px; overflow: hidden; transition: transform .18s, box-shadow .18s; }
+    .product-card { border: 1px solid var(--line); background: var(--card); border-radius: 18px; overflow: hidden; transition: transform .18s, box-shadow .18s; display: flex; flex-direction: column; }
     .product-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
-    .product-image { height: 215px; margin: 8px; border-radius: 13px; display: grid; place-items: center; font-size: 75px; position: relative; }
+    .product-image { height: 215px; margin: 8px; border-radius: 13px; display: grid; place-items: center; font-size: 75px; position: relative; overflow: hidden; }
     .product-image.t1 { background: linear-gradient(135deg, #f3d7c2, #bacfe1); }
     .product-image.t2 { background: linear-gradient(135deg, #cadcbf, #f0c37d); }
     .product-image.t3 { background: linear-gradient(135deg, #dad0e5, #9ab2bb); }
@@ -130,8 +131,13 @@
     .ad-label { position: absolute; left: 9px; top: 9px; border-radius: 6px; padding: 5px 7px; background: var(--orange); color: white; font-size: 10px; font-weight: 900; text-transform: uppercase; }
     .heart { position: absolute; right: 8px; top: 8px; width: 33px; height: 33px; border: 0; border-radius: 50%; background: rgba(255,255,255,.85); color: #516059; font-size: 16px; }
     .heart.liked { color: var(--orange); }
-    .product-info { padding: 5px 14px 15px; }
-    .product-info h3 { margin: 0; font-size: 15px; letter-spacing: -.02em; }
+    .product-info { padding: 5px 14px 15px; flex: 1; display: flex; flex-direction: column; }
+    .product-info h3 { margin: 0; font-size: 15px; letter-spacing: -.02em; word-break: break-word; }
+    .product-card-actions { margin-top: auto; padding-top: 10px; display: flex; flex-direction: column; gap: 7px; }
+    .stock-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 800; padding: 3px 7px; border-radius: 6px; margin-top: 6px; width: fit-content; }
+    .stock-ok { background: #ecfdf5; color: #15803d; }
+    .stock-low { background: #fef3c7; color: #b45309; }
+    .stock-out { background: #fee2e2; color: #b91c1c; }
     .price-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 9px; }
     .price { font-weight: 900; color: var(--green-deep); }
     .location { color: var(--muted); font-size: 11px; margin-top: 7px; }
@@ -168,7 +174,8 @@
     .ad-box { background: linear-gradient(135deg, #e5f2e9, #fff9e5); min-height: 280px; display: flex; flex-direction: column; justify-content: space-between; }
     .ad-box h2 { font-size: 32px; max-width: 400px; letter-spacing: -.06em; margin: 0; }
     .ad-box p { max-width: 400px; color: var(--muted); line-height: 1.55; }
-    .ad-stats { display: flex; gap: 22px; }
+    .ad-stats { display: flex; gap: 16px; flex-wrap: wrap; }
+    .ad-stats .stat { flex: 1 1 100px; min-width: 0; }
     .stat strong { display: block; font-size: 21px; }
     .stat small { color: var(--muted); }
     .side-box h3 { margin-top: 0; }
@@ -210,9 +217,11 @@
     .account-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: 18px; margin-top: 20px; }
     .member-badge { display: inline-flex; align-items: center; gap: 7px; color: var(--green-deep); background: var(--green-soft); border-radius: 99px; padding: 7px 10px; font-size: 11px; font-weight: 900; }
     .member-avatar { width: 58px; height: 58px; display: grid; place-items: center; border-radius: 18px; background: var(--green-deep); color: white; font-weight: 900; font-size: 18px; margin-bottom: 17px; }
-    .feature-row { display: flex; align-items: center; gap: 13px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .feature-row { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
     .feature-row:last-child { border-bottom: 0; }
-    .feature-icon { width: 35px; height: 35px; display: grid; place-items: center; border-radius: 11px; background: var(--green-soft); }
+    .feature-icon { width: 35px; height: 35px; flex: 0 0 35px; display: grid; place-items: center; border-radius: 11px; background: var(--green-soft); }
+    .feature-row > div:nth-child(2) { flex: 1; min-width: 0; }
+    .feature-row .link-btn { flex-shrink: 0; white-space: nowrap; }
     .feature-row strong { display: block; font-size: 14px; }
     .feature-row small { color: var(--muted); }
     .member-only { display: none; }
@@ -259,38 +268,48 @@
     @keyframes rise { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
     @media (max-width: 900px) { .hero { grid-template-columns: 1fr; } .hero-visual { min-height: 280px; } .product-grid { grid-template-columns: repeat(3, 1fr); } .ad-grid, .cart-layout { grid-template-columns: 1fr; } }
     @media (max-width: 640px) {
-      .topbar { height: 60px; padding: env(safe-area-inset-top, 0px) 14px 0; }
-      .brand { font-size: 18px; }
+      .topbar { height: calc(58px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 12px 0; gap: 8px; }
+      .brand { font-size: 16px; gap: 7px; flex-shrink: 0; }
+      .brand-mark { width: 30px; height: 30px; font-size: 15px; box-shadow: 3px 3px 0 var(--yellow); }
+      .top-actions { gap: 6px; min-width: 0; }
+      #topStoreAdminBtn { padding: 6px 10px !important; font-size: 11px !important; min-height: 34px !important; white-space: nowrap; }
+      .icon-btn, .avatar-btn { width: 36px; height: 36px; min-width: 36px; min-height: 36px; font-size: 14px; }
       .hero { padding-top: 24px; padding-inline: 14px; gap: 20px; }
       .hero-visual { min-height: 220px; border-radius: 24px; }
       .hero-card { width: 135px; padding: 10px; }
       .hero-art { height: 80px; font-size: 36px; }
       .hero-card.three { width: 125px; }
-      .section { padding-inline: 14px; }
-      .search-row { padding-inline: 14px; gap: 8px; }
-      .search-box { min-height: 46px; }
-      .filter-btn { min-height: 46px; }
-      .categories { gap: 6px; padding-bottom: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+      .section { padding-inline: 12px; }
+      .section-head { margin: 20px 0 12px; flex-wrap: wrap; gap: 8px; }
+      .section-head h2 { font-size: 20px; }
+      .search-row { padding-inline: 12px; margin: 14px auto 12px; gap: 8px; }
+      .search-box { min-height: 44px; padding: 0 11px; }
+      .filter-btn { min-height: 44px; max-width: 128px; font-size: 12px; }
+      .categories { gap: 6px; padding-bottom: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
       .categories::-webkit-scrollbar { display: none; }
-      .category { padding: 8px 13px; font-size: 12px; white-space: nowrap; flex: 0 0 auto; }
-      .product-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-      .product-image { height: 160px; font-size: 50px; margin: 6px; }
-      .product-info { padding: 4px 10px 12px; }
+      .category { padding: 7px 12px; font-size: 12px; white-space: nowrap; flex: 0 0 auto; }
+      .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .product-image { height: 150px; font-size: 46px; margin: 6px; }
+      .product-info { padding: 4px 9px 10px; }
       .product-info h3 { font-size: 13px; line-height: 1.3; }
-      .price-line { margin-top: 6px; }
+      .price-line { margin-top: 6px; flex-wrap: wrap; gap: 4px; }
+      .price { font-size: 13px; }
+      .product-card-actions .button { min-height: 36px; padding: 7px 6px !important; font-size: 11.5px !important; }
       .promo { align-items: start; flex-direction: column; padding: 18px; }
-      .page-title { padding-top: 20px; padding-inline: 14px; }
-      .page-title h1 { font-size: 32px; }
+      .page-title { padding-top: 18px; padding-inline: 12px; }
+      .page-title h1 { font-size: 30px; }
+      .auth-card { padding: 16px; }
       .cart-row { grid-template-columns: 58px 1fr auto; gap: 9px; }
       .cart-art { height: 58px; font-size: 28px; }
       .cart-row h3 { font-size: 13px; }
+      .bottom-nav { padding-inline: 4px; }
+      .nav-item { font-size: 10px; gap: 2px; min-width: 0; padding: 4px 2px; }
       .modal-backdrop { padding: 8px; align-items: flex-end; }
-      .modal { width: 100%; max-height: 92vh; border-radius: 22px 22px 0 0; padding: 22px 16px max(24px, env(safe-area-inset-bottom, 24px)); }
+      .modal { width: 100%; max-height: 92vh; border-radius: 22px 22px 0 0; padding: 20px 14px max(24px, env(safe-area-inset-bottom, 24px)); }
       input, select, textarea { font-size: 16px !important; } /* Prevents iOS auto-zoom on mobile */
-      .button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
-      .icon-btn, .avatar-btn { min-width: 42px; min-height: 42px; }
-      .pay-options { grid-template-columns: 1fr; }
-      .detail-slide-viewer { height: 230px; }
+      .button { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; }
+      .pay-options { grid-template-columns: 1fr !important; }
+      .detail-slide-viewer { height: 220px; }
     }
   </style>
 </head>
@@ -328,6 +347,25 @@
     </header>
 
     <main>
+      <!-- Real-time Incoming Order Alert Banner for Sellers -->
+      <div id="sellerNewOrderAlert" style="display:none;margin:16px clamp(18px, 5vw, 72px) 0;background:linear-gradient(135deg,#fffbeb,#fef3c7);border:2px solid #f59e0b;border-radius:16px;padding:16px 20px;box-shadow:0 10px 28px rgba(217,119,6,0.16);animation:rise 0.25s ease-out;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:flex-start;gap:12px;">
+            <span style="font-size:28px;line-height:1;">🔔</span>
+            <div>
+              <div class="eyebrow" style="color:#b45309;margin-bottom:2px;font-weight:900;">New Incoming Order</div>
+              <strong id="sellerOrderAlertTitle" style="display:block;font-size:16px;color:#78350f;">Someone just placed an order in your shop!</strong>
+              <p id="sellerOrderAlertBody" style="margin:4px 0 10px;font-size:13px;color:#92400e;line-height:1.45;"></p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="button" style="padding:8px 14px;font-size:12px;background:#b45309;" onclick="openSellerIncomingOrders()">📦 View Order &amp; Dispatch →</button>
+                <a id="sellerOrderAlertWa" href="#" target="_blank" rel="noopener noreferrer" class="button" style="display:none;padding:8px 14px;font-size:12px;background:#15803d;text-decoration:none;">💬 WhatsApp Buyer</a>
+              </div>
+            </div>
+          </div>
+          <button type="button" onclick="dismissSellerOrderAlert()" style="font-size:24px;color:#b45309;background:none;border:none;cursor:pointer;padding:2px 6px;line-height:1;" title="Dismiss alert">×</button>
+        </div>
+      </div>
+
       <!-- Order Submitted Confirmation Banner (Visible when ?order=submitted) -->
       <div id="orderConfirmationBanner" style="display:none;margin:20px clamp(18px, 5vw, 72px) 0;background:linear-gradient(135deg,#ecfdf5,#f0fdf4);border:2px solid #22c55e;border-radius:18px;padding:22px 26px;box-shadow:0 12px 36px rgba(22,101,52,0.12);animation:rise 0.3s ease-out;">
         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;">
@@ -377,7 +415,7 @@
                 <p>Live listings from shops across Zambia</p>
               </div>
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                <button id="homeSyncBtn" class="button ghost" type="button" style="font-size:12px;padding:6px 12px;" onclick="syncStorefrontNow()">🔄 Sync Live</button>
+                <span id="liveSyncIndicator" style="font-size:11px;font-weight:800;color:#15803d;background:#ecfdf5;border:1px solid #86efac;padding:5px 10px;border-radius:999px;">🟢 Live Auto-Sync</span>
                 <button class="link-btn" onclick="clearSearch();document.getElementById('products').scrollIntoView({behavior:'smooth'})">See all →</button>
               </div>
             </div>
@@ -438,9 +476,6 @@
           <div id="shopGuestState" class="empty">Sign in or create an account to open your free shop and publish products seen by all buyers.<br /><button class="button ghost" style="margin-top:15px" onclick="openModal('signinModal')">Sign in to continue</button></div>
           <div id="shopNonOwnerNotice" class="empty" style="display:none;padding:40px 16px;"></div>
           <div id="shopMemberState" class="member-only">
-            <div id="publisherDeviceLockBanner" class="auth-card" style="margin-bottom:16px;padding:12px 16px;font-size:13px;line-height:1.5;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:linear-gradient(135deg,#ecfdf5,#f0fdf4);border-color:#86efac;">
-              <div><strong style="color:#15803d;">🌐 Live Multi-Device Sync Active</strong><br><small style="color:#166534;">Every shop and product you publish syncs live to Firebase Cloud so all buyers and sellers see the exact same catalog across Chrome, Edge, and mobile phones.</small></div>
-            </div>
             <div class="account-grid">
               <div class="auth-card">
                 <div class="member-avatar" id="shopAvatar">AF</div>
@@ -454,7 +489,7 @@
               </div>
               <div class="auth-card">
                 <h3 style="margin-top:0">Selling tools</h3>
-                <div class="feature-row" id="createListingToolRow"><div class="feature-icon">＋</div><div><strong>Create a listing</strong><small id="createListingToolHint">Add photos, price, condition, and delivery details — visible to all buyers.</small></div><button id="createListingToolBtn" class="link-btn" onclick="openListingEditor()">Open</button></div>
+                <div class="feature-row" id="createListingToolRow"><div class="feature-icon">＋</div><div><strong>Create a listing</strong><small id="createListingToolHint">Add photos, price, quantity, condition &amp; description — updates live for all buyers.</small></div><button id="createListingToolBtn" class="link-btn" onclick="openListingEditor()">Open</button></div>
                 <div class="feature-row"><div class="feature-icon">✦</div><div><strong>Promote a product</strong><small>Get more eyes on your best finds.</small></div><button class="link-btn" onclick="showPanel('ads')">Open</button></div>
                 <div class="feature-row"><div class="feature-icon">▣</div><div><strong>Orders & payouts</strong><small>Track sales and fulfillment in one place.</small></div><button class="link-btn" onclick="openOrdersModal()">Open</button></div>
               </div>
@@ -486,73 +521,14 @@
             </div>
 
             <!-- Orders to Fulfill & Dispatch -->
-            <div class="auth-card" style="margin-top:18px">
+            <div id="sellerFulfillmentCard" class="auth-card" style="margin-top:18px">
               <div class="section-head" style="margin-top:0">
                 <div>
                   <h2>Orders to Fulfill & Dispatch</h2>
-                  <p>Customer orders awaiting courier handoff or transit confirmation.</p>
+                  <p>Customer orders appear here automatically in real time as soon as a buyer checks out.</p>
                 </div>
               </div>
               <div id="sellerFulfillmentList" style="display:flex;flex-direction:column;gap:10px;margin-top:14px;"></div>
-            </div>
-
-            <!-- Cross-Device Catalog Synchronization (Phone <-> Microsoft Edge / PC) -->
-            <div class="auth-card" id="catalogSyncCard" style="margin-top:18px;border:1px solid #93c5fd;background:linear-gradient(135deg,#eff6ff,#f8fafc);">
-              <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
-                <div>
-                  <div class="eyebrow" style="color:#2563eb;">Multi-Device Catalog Sync</div>
-                  <h3 style="margin:4px 0 2px;font-size:18px;">Sync Products to Microsoft Edge / PC</h3>
-                  <p style="color:var(--muted);font-size:12px;margin:0;line-height:1.5;">
-                    Listed products on your phone? Instantly copy your 1-click sync link to open on <strong>Microsoft Edge</strong> or any other browser, or paste a sync code below.
-                  </p>
-                </div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                  <button class="button" type="button" id="copySyncLinkBtn" onclick="copyCatalogSyncLink()" style="background:#2563eb;font-size:12px;padding:8px 14px;">
-                    🔗 Copy 1-Click Sync Link
-                  </button>
-                  <button class="button ghost" type="button" id="copySyncCodeBtn" onclick="copyCatalogSyncCode()" style="font-size:12px;padding:8px 14px;">
-                    📋 Copy Sync Code
-                  </button>
-                  <button class="button ghost" type="button" id="downloadCatalogJsonBtn" onclick="downloadCatalogJson()" style="font-size:12px;padding:8px 14px;">
-                    💾 Download JSON
-                  </button>
-                </div>
-              </div>
-
-              <!-- Paste / Import Box -->
-              <div style="margin-top:14px;padding-top:14px;border-top:1px dashed #bfdbfe;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-                <input type="text" id="catalogSyncCodeInput" placeholder="Paste Sync Code here on Microsoft Edge..." style="flex:1;min-width:220px;padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;font-family:monospace;" />
-                <button class="button" type="button" id="applySyncCodeBtn" onclick="applyPastedSyncCode()" style="background:#1d4ed8;font-size:12px;padding:8px 16px;">
-                  📥 Import &amp; Merge Products
-                </button>
-                <label class="button ghost" style="margin:0;font-size:12px;padding:8px 12px;cursor:pointer;">
-                  📂 Upload JSON <input type="file" id="uploadCatalogJsonFile" accept=".json" onchange="uploadCatalogJson(event)" style="display:none;" />
-                </label>
-              </div>
-
-              <!-- Firebase Cloud Sync Status & 1-Click Push -->
-              <div id="cloudStatusBox" style="margin-top:12px;padding:12px 14px;background:white;border-radius:10px;border:1px solid #cbd5e1;font-size:12px;color:#334155;line-height:1.5;">
-                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
-                  <strong id="cloudStatusBadge">☁️ Checking Cloud Database status...</strong>
-                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                    <button class="button" type="button" id="publishGithubCatalogBtn" onclick="publishCatalogToGitHub()" style="background:#0f172a;font-size:11px;padding:6px 12px;">
-                      🚀 Publish Live to Website (GitHub)
-                    </button>
-                    <button class="button" type="button" id="pushLocalToCloudBtn" onclick="syncLocalProductsToCloud()" style="background:#15803d;font-size:11px;padding:6px 12px;">
-                      ☁️ Push Local Products to Cloud
-                    </button>
-                    <button class="button ghost" type="button" onclick="exportStaticCatalogFile()" style="font-size:11px;padding:6px 10px;">
-                      💾 Export catalog.json
-                    </button>
-                    <button class="button ghost" type="button" onclick="refreshCloudDatabaseStatus()" style="font-size:11px;padding:6px 10px;">
-                      🔄 Test Connection
-                    </button>
-                  </div>
-                </div>
-                <div id="cloudStatusDetail" style="color:var(--muted);">
-                  Verifying connection to Firebase Cloud &amp; live catalog...
-                </div>
-              </div>
             </div>
 
             <div class="auth-card" style="margin-top:18px">
@@ -562,7 +538,6 @@
                   <p id="shopStatus">Create a shop to start listing products.</p>
                 </div>
                 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                  <button id="resetAllProductsBtn" class="button ghost" type="button" style="color:#b23b3b;border-color:#fca5a5;font-size:12px;padding:6px 12px;" onclick="resetStoreAndListings()">🗑️ Delete All Listings & Reset Store</button>
                   <button id="shopOverviewAddBtn" class="button ghost" onclick="openListingEditor()">＋ Add new product</button>
                 </div>
               </div>
@@ -901,10 +876,17 @@
           <label for="listingDescription">Description *</label>
           <textarea id="listingDescription" required maxlength="500" placeholder="Describe the item, condition, size, brand, etc." style="width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:11px;outline:0;font-family:inherit;font-size:13px;min-height:75px;resize:vertical;"></textarea>
         </div>
-        <div class="form-row">
-          <label for="listingPrice">Price (ZMW) *</label>
-          <input id="listingPrice" type="number" min="1" step="0.01" placeholder="e.g. 450" required />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="form-row">
+            <label for="listingPrice">Price (ZMW) *</label>
+            <input id="listingPrice" type="number" min="1" step="0.01" placeholder="e.g. 450" required />
+          </div>
+          <div class="form-row">
+            <label for="listingStock">Quantity Available (Stock) *</label>
+            <input id="listingStock" type="number" min="1" step="1" value="1" placeholder="e.g. 1" required />
+          </div>
         </div>
+        <small style="display:block;color:var(--muted);font-size:11px;margin:-4px 0 12px;">Enter 1 if this is a one-of-a-kind item. Stock automatically drops when ordered so no one can buy a sold-out item.</small>
         <div class="form-row">
           <label for="listingCategory">Category *</label>
           <select id="listingCategory">
@@ -999,7 +981,10 @@
         </div>
       </div>
 
-      <p id="detailPrice" class="price" style="font-size:22px;margin:12px 0 6px"></p>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0 6px;">
+        <p id="detailPrice" class="price" style="font-size:22px;margin:0"></p>
+        <span id="detailStockBadge" class="cond-badge" style="margin:0;font-size:12px;"></span>
+      </div>
       <p id="detailDescription" style="color:var(--muted);line-height:1.6;margin:0 0 14px"></p>
 
       <div class="auth-card" style="padding:15px">
@@ -1135,7 +1120,7 @@
       </div>
 
       <!-- 4. Pin/Written Address Toggle (Backwards Compatible) -->
-      <div class="form-row" style="margin-bottom:14px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><label style="margin:0;font-weight:700;">Drop-off Location Pin / Details</label><span style="font-size:11px;color:var(--muted)">Option: Map Pin or Address</span></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;"><button type="button" id="deliveryTabGps" class="button ghost selected" onclick="toggleDeliveryMode('gps')" style="font-size:11px;padding:7px 4px;font-weight:800;border:2px solid var(--green);">📍 Google Maps Pin</button><button type="button" id="deliveryTabAddress" class="button ghost" onclick="toggleDeliveryMode('address')" style="font-size:11px;padding:7px 4px;font-weight:800;border:1px solid var(--border);">✍️ Written Address</button></div><div id="deliveryGpsSection" style="padding:10px;background:#f4f9f5;border-radius:8px;border:1px dashed var(--green);"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><button type="button" class="button" onclick="captureDeliveryLocation()" style="font-size:11px;padding:6px 12px;background:var(--green);color:white;font-weight:700;">📍 Pin Live GPS Location</button><button type="button" class="button ghost" onclick="toggleManualGpsInput()" style="font-size:11px;padding:6px 8px;font-weight:600;">Manual Lat/Lng</button><span id="deliveryGpsLabel" style="font-size:11px;color:var(--muted)">Pin live location for courier navigation</span></div><input id="deliveryMapLink" placeholder="Or paste Google Maps link / coordinates (e.g. -15.3875, 28.3228)" oninput="syncManualMapLink()" style="margin-top:8px;width:100%;font-size:12px;padding:7px 10px;" /><div id="manualGpsFields" style="display:none;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);"><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><input id="manualLat" type="number" step="any" placeholder="Latitude (e.g. -15.3875)" oninput="syncManualCoordinates()" /><input id="manualLng" type="number" step="any" placeholder="Longitude (e.g. 28.3228)" oninput="syncManualCoordinates()" /></div><small style="color:var(--muted);font-size:10px;display:block;margin-top:4px;">Tip: Copy & paste coordinates directly from Google Maps if browser GPS permission is disabled.</small></div><small style="display:block;color:var(--muted);margin-top:6px;font-size:11px;">The courier will navigate directly to your drop-off coordinates on Google Maps.</small></div><div id="deliveryAddressSection" style="display:none;margin-top:6px;"><input id="deliveryAddress" placeholder="Street, area, city (e.g. Plot 42, Woodlands, Lusaka)" /><small style="display:block;color:var(--muted);margin-top:4px;font-size:11px;">Include nearby landmarks or gate color for easy finding.</small></div><input type="hidden" id="deliveryLat" /><input type="hidden" id="deliveryLng" /></div><div class="form-row"><label>Payment method</label><div class="pay-options"><button type="button" class="pay-option selected" data-payment="mobile_money" onclick="selectPay(this)">📱 Mobile Money<br />MTN · Airtel · Zamtel</button><button type="button" class="pay-option" data-payment="card" onclick="selectPay(this)">💳 Card<br />Visa · Mastercard</button></div></div><div id="podFields" class="form-row" style="display:none"><div style="padding:12px;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;font-size:12px;color:#166534"><div style="font-weight:800;font-size:13px;margin-bottom:4px;">🚚 Direct Pay on Delivery</div><p style="margin:0 0 8px 0;line-height:1.4;">Inspect your items upon arrival. You will transfer payment directly to the seller via Mobile Money or Cash upon package handover.</p><div style="background:white;padding:10px;border-radius:6px;border:1px dashed #22c55e;"><div style="font-weight:700;color:var(--green-deep);margin-bottom:4px;">Vendor Direct Payout Details:</div><div style="font-size:11px;color:var(--ink);line-height:1.6;"><div>• <strong>Payout Preference:</strong> <span id="podVendorPref" style="font-weight:700;">Send Money (Mobile Money)</span></div><div>• <strong>MTN MoMo:</strong> <span id="podVendorMtn" style="font-weight:700;">0760312951</span></div><div>• <strong>Airtel Money:</strong> <span id="podVendorAirtel" style="font-weight:700;">0778085670</span></div></div></div><label for="podBuyerPhone" style="display:block;margin-top:10px;font-weight:700;color:var(--ink)">Your Contact Phone Number</label><input id="podBuyerPhone" type="tel" placeholder="e.g. 097... or 096..." style="margin-top:4px;" /><small style="display:block;color:var(--muted);margin-top:4px;font-size:11px;">The courier and vendor will contact you at this number for delivery coordination.</small></div></div><div id="mobileMoneyFields" class="form-row"><label>Mobile Money Provider</label><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;"><button type="button" class="button ghost selected" data-provider="mtn" onclick="selectMomoProvider(this)" style="padding:6px 2px;font-size:11px;font-weight:800;border:2px solid var(--green)">MTN MoMo</button><button type="button" class="button ghost" data-provider="airtel" onclick="selectMomoProvider(this)" style="padding:6px 2px;font-size:11px;font-weight:800;border:1px solid var(--border)">Airtel Money</button><button type="button" class="button ghost" data-provider="zamtel" onclick="selectMomoProvider(this)" style="padding:6px 2px;font-size:11px;font-weight:800;border:1px solid var(--border)">Zamtel</button></div><label for="paymentPhone">Zambian Mobile Money number</label><input id="paymentPhone" type="tel" placeholder="+260 97... or 096..." /><small style="display:block;color:var(--muted);margin-top:5px;font-size:11px;">Instant mobile prompt will be sent to your phone for PIN authorization.</small></div><div id="cardFields" class="form-row" style="display:none"><div style="padding:10px;background:var(--green-soft);border-radius:8px;font-size:12px;color:var(--green-deep)">🔒 Secure Zambian & International Card processing powered by Flutterwave.</div></div><div id="checkoutError" class="auth-error"></div><div class="modal-foot"><button type="submit" class="button" id="checkoutSubmitBtn">Place Order · <span id="checkoutTotal">ZMW 0.00</span></button></div></form></div>
+      <div class="form-row" style="margin-bottom:14px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><label style="margin:0;font-weight:700;">Drop-off Location Pin / Details</label><span style="font-size:11px;color:var(--muted)">Option: Map Pin or Address</span></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;"><button type="button" id="deliveryTabGps" class="button ghost selected" onclick="toggleDeliveryMode('gps')" style="font-size:11px;padding:7px 4px;font-weight:800;border:2px solid var(--green);">📍 Google Maps Pin</button><button type="button" id="deliveryTabAddress" class="button ghost" onclick="toggleDeliveryMode('address')" style="font-size:11px;padding:7px 4px;font-weight:800;border:1px solid var(--border);">✍️ Written Address</button></div><div id="deliveryGpsSection" style="padding:10px;background:#f4f9f5;border-radius:8px;border:1px dashed var(--green);"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><button type="button" class="button" onclick="captureDeliveryLocation()" style="font-size:11px;padding:6px 12px;background:var(--green);color:white;font-weight:700;">📍 Pin Live GPS Location</button><button type="button" class="button ghost" onclick="toggleManualGpsInput()" style="font-size:11px;padding:6px 8px;font-weight:600;">Manual Lat/Lng</button><span id="deliveryGpsLabel" style="font-size:11px;color:var(--muted)">Pin live location for courier navigation</span></div><input id="deliveryMapLink" placeholder="Or paste Google Maps link / coordinates (e.g. -15.3875, 28.3228)" oninput="syncManualMapLink()" style="margin-top:8px;width:100%;font-size:12px;padding:7px 10px;" /><div id="manualGpsFields" style="display:none;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);"><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><input id="manualLat" type="number" step="any" placeholder="Latitude (e.g. -15.3875)" oninput="syncManualCoordinates()" /><input id="manualLng" type="number" step="any" placeholder="Longitude (e.g. 28.3228)" oninput="syncManualCoordinates()" /></div><small style="color:var(--muted);font-size:10px;display:block;margin-top:4px;">Tip: Copy & paste coordinates directly from Google Maps if browser GPS permission is disabled.</small></div><small style="display:block;color:var(--muted);margin-top:6px;font-size:11px;">The courier will navigate directly to your drop-off coordinates on Google Maps.</small></div><div id="deliveryAddressSection" style="display:none;margin-top:6px;"><input id="deliveryAddress" placeholder="Street, area, city (e.g. Plot 42, Woodlands, Lusaka)" /><small style="display:block;color:var(--muted);margin-top:4px;font-size:11px;">Include nearby landmarks or gate color for easy finding.</small></div><input type="hidden" id="deliveryLat" /><input type="hidden" id="deliveryLng" /></div><div class="form-row"><label>Payment method</label><div class="pay-options" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));"><button type="button" class="pay-option selected" data-payment="pod" onclick="selectPay(this)">🚚 Pay on Delivery<br />Direct MoMo / Cash</button><button type="button" class="pay-option" data-payment="mobile_money" onclick="selectPay(this)">📱 Mobile Money Prompt<br />USSD PIN (Server)</button><button type="button" class="pay-option" data-payment="card" onclick="selectPay(this)">💳 Card<br />Visa · Mastercard</button></div></div><div id="podFields" class="form-row" style="display:block"><div style="padding:12px;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;font-size:12px;color:#166534"><div style="font-weight:800;font-size:13px;margin-bottom:4px;">🚚 Direct Pay on Delivery</div><p style="margin:0 0 8px 0;line-height:1.4;">Inspect your items upon arrival. You will transfer payment directly to the seller via Mobile Money or Cash upon package handover.</p><div style="background:white;padding:10px;border-radius:6px;border:1px dashed #22c55e;"><div style="font-weight:700;color:var(--green-deep);margin-bottom:4px;">Vendor Direct Payout Details:</div><div style="font-size:11px;color:var(--ink);line-height:1.6;"><div>• <strong>Payout Preference:</strong> <span id="podVendorPref" style="font-weight:700;">Send Money (Mobile Money)</span></div><div>• <strong>MTN MoMo:</strong> <span id="podVendorMtn" style="font-weight:700;">0760312951</span></div><div>• <strong>Airtel Money:</strong> <span id="podVendorAirtel" style="font-weight:700;">0778085670</span></div></div></div><label for="podBuyerPhone" style="display:block;margin-top:10px;font-weight:700;color:var(--ink)">Your Contact Phone Number</label><input id="podBuyerPhone" type="tel" placeholder="e.g. 097... or 096..." style="margin-top:4px;" /><small style="display:block;color:var(--muted);margin-top:4px;font-size:11px;">The courier and seller will see your order immediately on the live dashboard.</small></div></div><div id="mobileMoneyFields" class="form-row" style="display:none"><label>Mobile Money Provider</label><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;"><button type="button" class="button ghost selected" data-provider="mtn" onclick="selectMomoProvider(this)" style="padding:6px 2px;font-size:11px;font-weight:800;border:2px solid var(--green)">MTN MoMo</button><button type="button" class="button ghost" data-provider="airtel" onclick="selectMomoProvider(this)" style="padding:6px 2px;font-size:11px;font-weight:800;border:1px solid var(--border)">Airtel Money</button><button type="button" class="button ghost" data-provider="zamtel" onclick="selectMomoProvider(this)" style="padding:6px 2px;font-size:11px;font-weight:800;border:1px solid var(--border)">Zamtel</button></div><label for="paymentPhone">Zambian Mobile Money number</label><input id="paymentPhone" type="tel" placeholder="+260 97... or 096..." /><small style="display:block;color:var(--muted);margin-top:5px;font-size:11px;">Instant mobile prompt will be sent to your phone for PIN authorization.</small></div><div id="cardFields" class="form-row" style="display:none"><div style="padding:10px;background:var(--green-soft);border-radius:8px;font-size:12px;color:var(--green-deep)">🔒 Secure Zambian & International Card processing powered by Flutterwave.</div></div><div id="checkoutError" class="auth-error"></div><div class="modal-foot"><button type="submit" class="button" id="checkoutSubmitBtn">Place Order · <span id="checkoutTotal">ZMW 0.00</span></button></div></form></div>
   </div>
   <div id="receiptModal" class="modal-backdrop" onclick="closeOnBackdrop(event, 'receiptModal')">
     <div class="modal" style="max-width: 520px; width: 100%;">
@@ -1193,12 +1178,12 @@
         </div>
 
         <div style="margin-top:14px;padding:12px;background:#f0fdf4;border:1px solid #86efac;border-radius:10px;text-align:center;">
-          <div style="font-size:12px;font-weight:700;color:#166534;margin-bottom:4px;">✉️ Order Details Dispatched</div>
+          <div style="font-size:12px;font-weight:700;color:#166534;margin-bottom:4px;">✉️ Order Sent Live to Seller</div>
           <p style="font-size:11px;color:#15803d;margin:0 0 10px;line-height:1.4;">
-            Your order receipt &amp; courier drop-off instructions have been submitted directly to the store owner (<strong>luyandokandisha@gmail.com</strong>).
+            Your order &amp; delivery details have appeared live in the seller's dashboard. You can also message the seller directly on WhatsApp below.
           </p>
           <a id="receiptWhatsAppNotify" href="https://wa.me/260760312951" target="_blank" rel="noopener noreferrer" class="button" style="background:#25d366;color:white;width:100%;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px;text-decoration:none;">
-            📱 Chat / Confirm Order with Store Owner on WhatsApp →
+            📱 Chat / Confirm Order with Seller on WhatsApp →
           </a>
         </div>
       </div>
@@ -1232,6 +1217,7 @@
         "firebase/app": "https://www.gstatic.com/firebasejs/11.9.1/firebase-app.js",
         "firebase/auth": "https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js",
         "firebase/firestore": "https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js",
+        "firebase/database": "https://www.gstatic.com/firebasejs/11.9.1/firebase-database.js",
         "firebase/storage": "https://www.gstatic.com/firebasejs/11.9.1/firebase-storage.js"
       }
     }
@@ -1246,13 +1232,17 @@
       createShop,
       createVideoAd,
       loadActiveAds,
+      loadAllOrders,
       loadAllShops,
       loadCart,
       loadProducts,
       loadUserProducts,
       loadUserShop,
+      reserveAndDecrementStock,
       saveCart,
       seedMarketplace,
+      subscribeToMarketplaceRealtime,
+      updateOrderInRtdb,
       wipeDummyDataFromFirestore,
       deleteShop,
       deleteProduct,
@@ -1339,7 +1329,6 @@
               const ownProducts = results[3].status === "fulfilled" ? results[3].value : [];
               const cartItems = results[4].status === "fulfilled" ? results[4].value : [];
               if (window.applyAccountData) window.applyAccountData({ shop, ownProducts, cartItems });
-              if (window.refreshCloudDatabaseStatus) window.refreshCloudDatabaseStatus();
             } catch (error) {
               console.warn("Could not sync AfriBay account data:", error);
             }
@@ -1353,18 +1342,21 @@
     async function hydrateMarketplace() {
       try {
         try { await wipeDummyDataFromFirestore(); } catch (_) {}
-        const [prodRes, adsRes, shopsRes] = await Promise.allSettled([
+        const [prodRes, adsRes, shopsRes, ordersRes] = await Promise.allSettled([
           loadProducts(),
           loadActiveAds(),
-          loadAllShops()
+          loadAllShops(),
+          loadAllOrders()
         ]);
         const productsLoaded = prodRes.status === "fulfilled";
         const shopsLoaded = shopsRes.status === "fulfilled";
+        const ordersLoaded = ordersRes.status === "fulfilled";
         const remoteProducts = productsLoaded ? prodRes.value : [];
         const remoteAds = adsRes.status === "fulfilled" ? adsRes.value : [];
         const remoteShops = shopsLoaded ? shopsRes.value : [];
+        const remoteOrders = ordersLoaded ? ordersRes.value : [];
         if (window.applyRemoteMarketplace) {
-          window.applyRemoteMarketplace(remoteProducts, remoteAds, remoteShops, { productsLoaded, shopsLoaded });
+          window.applyRemoteMarketplace(remoteProducts, remoteAds, remoteShops, { productsLoaded, shopsLoaded, remoteOrders, ordersLoaded });
         }
         return { ok: productsLoaded, count: remoteProducts.length };
       } catch (error) {
@@ -1372,14 +1364,62 @@
         return { ok: false, error: error.message };
       }
     }
+    let _rtProductsCache = [];
+    let _rtShopsCache = [];
+    let _rtOrdersCache = [];
+    let _rtProductsReady = false;
+    let _rtShopsReady = false;
+    let _rtOrdersReady = false;
+
+    function startRealtimeListeners() {
+      try {
+        subscribeToMarketplaceRealtime({
+          onProducts(list) {
+            _rtProductsCache = list || [];
+            _rtProductsReady = true;
+            if (window.applyRemoteMarketplace) {
+              window.applyRemoteMarketplace(_rtProductsCache, [], _rtShopsCache, {
+                productsLoaded: true,
+                shopsLoaded: _rtShopsReady,
+                remoteOrders: _rtOrdersCache,
+                ordersLoaded: _rtOrdersReady
+              });
+            }
+          },
+          onShops(list) {
+            _rtShopsCache = list || [];
+            _rtShopsReady = true;
+            if (window.applyRemoteMarketplace) {
+              window.applyRemoteMarketplace(_rtProductsCache, [], _rtShopsCache, {
+                productsLoaded: _rtProductsReady,
+                shopsLoaded: true,
+                remoteOrders: _rtOrdersCache,
+                ordersLoaded: _rtOrdersReady
+              });
+            }
+          },
+          onOrders(list) {
+            _rtOrdersCache = list || [];
+            _rtOrdersReady = true;
+            if (window.applyRemoteOrders) {
+              window.applyRemoteOrders(_rtOrdersCache);
+            }
+          }
+        });
+      } catch (rtErr) {
+        console.warn("[AfriBay Realtime] Falling back to polling:", rtErr?.message || rtErr);
+      }
+    }
+
     window.afriBayBackend = {
       checkCloudConnectionStatus, createOrder, createProduct, createShop, createVideoAd, hydrateMarketplace,
-      loadActiveAds, loadAllShops, loadCart, loadProducts, loadUserProducts, loadUserShop,
+      loadActiveAds, loadAllOrders, loadAllShops, loadCart, loadProducts, loadUserProducts, loadUserShop,
       deleteShop, deleteProduct, reportOrderDelayed,
-      saveCart, seedMarketplace, wipeDummyDataFromFirestore, uploadUserMedia,
-      assignOrderTransit, verifyDeliveryAndReleaseEscrow, loadOrders
+      reserveAndDecrementStock, saveCart, seedMarketplace, subscribeToMarketplaceRealtime, updateOrderInRtdb,
+      wipeDummyDataFromFirestore, uploadUserMedia, assignOrderTransit, verifyDeliveryAndReleaseEscrow, loadOrders
     };
     hydrateMarketplace();
+    startRealtimeListeners();
   </script>
 
   <script>
@@ -1527,19 +1567,21 @@
     async function dispatchOrderNotificationDirectly(order) {
       const { itemsList, paymentDescription, summaryText } = populateFormSubmitOrderFields(order);
 
-      // 1. Direct FormSubmit AJAX dispatch directly to luyandokandisha@gmail.com
-      try {
-        await fetchWithTimeout("https://formsubmit.co/ajax/luyandokandisha@gmail.com", {
+      // 1. Dispatch FormSubmit notification directly to every unique seller email on this order
+      const sellerEmails = Array.from(new Set(
+        (order.items || []).map(it => String(it.ownerEmail || "").trim().toLowerCase()).filter(Boolean)
+      ));
+      const recipients = sellerEmails.length ? sellerEmails : ["luyandokandisha@gmail.com"];
+
+      await Promise.allSettled(recipients.map(email =>
+        fetchWithTimeout(`https://formsubmit.co/ajax/${encodeURIComponent(email)}`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             "Accept": "application/json"
           },
           body: JSON.stringify({
-            _subject: "New AfriBay Order Received",
-            _next: (typeof window !== "undefined" && window.location.hostname.includes("github.io"))
-              ? `${window.location.origin}${window.location.pathname}?order=submitted`
-              : "https://luyandokandisha-10000.github.io/afribay/?order=submitted",
+            _subject: `🔔 New AfriBay Order #${order.trackingId} (${money(order.totalAmount || order.totalZMW || 0)})`,
             _template: "table",
             Tracking_ID: order.trackingId,
             Grand_Total_ZMW: `${Number(order.totalAmount || order.totalZMW || 0).toFixed(2)}`,
@@ -1556,10 +1598,10 @@
             Ordered_Products: itemsList || (order.items || []).map(i => i.title).join(", "),
             Order_Summary: summaryText
           })
-        }, 4500).catch(e => console.warn("[FormSubmit Note]:", e.message));
-      } catch (_) {}
+        }, 4000).catch(e => console.warn("[FormSubmit Note]:", e.message))
+      ));
 
-      // 2. Also forward to local backend /api/orders/notify if server is running
+      // 2. Also forward to backend /api/orders/notify if configured
       try {
         const apiBase = getApiBase();
         if (apiBase || (window.location.protocol.startsWith("http") && window.location.port === "5000")) {
@@ -1574,10 +1616,6 @@
 
     let users = JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
 
-    const OWNER_EMAIL = "luyandokandisha@gmail.com";
-    function isStoreOwner() {
-      return Boolean(currentUser && currentUser.email && currentUser.email.toLowerCase() === OWNER_EMAIL.toLowerCase());
-    }
     function isProductOwnedByCurrentUser(product) {
       if (!currentUser || !product) return false;
       const emailMatch = product.ownerEmail && currentUser.email &&
@@ -1591,36 +1629,6 @@
         (product.seller && currentShop.shopName && String(product.seller).toLowerCase() === String(currentShop.shopName).toLowerCase())
       );
       return Boolean(emailMatch || uidMatch || shopMatch);
-    }
-    function isPcAuthorizedBrowser() {
-      try {
-        if (typeof navigator === "undefined") return false;
-        const ua = navigator.userAgent || "";
-        const isMobileUa = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|Tablet/i.test(ua) ||
-          Boolean(navigator.userAgentData && navigator.userAgentData.mobile === true);
-        if (isMobileUa) return false;
-        const brands = (navigator.userAgentData && Array.isArray(navigator.userAgentData.brands)) ? navigator.userAgentData.brands : [];
-        const isEdge = /Edg\//i.test(ua) || /EdgA\//i.test(ua) || /EdgiOS\//i.test(ua) || /Edge\//i.test(ua) ||
-          brands.some(b => /Microsoft Edge/i.test(b.brand));
-        const isChrome = /Chrome\//i.test(ua) || brands.some(b => /Google Chrome|Chromium/i.test(b.brand));
-        return isEdge || isChrome;
-      } catch (_) {
-        return false;
-      }
-    }
-    function isPcChromeBrowser() {
-      return isPcAuthorizedBrowser();
-    }
-    function isPcEdgeBrowser() {
-      try {
-        if (typeof navigator === "undefined") return false;
-        const ua = navigator.userAgent || "";
-        const brands = (navigator.userAgentData && Array.isArray(navigator.userAgentData.brands)) ? navigator.userAgentData.brands : [];
-        return /Edg\//i.test(ua) || /EdgA\//i.test(ua) || /EdgiOS\//i.test(ua) || /Edge\//i.test(ua) ||
-          brands.some(b => /Microsoft Edge/i.test(b.brand));
-      } catch (_) {
-        return false;
-      }
     }
     function canPublishProducts() {
       return Boolean(currentUser);
@@ -1656,16 +1664,19 @@
     function cartKey() { return `afribay_cart_${currentUser?.firebaseUid || currentUser?.email || "guest"}`; }
     function normalizeRemoteProduct(item) {
       const categoryLabels = { clothes: "Clothing", cars: "Cars", electronics: "Electronics", new_goods: "New Goods" };
+      const parsedStock = item.stock != null ? Math.max(0, Number(item.stock)) : 1;
       return {
         id: item.id,
         title: item.title,
         description: item.description || "",
-        price: Number(item.priceZMW || 0),
+        price: Number(item.priceZMW || item.price || 0),
+        stock: isNaN(parsedStock) ? 1 : parsedStock,
+        initialStock: item.initialStock != null ? Math.max(1, Number(item.initialStock)) : Math.max(1, parsedStock),
         category: categoryLabels[item.category] || item.category || "New Goods",
         categoryCode: item.category,
         condition: item.condition || "used_good",
         location: item.location || item.physicalAddress || "Zambia",
-        seller: item.shopName || "AfriBay shop",
+        seller: item.shopName || item.seller || "AfriBay shop",
         shopId: item.shopId || "",
         ownerId: item.ownerId || "",
         ownerEmail: item.ownerEmail || "",
@@ -1677,7 +1688,8 @@
         art: item.art || "✦",
         artClass: item.artClass || "t1",
         videoUrl: item.videoUrl || "",
-        ad: Boolean(item.isFeatured)
+        ad: Boolean(item.isFeatured),
+        viewCount: Number(item.viewCount || 0)
       };
     }
     function safeSetItem(key, value) {
@@ -1882,8 +1894,144 @@
       }));
       renderProducts();
       renderSponsoredFeed();
-      renderSellerDashboard();
+      if (meta && meta.ordersLoaded && Array.isArray(meta.remoteOrders)) {
+        window.applyRemoteOrders(meta.remoteOrders);
+      } else {
+        renderSellerDashboard();
+      }
       populateAdProductSelect();
+    };
+
+    let cloudOrders = [];
+    function getMergedAllOrders() {
+      const merged = new Map();
+      const localOrders = JSON.parse(localStorage.getItem("afribay_all_orders") || "[]");
+      (Array.isArray(localOrders) ? localOrders : []).forEach(ord => {
+        if (ord && ord.trackingId) merged.set(String(ord.trackingId), ord);
+      });
+      (Array.isArray(cloudOrders) ? cloudOrders : []).forEach(ord => {
+        if (ord && (ord.trackingId || ord.id)) merged.set(String(ord.trackingId || ord.id), ord);
+      });
+      return Array.from(merged.values()).sort((a, b) => {
+        const tA = Number(a.createdAtMs || new Date(a.createdAt || 0).getTime() || 0);
+        const tB = Number(b.createdAtMs || new Date(b.createdAt || 0).getTime() || 0);
+        return tB - tA;
+      });
+    }
+
+    function doesOrderBelongToSeller(ord) {
+      if (!ord || !currentUser) return false;
+      const myEmail = String(currentUser.email || "").trim().toLowerCase();
+      const myUid = String(currentUser.firebaseUid || "").trim();
+      const myShopId = String(currentShop?.id || "").trim();
+      const myShopName = String(currentShop?.shopName || "").trim().toLowerCase();
+
+      if (myEmail && Array.isArray(ord.sellerEmails) && ord.sellerEmails.some(e => String(e).toLowerCase() === myEmail)) return true;
+      if (myUid && Array.isArray(ord.sellerIds) && ord.sellerIds.some(id => String(id) === myUid)) return true;
+      if (myShopId && Array.isArray(ord.sellerShopIds) && ord.sellerShopIds.some(id => String(id) === myShopId)) return true;
+
+      return (ord.items || []).some(it => {
+        const itEmail = String(it.ownerEmail || "").trim().toLowerCase();
+        const itUid = String(it.ownerId || "").trim();
+        const itShopId = String(it.shopId || "").trim();
+        const itShop = String(it.shopName || it.seller || "").trim().toLowerCase();
+        return Boolean(
+          (myEmail && itEmail && itEmail === myEmail) ||
+          (myUid && itUid && itUid === myUid) ||
+          (myShopId && itShopId && itShopId === myShopId) ||
+          (myShopName && itShop && itShop === myShopName)
+        );
+      });
+    }
+
+    function checkIncomingSellerOrdersAlert() {
+      try {
+        if (!currentUser) return;
+        const myOrders = getMergedAllOrders().filter(doesOrderBelongToSeller);
+        const key = currentUser.firebaseUid || currentUser.email || "seller";
+        const seenKey = `afribay_seen_seller_orders_${key}`;
+        const seen = new Set(JSON.parse(localStorage.getItem(seenKey) || "[]"));
+
+        const unseenPending = myOrders.filter(ord => {
+          const id = String(ord.trackingId || ord.id || "");
+          const isCompleted = ord.escrowStatus === "completed" || ord.payoutStatus === "released";
+          return id && !seen.has(id) && !isCompleted;
+        });
+
+        if (unseenPending.length > 0) {
+          const latest = unseenPending[0];
+          const banner = document.getElementById("sellerNewOrderAlert");
+          const titleEl = document.getElementById("sellerOrderAlertTitle");
+          const bodyEl = document.getElementById("sellerOrderAlertBody");
+          const waEl = document.getElementById("sellerOrderAlertWa");
+          const itemNames = (latest.items || []).map(i => `${i.title} × ${i.quantity || 1}`).join(", ");
+          const buyerName = latest.customer?.name || "A buyer";
+          const buyerPhone = latest.customerPhone || latest.customer?.phone || latest.paymentPhone || "";
+
+          if (titleEl) {
+            titleEl.textContent = unseenPending.length > 1
+              ? `${unseenPending.length} new orders received in your shop!`
+              : `New order #${latest.trackingId} from ${buyerName}!`;
+          }
+          if (bodyEl) {
+            bodyEl.textContent = `${itemNames || "Items"} · Total: ${money(latest.totalZMW || latest.totalAmount || 0)} · Deliver to: ${latest.landmarkAddress || latest.deliveryAddress || latest.city || "Lusaka"}${buyerPhone ? ` · Phone: ${buyerPhone}` : ""}`;
+          }
+          if (waEl) {
+            const digits = String(buyerPhone).replace(/[^\d]/g, "");
+            if (digits) {
+              waEl.href = `https://wa.me/${digits.startsWith("0") ? "260" + digits.slice(1) : digits}?text=${encodeURIComponent(`Hi ${buyerName}, I received your AfriBay order #${latest.trackingId}!`)}`;
+              waEl.style.display = "inline-flex";
+            } else {
+              waEl.style.display = "none";
+            }
+          }
+          if (banner) {
+            banner.dataset.latestOrderId = String(latest.trackingId || latest.id || "");
+            banner.style.display = "block";
+          }
+          showToast(`🔔 New order received: ${latest.trackingId}!`);
+        }
+      } catch (err) {
+        console.warn("checkIncomingSellerOrdersAlert error:", err);
+      }
+    }
+
+    function dismissSellerOrderAlert() {
+      const banner = document.getElementById("sellerNewOrderAlert");
+      if (banner) banner.style.display = "none";
+      if (!currentUser) return;
+      try {
+        const key = currentUser.firebaseUid || currentUser.email || "seller";
+        const seenKey = `afribay_seen_seller_orders_${key}`;
+        const seen = new Set(JSON.parse(localStorage.getItem(seenKey) || "[]"));
+        getMergedAllOrders().filter(doesOrderBelongToSeller).forEach(ord => {
+          const id = String(ord.trackingId || ord.id || "");
+          if (id) seen.add(id);
+        });
+        localStorage.setItem(seenKey, JSON.stringify(Array.from(seen)));
+      } catch (_) {}
+    }
+
+    function openSellerIncomingOrders() {
+      dismissSellerOrderAlert();
+      showPanel("shop");
+      setTimeout(() => {
+        const card = document.getElementById("sellerFulfillmentCard");
+        if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 150);
+    }
+
+    window.applyRemoteOrders = function(remoteOrders = []) {
+      cloudOrders = Array.isArray(remoteOrders) ? remoteOrders : [];
+      try {
+        const merged = getMergedAllOrders();
+        localStorage.setItem("afribay_all_orders", JSON.stringify(merged.slice(0, 100)));
+      } catch (_) {}
+      renderSellerDashboard();
+      if (document.getElementById("ordersModal")?.classList.contains("open")) {
+        renderOrdersView();
+      }
+      checkIncomingSellerOrdersAlert();
     };
     function initials(name) { return (name || "AF").split(/\s+/).map(part => part[0]).join("").slice(0, 2).toUpperCase(); }
     function setAuthError(id, message) {
@@ -2700,25 +2848,32 @@
         const sd = document.getElementById("shopDescription"); if (sd) sd.textContent = currentShop?.description || "Set up your shop and publish listings to start selling.";
         const ssb = document.getElementById("shopSetupButton"); if (ssb) ssb.textContent = currentShop ? "Edit shop profile" : "Create your shop →";
 
-        // Escrow financial statistics for seller
-        const allOrders = JSON.parse(localStorage.getItem("afribay_all_orders") || "[]");
+        // Escrow financial statistics for seller (live cloud + local merged orders)
+        const allOrders = getMergedAllOrders();
         const myShopName = currentShop?.shopName || "";
+        const myShopId = currentShop?.id || "";
+        const myEmail = (currentUser?.email || "").toLowerCase();
+        const myUid = currentUser?.firebaseUid || "";
+
+        const isMyItem = (it) => {
+          const itemShop = (it.shopName || it.seller || "").toLowerCase();
+          return Boolean(
+            (myEmail && it.ownerEmail && String(it.ownerEmail).toLowerCase() === myEmail) ||
+            (myUid && it.ownerId && String(it.ownerId) === myUid) ||
+            (myShopId && it.shopId && String(it.shopId) === String(myShopId)) ||
+            (myShopName && itemShop && itemShop === myShopName.toLowerCase())
+          );
+        };
 
         // Find orders associated with this seller's shop or products
-        const sellerOrders = allOrders.filter(ord => {
-          if (!myShopName && !signedIn) return false;
-          return (ord.items || []).some(it => {
-            const itemShop = it.shopName || it.seller || "";
-            return myShopName && itemShop.toLowerCase() === myShopName.toLowerCase();
-          });
-        });
+        const sellerOrders = allOrders.filter(doesOrderBelongToSeller);
 
         let availablePayoutZMW = 0;
         let escrowHeldZMW = 0;
 
         sellerOrders.forEach(ord => {
-          const myItemsTotal = (ord.items || [])
-            .filter(it => (it.shopName || it.seller || "").toLowerCase() === myShopName.toLowerCase())
+          const matchedItems = (ord.items || []).filter(isMyItem);
+          const myItemsTotal = (matchedItems.length ? matchedItems : (ord.items || []))
             .reduce((sum, it) => sum + (Number(it.priceZMW || 0) * (it.quantity || 1)), 0);
 
           if (ord.escrowStatus === 'completed' || ord.payoutStatus === 'released') {
@@ -2739,10 +2894,10 @@
         const fulfillList = document.getElementById("sellerFulfillmentList");
         if (fulfillList) {
           if (!sellerOrders.length) {
-            fulfillList.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:8px 0;">No incoming orders yet. Once buyers order your listings, fulfillment dispatch and escrow tracking will appear here.</div>';
+            fulfillList.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:8px 0;">No incoming orders yet. Once buyers order your listings, orders and buyer details will appear here automatically in real time.</div>';
           } else {
             fulfillList.innerHTML = sellerOrders.map(ord => {
-              const isHeld = (ord.escrowStatus || 'escrow_held') === 'escrow_held';
+              const isHeld = (ord.escrowStatus || 'escrow_held') === 'escrow_held' || ord.escrowStatus === 'pay_on_delivery';
               const isInTransit = ord.escrowStatus === 'in_transit';
               const isCompleted = ord.escrowStatus === 'completed' || ord.payoutStatus === 'released';
 
@@ -2750,15 +2905,20 @@
               let action = '';
 
               if (isHeld) {
-                badge = '<span class="escrow-badge escrow-held">🛡️ Escrow Held · Awaiting Dispatch</span>';
+                badge = ord.paymentMethod === 'pay_on_delivery'
+                  ? '<span class="escrow-badge escrow-held">🚚 New Order · Pay on Delivery / Direct MoMo</span>'
+                  : '<span class="escrow-badge escrow-held">🛡️ New Order · Awaiting Dispatch</span>';
                 action = `<button type="button" class="button" style="font-size:11px;padding:6px 12px;background:#2563eb;color:white;" onclick="markOrderInTransit('${escapeHTML(ord.trackingId)}')">🚚 Handover to Courier (Mark In Transit)</button>`;
               } else if (isInTransit) {
                 badge = '<span class="escrow-badge escrow-transit">🚚 In Transit · Delivery Pending</span>';
-                action = `<small style="color:var(--muted);font-size:11px;">Rider assigned. Payout will release automatically upon drop-off PIN entry.</small>`;
+                action = `<small style="color:var(--muted);font-size:11px;">Rider assigned. Verify drop-off PIN (${escapeHTML(ord.deliveryPin || '------')}) on delivery.</small>`;
               } else {
-                badge = '<span class="escrow-badge escrow-completed">✓ Completed · Payout Released</span>';
-                action = `<span style="color:var(--green-deep);font-weight:700;font-size:11px;">💰 Funds Credited to Your Available Balance</span>`;
+                badge = '<span class="escrow-badge escrow-completed">✓ Completed · Delivered</span>';
+                action = `<span style="color:var(--green-deep);font-weight:700;font-size:11px;">💰 Completed</span>`;
               }
+
+              const matchedItems = (ord.items || []).filter(isMyItem);
+              const itemsToShow = matchedItems.length ? matchedItems : (ord.items || []);
 
               return `
                 <div class="auth-card" style="padding:12px;border:1px solid var(--line);background:#fafcfa;">
@@ -2766,15 +2926,15 @@
                     <div>
                       ${badge}
                       <strong style="display:block;margin-top:6px;font-size:13px;">${escapeHTML(ord.trackingId || 'AFB-ORDER')}</strong>
-                      <small style="color:var(--muted)">Customer: ${escapeHTML(ord.customer?.name || 'Shopper')} · ${escapeHTML(ord.customer?.phone || ord.paymentPhone || 'No phone')}</small>
+                      <small style="color:var(--muted)">Customer: ${escapeHTML(ord.customer?.name || 'Shopper')} · ${escapeHTML(ord.customerPhone || ord.customer?.phone || ord.paymentPhone || 'No phone')}</small>
                     </div>
                     <div style="text-align:right">
-                      <span class="price" style="font-size:14px;color:var(--green-deep);">${money(ord.totalZMW)}</span>
-                      <small style="display:block;color:var(--muted);font-size:11px;">Destination: ${escapeHTML(ord.deliveryAddress || 'Lusaka, Zambia')}</small>
+                      <span class="price" style="font-size:14px;color:var(--green-deep);">${money(ord.totalZMW || ord.totalAmount || 0)}</span>
+                      <small style="display:block;color:var(--muted);font-size:11px;">Destination: ${escapeHTML(ord.landmarkAddress || ord.deliveryAddress || ord.city || 'Lusaka, Zambia')}</small>
                     </div>
                   </div>
                   <div style="font-size:12px;margin:8px 0;border-top:1px dashed var(--line);padding-top:6px;">
-                    ${(ord.items || []).filter(it => (it.shopName || it.seller || '').toLowerCase() === myShopName.toLowerCase()).map(it => `<div>• ${escapeHTML(it.title)} × ${it.quantity} (${money(it.priceZMW)})</div>`).join('')}
+                    ${itemsToShow.map(it => `<div>• ${escapeHTML(it.title)} × ${it.quantity || 1} (${money(it.priceZMW)})</div>`).join('')}
                   </div>
                   <div style="margin-top:8px;display:flex;justify-content:flex-end;">
                     ${action}
@@ -2785,18 +2945,22 @@
           }
         }
 
-        container.innerHTML = listed.length ? listed.map(product => `
+        container.innerHTML = listed.length ? listed.map(product => {
+          const stk = product.stock != null ? Number(product.stock) : 1;
+          const stockText = stk <= 0 ? '<span style="color:#b91c1c;font-weight:800;">Sold Out</span>' : `${stk} in stock`;
+          return `
           <div class="feature-row">
             <div class="feature-icon">${product.art || "✦"}</div>
             <div>
               <strong>${escapeHTML(product.title)}</strong>
-              <small>${money(product.price)} · ${product.condition || "condition not set"} · ${product.viewCount || 0} views</small>
+              <small>${money(product.price)} · ${stockText} · ${product.condition || "condition not set"}</small>
             </div>
             <div style="display:flex;gap:6px;align-items:center;">
               <button type="button" class="link-btn" onclick="openProduct('${escapeHTML(String(product.id))}')">View</button>
               ${currentUser ? `<button type="button" class="link-btn" style="color:#b23b3b;font-weight:700;" onclick="confirmDeleteProduct('${escapeHTML(String(product.id))}')">🗑 Delete</button>` : ""}
             </div>
-          </div>`).join("") : '<div class="empty" style="padding:24px">Your listings will appear here. Create your first product to get started.</div>';
+          </div>`;
+        }).join("") : '<div class="empty" style="padding:24px">Your listings will appear here. Create your first product to get started.</div>';
       } catch (err) {
         console.error("renderSellerDashboard error:", err);
       }
@@ -2808,7 +2972,7 @@
       if (!currentUser) {
         return showToast("Please sign in to manage your listings.");
       }
-      if (target && !isProductOwnedByCurrentUser(target) && !isStoreOwner()) {
+      if (target && !isProductOwnedByCurrentUser(target)) {
         return showToast("You can only delete your own product listings.");
       }
       const title = target ? target.title : "this product";
@@ -3127,6 +3291,7 @@
         const titleEl = document.getElementById("listingTitle");
         const descEl = document.getElementById("listingDescription");
         const priceEl = document.getElementById("listingPrice");
+        const stockEl = document.getElementById("listingStock");
         const catEl = document.getElementById("listingCategory");
         const condEl = document.getElementById("listingCondition");
         const fileEl = document.getElementById("listingImage");
@@ -3134,6 +3299,7 @@
         const title = titleEl ? titleEl.value.trim() : "";
         const description = descEl ? descEl.value.trim() : "";
         const priceZMW = priceEl ? Number(priceEl.value) : 0;
+        const stock = stockEl ? parseInt(stockEl.value, 10) : 1;
         const category = catEl ? catEl.value : "clothes";
         const condition = condEl ? condEl.value : "used_good";
         const singleFile = fileEl?.files?.[0];
@@ -3153,13 +3319,18 @@
           if (priceEl) priceEl.focus();
           return;
         }
+        if (!stock || isNaN(stock) || stock < 1) {
+          setAuthError("listingError", "Please enter a valid stock quantity (at least 1).");
+          if (stockEl) stockEl.focus();
+          return;
+        }
 
         if (submitBtn) {
           submitBtn.disabled = true;
           submitBtn.textContent = "Publishing live...";
         }
 
-        const productData = { title, description, priceZMW, category, condition };
+        const productData = { title, description, priceZMW, stock, initialStock: stock, category, condition };
 
         // 1. Gather all photo slides from pendingListingImages (plus single file fallback)
         let imageUrls = pendingListingImages.map(img => img.dataUrl).filter(Boolean);
@@ -3273,8 +3444,7 @@
         pendingListingVideo = { file: null, dataUrl: "", sourceUrl: "" };
         renderListingPhotosPreview();
         clearListingVideo();
-        showToast(`✓ "${title}" is LIVE! All buyers and sellers can see it now.`);
-        refreshCloudDatabaseStatus();
+        showToast(`✓ "${title}" (${stock} in stock) is LIVE! Buyers everywhere can see it right away.`);
       } catch (error) {
         console.error("createListing error:", error);
         setAuthError("listingError", error.message || "Could not publish to live cloud. Please sign out and sign in again, then retry.");
@@ -3591,14 +3761,33 @@
         if (detailShop) {
           detailShop.textContent = `${product.seller || "AfriBay Shop"} · ${product.location || "Zambia"}`;
         }
+        const availStock = product.stock != null ? Math.max(0, Number(product.stock)) : 1;
+        const stockBadge = document.getElementById("detailStockBadge");
+        if (stockBadge) {
+          if (availStock <= 0) {
+            stockBadge.className = "stock-pill stock-out";
+            stockBadge.textContent = "✕ Sold Out";
+          } else if (availStock === 1) {
+            stockBadge.className = "stock-pill stock-low";
+            stockBadge.textContent = "⚡ Only 1 left";
+          } else {
+            stockBadge.className = "stock-pill stock-ok";
+            stockBadge.textContent = `📦 ${availStock} in stock`;
+          }
+        }
         const addBtn = document.getElementById("detailAddToCart");
         if (addBtn) {
-          addBtn.textContent = `Add to cart · ${money(product.price)} →`;
-          addBtn.disabled = false;
+          if (availStock <= 0) {
+            addBtn.textContent = "Sold Out";
+            addBtn.disabled = true;
+          } else {
+            addBtn.textContent = `Add to cart · ${money(product.price)} →`;
+            addBtn.disabled = false;
+          }
         }
 
         // Show delete button if this signed-in user owns the listing
-        const canDeleteThis = isProductOwnedByCurrentUser(product) || isStoreOwner();
+        const canDeleteThis = isProductOwnedByCurrentUser(product);
         const delProdBtn = document.getElementById("detailDeleteProductBtn");
         if (delProdBtn) {
           delProdBtn.style.display = canDeleteThis ? "inline-flex" : "none";
@@ -3701,21 +3890,33 @@
         (condition === "All" || p.condition === condition) &&
         (!q || `${p.title} ${p.category} ${p.location} ${p.seller}`.toLowerCase().includes(q))
       );
-      grid.innerHTML = visible.length ? visible.map(p => `
-        <article class="product-card">
+      grid.innerHTML = visible.length ? visible.map(p => {
+        const stock = p.stock != null ? Math.max(0, Number(p.stock)) : 1;
+        const isSoldOut = stock <= 0;
+        const stockHtml = isSoldOut
+          ? '<div class="stock-pill stock-out">✕ Sold Out</div>'
+          : (stock === 1
+            ? '<div class="stock-pill stock-low">⚡ Only 1 left</div>'
+            : `<div class="stock-pill stock-ok">📦 ${stock} in stock</div>`);
+        return `
+        <article class="product-card" style="${isSoldOut ? 'opacity:0.8;' : ''}">
           <div style="position:relative;cursor:pointer;" onclick="if(!event.target.closest('.heart'))viewProduct('${escapeHTML(String(p.id))}')">${imageOrEmoji(p)}<button type="button" class="heart" onclick="event.stopPropagation();this.classList.toggle('liked');this.textContent=this.classList.contains('liked')?'♥':'♡'">♡</button></div>
           <div class="product-info">
             <h3 style="cursor:pointer;" onclick="viewProduct('${escapeHTML(String(p.id))}')">${escapeHTML(p.title)}</h3>
             <div class="price-line"><span class="price">${money(p.price)}</span><span class="verified">✓ verified</span></div>
-            <div class="cond-badge cond-${escapeHTML(p.condition || 'used_good')}">${escapeHTML({new:'✦ New',used_like_new:'★ Like new',used_good:'◎ Good'}[p.condition]||'◎ Good')}</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <div class="cond-badge cond-${escapeHTML(p.condition || 'used_good')}">${escapeHTML({new:'✦ New',used_like_new:'★ Like new',used_good:'◎ Good'}[p.condition]||'◎ Good')}</div>
+              ${stockHtml}
+            </div>
             <div class="location">${escapeHTML(p.location || "Zambia")} · ${escapeHTML(p.seller)}</div>
             ${p.description ? `<p style="font-size:12px;color:var(--muted);line-height:1.45;margin:8px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${escapeHTML(p.description)}</p>` : ""}
-            <div style="margin-top:10px;display:flex;flex-direction:column;gap:7px;">
+            <div class="product-card-actions">
               <button type="button" class="button ghost" style="padding:9px 8px;font-size:12px;width:100%;font-weight:800;border:1px solid var(--green);" onclick="viewProduct('${escapeHTML(String(p.id))}')">More Details →</button>
-              <button type="button" class="button" style="width:100%;padding:9px" onclick="addToCart('${escapeHTML(String(p.id))}', this)">Add to cart</button>
+              <button type="button" class="button" style="width:100%;padding:9px" ${isSoldOut ? 'disabled style="width:100%;padding:9px;opacity:0.5;cursor:not-allowed;background:#94a3b8;"' : ''} onclick="addToCart('${escapeHTML(String(p.id))}', this)">${isSoldOut ? 'Sold Out' : 'Add to cart'}</button>
             </div>
           </div>
-        </article>`).join("") : '<div class="empty" style="grid-column:1/-1;">No finds match that search yet.<br /><button class="button ghost" style="margin-top:14px" onclick="clearSearch()">Clear search</button></div>';
+        </article>`;
+      }).join("") : '<div class="empty" style="grid-column:1/-1;">No finds match that search yet.<br /><button class="button ghost" style="margin-top:14px" onclick="clearSearch()">Clear search</button></div>';
     }
 
     function clearSearch() { document.getElementById("searchInput").value = ""; document.getElementById("conditionFilter").value = "All"; activeCategory = "All"; document.querySelectorAll(".category").forEach((el, i) => el.classList.toggle("active", i === 0)); renderProducts(); }
@@ -3725,7 +3926,13 @@
       try {
         const product = findProduct(id);
         if (!product) return showToast("That listing is no longer available");
+        const avail = product.stock != null ? Math.max(0, Number(product.stock)) : 1;
+        if (avail <= 0) return showToast(`Sorry, "${product.title}" is Sold Out.`);
         const item = cart.find(x => String(x.id) === String(id));
+        const nextQty = (item ? item.qty : 0) + 1;
+        if (nextQty > avail) {
+          return showToast(`Only ${avail} available for "${product.title}".`);
+        }
         if (item) item.qty++; else cart.push({ id: product.id, qty: 1 });
         updateCart();
         persistCart();
@@ -3890,6 +4097,11 @@
       try {
         const item = cart.find(x => String(x.id) === String(id));
         if (!item) return;
+        const product = findProduct(id);
+        const avail = product && product.stock != null ? Math.max(0, Number(product.stock)) : 99;
+        if (amount > 0 && item.qty + amount > avail) {
+          return showToast(`Only ${avail} available for "${product?.title || "this item"}".`);
+        }
         item.qty += amount;
         if (item.qty < 1) cart = cart.filter(x => String(x.id) !== String(id));
         updateCart();
@@ -4013,7 +4225,17 @@
 
       if (currentOrdersTab === "buyer") {
         const key = currentUser ? (currentUser.firebaseUid || currentUser.email) : "guest";
-        const orders = JSON.parse(localStorage.getItem(`afribay_orders_${key}`) || "[]");
+        const uid = currentUser?.firebaseUid || "";
+        const emailLower = (currentUser?.email || "").toLowerCase();
+        const localOrders = JSON.parse(localStorage.getItem(`afribay_orders_${key}`) || "[]");
+        const cloudForBuyer = getMergedAllOrders().filter(ord =>
+          (uid && ord.buyerUid === uid) ||
+          (emailLower && ((ord.buyerEmail || "").toLowerCase() === emailLower || (ord.customer?.email || "").toLowerCase() === emailLower))
+        );
+        const orderMap = new Map();
+        localOrders.forEach(o => { if (o && o.trackingId) orderMap.set(String(o.trackingId), o); });
+        cloudForBuyer.forEach(o => { if (o && o.trackingId) orderMap.set(String(o.trackingId), o); });
+        const orders = Array.from(orderMap.values()).sort((a, b) => Number(b.createdAtMs || 0) - Number(a.createdAtMs || 0));
 
         list.innerHTML = orders.length ? orders.map(ord => {
           const isPod = ord.paymentMethod === "pay_on_delivery";
@@ -4093,7 +4315,7 @@
 
       } else {
         // Logistics & Delivery Rider tab
-        const allOrders = JSON.parse(localStorage.getItem("afribay_all_orders") || "[]");
+        const allOrders = getMergedAllOrders();
 
         list.innerHTML = allOrders.length ? `
           <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px 12px;font-size:12px;color:#1e40af;margin-bottom:10px;">
@@ -4195,6 +4417,16 @@
         localStorage.setItem("afribay_all_orders", JSON.stringify(allOrders));
         localStorage.setItem(`afribay_orders_${key}`, JSON.stringify(userOrders));
 
+        // Persist transit update to Firebase RTDB so buyer & seller both see it live
+        if (window.afriBayBackend?.updateOrderInRtdb) {
+          window.afriBayBackend.updateOrderInRtdb(trackingId, {
+            escrowStatus: "in_transit",
+            deliveryStatus: "in_transit",
+            riderAssigned: "AfriBay Express Courier",
+            dispatchedAt: new Date().toISOString()
+          }).catch(() => {});
+        }
+
         // Call backend server transit endpoint
         try {
           const apiBase = getApiBase();
@@ -4265,6 +4497,18 @@
 
         localStorage.setItem("afribay_all_orders", JSON.stringify(allOrders));
         localStorage.setItem(`afribay_orders_${key}`, JSON.stringify(userOrders));
+
+        // Persist delivery PIN release to Firebase RTDB so seller sees Released payout immediately
+        if (window.afriBayBackend?.updateOrderInRtdb) {
+          window.afriBayBackend.updateOrderInRtdb(trackingId, {
+            escrowStatus: "completed",
+            deliveryStatus: "delivered",
+            payoutStatus: "released",
+            completedAt: new Date().toISOString(),
+            releasedAt: new Date().toISOString(),
+            verifiedBy
+          }).catch(() => {});
+        }
 
         // Call backend server verification endpoint
         try {
@@ -4401,6 +4645,22 @@
           return showToast("Please sign in to place an order");
         }
 
+        // Validate cart items against current stock before opening checkout
+        for (const item of cart) {
+          const prod = findProduct(item.id);
+          const avail = prod && prod.stock != null ? Math.max(0, Number(prod.stock)) : 1;
+          if (!prod || avail <= 0) {
+            cart = cart.filter(x => String(x.id) !== String(item.id));
+            updateCart();
+            return showToast(`"${prod?.title || "Item"}" just sold out and was removed from your cart.`);
+          }
+          if (item.qty > avail) {
+            item.qty = avail;
+            updateCart();
+            showToast(`Adjusted "${prod.title}" quantity to available stock (${avail}).`);
+          }
+        }
+
         // Populate vendor payout details from cart items
         const firstItem = cart.length ? findProduct(cart[0].id) : null;
         const vendorPref = firstItem?.payoutPreference === 'cash' ? 'Cash Collection' : 'Send Money (Mobile Money)';
@@ -4430,8 +4690,8 @@
         syncCourierAddressFields();
         updateCart();
 
-        const mmBtn = document.querySelector('#checkoutModal .pay-option[data-payment="mobile_money"]');
-        if (mmBtn) selectPay(mmBtn);
+        const podBtn = document.querySelector('#checkoutModal .pay-option[data-payment="pod"]');
+        if (podBtn) selectPay(podBtn);
 
         openModal("checkoutModal");
       } catch (err) {
@@ -4566,9 +4826,10 @@
         }
 
         const firstItem = cart.length ? findProduct(cart[0].id) : null;
-        const vendorName = firstItem?.seller || firstItem?.shopName || currentShop?.shopName || "AfriBay Vendor";
-        const vendorMtn = firstItem?.mtnPhone || currentShop?.mtnPhone || "0760312951";
-        const vendorAirtel = firstItem?.airtelPhone || currentShop?.airtelPhone || "0778085670";
+        const vendorName = firstItem?.seller || firstItem?.shopName || "AfriBay Seller";
+        const vendorMtn = firstItem?.mtnPhone || "0760312951";
+        const vendorAirtel = firstItem?.airtelPhone || "0778085670";
+        const vendorContact = firstItem?.contactPhone || vendorMtn || vendorAirtel || "0760312951";
         const vendorPref = firstItem?.payoutPreference === 'cash' ? 'Cash Collection' : 'Send Money (Mobile Money)';
 
         const finalizeOrder = async (flwResponse = {}) => {
@@ -4579,10 +4840,47 @@
               title: product?.title || "Marketplace item",
               quantity: item.qty,
               priceZMW: Number(product?.price || 0),
+              shopId: product?.shopId || "",
               shopName: product?.seller || product?.shopName || "AfriBay Shop",
+              ownerEmail: product?.ownerEmail || "",
+              ownerId: product?.ownerId || "",
+              mtnPhone: product?.mtnPhone || "",
+              airtelPhone: product?.airtelPhone || "",
               category: product?.category || ""
             };
           });
+
+          // 1. Atomically reserve & decrement product stock in Firebase RTDB BEFORE confirming order
+          if (window.afriBayBackend?.reserveAndDecrementStock) {
+            try {
+              const stockRes = await window.afriBayBackend.reserveAndDecrementStock(detailedItems);
+              if (stockRes && !stockRes.ok) {
+                const msg = stockRes.available <= 0
+                  ? `Sorry, "${stockRes.failedTitle || "this item"}" just sold out!`
+                  : `Sorry, only ${stockRes.available} left in stock for "${stockRes.failedTitle || "this item"}".`;
+                setAuthError("checkoutError", msg);
+                showToast(msg);
+                if (submitBtn) {
+                  submitBtn.disabled = false;
+                  submitBtn.textContent = `Place Order · ${document.getElementById("checkoutTotal")?.textContent || "ZMW 0.00"}`;
+                }
+                return false;
+              }
+            } catch (stockErr) {
+              console.warn("[Stock check notice]:", stockErr.message);
+            }
+          }
+
+          // Update local product stock immediately so UI reflects purchase right away
+          detailedItems.forEach(it => {
+            const localProd = findProduct(it.productId);
+            if (localProd) {
+              const cur = localProd.stock != null ? Number(localProd.stock) : 1;
+              localProd.stock = Math.max(0, cur - Number(it.quantity || 1));
+            }
+          });
+          savePublicProducts(products);
+          renderProducts();
 
           const deliveryPin = String(Math.floor(100000 + Math.random() * 900000));
           const order = {
@@ -4622,6 +4920,7 @@
               name: currentUser.name || "AfriBay Shopper",
               phone: cleanPhone || deliveryPhone || buyerContactPhone
             },
+            createdAtMs: Date.now(),
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString()
           };
@@ -4638,33 +4937,21 @@
             localStorage.setItem("afribay_last_order", JSON.stringify(order));
           } catch (_) {}
 
-          cart = [];
-          updateCart();
-
-          const isGitHubPages = typeof window !== "undefined" && window.location.hostname.includes("github.io");
-          const checkoutForm = document.getElementById("checkoutOrderForm") || document.querySelector("#checkoutModal form");
-
-          // Fast path for GitHub Pages / mobile checkout: submit FormSubmit immediately without waiting on slow DB calls
-          if (checkoutForm && isGitHubPages) {
-            try {
-              saveLocalCart();
-              if (currentUser.firebaseUid && window.afriBayBackend?.createOrder) {
-                Promise.resolve(window.afriBayBackend.createOrder(currentUser.firebaseUid, order)).catch(() => {});
-              }
-              populateFormSubmitOrderFields(order);
-              if (submitBtn) {
-                submitBtn.disabled = true;
-                submitBtn.textContent = "✓ Order placed! Redirecting...";
-              }
-              HTMLFormElement.prototype.submit.call(checkoutForm);
-              return;
-            } catch (submitErr) {
-              console.warn("Direct form submit note:", submitErr);
+          // 2. Persist order to Firebase RTDB so the seller sees it live immediately
+          try {
+            if (window.afriBayBackend?.createOrder) {
+              await Promise.race([
+                window.afriBayBackend.createOrder(currentUser.firebaseUid || key, order),
+                new Promise(resolve => setTimeout(resolve, 4500))
+              ]);
             }
+          } catch (error) {
+            console.warn("Cloud order save notice:", error);
           }
 
-          // Non-blocking background email + cloud sync for local/Node server path
+          // 3. Dispatch AJAX email notification to seller(s) without navigating away
           try {
+            populateFormSubmitOrderFields(order);
             dispatchOrderNotificationDirectly(order).catch(notifyErr => {
               console.warn("Order notification dispatch note:", notifyErr);
             });
@@ -4672,17 +4959,8 @@
             console.warn("Order notification dispatch note:", notifyErr);
           }
 
-          try {
-            if (currentUser.firebaseUid && window.afriBayBackend?.createOrder) {
-              await Promise.race([
-                window.afriBayBackend.createOrder(currentUser.firebaseUid, order),
-                new Promise(resolve => setTimeout(resolve, 1200))
-              ]);
-            }
-          } catch (error) {
-            console.warn("Saving order to local storage fallback:", error);
-          }
-
+          cart = [];
+          updateCart();
           try {
             await Promise.race([
               persistCart(),
@@ -4730,12 +5008,15 @@
 
           const waLink = document.getElementById("receiptWhatsAppNotify");
           if (waLink) {
-            const msg = encodeURIComponent(`Hi AfriBay! I just placed order ${trackingId} for ZMW ${totalZMW.toFixed(2)} (${order.deliveryZoneLabel || 'Delivery'}). Drop-off PIN: ${deliveryPin}. Destination: ${order.landmarkAddress || order.deliveryAddress}, ${order.city || 'Lusaka'}. Contact phone: ${cleanPhone || buyerContactPhone}.`);
-            waLink.href = `https://wa.me/260760312951?text=${msg}`;
+            const digits = String(vendorContact).replace(/[^\d]/g, "");
+            const waNumber = digits ? (digits.startsWith("0") ? "260" + digits.slice(1) : digits) : "260760312951";
+            const msg = encodeURIComponent(`Hi ${vendorName}! I just placed order ${trackingId} for ZMW ${totalZMW.toFixed(2)} (${order.deliveryZoneLabel || 'Delivery'}). Drop-off PIN: ${deliveryPin}. Destination: ${order.landmarkAddress || order.deliveryAddress}, ${order.city || 'Lusaka'}. Contact phone: ${cleanPhone || buyerContactPhone}.`);
+            waLink.href = `https://wa.me/${waNumber}?text=${msg}`;
           }
 
           openModal("receiptModal");
           if (event && event.target && event.target.reset) event.target.reset();
+          return true;
         };
 
         const backendBase = getApiBase();
@@ -4787,40 +5068,51 @@
           console.warn("[AfriBay Checkout] Server initiate note:", initErr.message);
         }
 
-        // 2. Direct Pay on Delivery
+        // 2. Direct Pay on Delivery / Direct MoMo
         if (isPod) {
-          await finalizeOrder({ gateway: "pay_on_delivery", status: "confirmed" });
-          showToast("🎉 Order confirmed! Pay vendor directly upon delivery.");
+          const ok = await finalizeOrder({ gateway: "pay_on_delivery", status: "confirmed" });
+          if (ok) showToast("🎉 Order sent live to seller! View receipt & PIN.");
           return;
         }
 
-        // 3. Mobile Money STK Push (Bila Pay live keys first, then PawaPay backend fallback)
+        // 3. Mobile Money USSD STK Push (Server Bila endpoint -> Direct Bila -> PawaPay fallback)
         if (selectedPayment === "mobile_money") {
-          if (window.afriBayBila?.hasBilaPublicKey?.()) {
+          let momoFailReason = "";
+
+          // Try hosted backend Bila endpoint (has BILA_SECRET_KEY securely on server)
+          if (backendBase || (window.location.protocol.startsWith("http") && window.location.port === "5000")) {
             try {
-              if (submitBtn) submitBtn.textContent = "Initiating Bila Mobile Money...";
-              const bilaRes = await window.afriBayBila.initiateBilaMobileMoneyPayment({
-                amount: totalZMW,
-                reference: trackingId,
-                phone: cleanPhone,
-                operator: selectedMomoNetwork
-              });
-              if (bilaRes && bilaRes.success) {
-                await finalizeOrder({
-                  transaction_id: bilaRes.transactionId,
-                  status: bilaRes.status,
+              if (submitBtn) submitBtn.textContent = "Sending Bila Mobile Money USSD...";
+              const serverBilaRes = await fetchWithTimeout(`${backendBase || ''}/api/checkout/bila`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  amount: totalZMW,
+                  reference: trackingId,
+                  phone: cleanPhone,
+                  operator: selectedMomoNetwork
+                })
+              }, 6000);
+              const serverBilaData = await serverBilaRes.json().catch(() => ({}));
+              if (serverBilaRes.ok && serverBilaData.success) {
+                const ok = await finalizeOrder({
+                  transaction_id: serverBilaData.transactionId,
+                  status: serverBilaData.status,
                   gateway: "bila"
                 });
-                showToast("✓ Bila Mobile Money prompt dispatched! Enter PIN on your handset.");
+                if (ok) showToast("✓ Bila USSD prompt sent! Enter your PIN on your phone.");
                 return;
               }
-            } catch (bilaErr) {
-              console.warn("[AfriBay Bila Pay] Notice:", bilaErr.message);
+              if (serverBilaData?.message) momoFailReason = serverBilaData.message;
+            } catch (sbErr) {
+              momoFailReason = sbErr.message;
             }
           }
-          try {
-            if (submitBtn) submitBtn.textContent = "Securing order...";
-            if (backendBase || (window.location.protocol.startsWith("http") && window.location.port === "5000")) {
+
+          // Try hosted backend PawaPay endpoint if running
+          if (backendBase || (window.location.protocol.startsWith("http") && window.location.port === "5000")) {
+            try {
+              if (submitBtn) submitBtn.textContent = "Sending Mobile Money prompt...";
               const pawapayRes = await fetchWithTimeout(`${backendBase || ''}/api/checkout`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -4830,26 +5122,31 @@
                   orderId: trackingId,
                   network: selectedMomoNetwork
                 })
-              }, 4000);
-
+              }, 5000);
               const pawaData = await pawapayRes.json().catch(() => ({}));
-              console.log("[AfriBay PawaPay] STK push response:", pawaData);
-
               if (pawapayRes.ok && pawaData.success) {
-                await finalizeOrder({
+                const ok = await finalizeOrder({
                   transaction_id: pawaData.depositId,
                   status: pawaData.status,
                   gateway: "pawapay"
                 });
-                showToast("✓ Mobile Money prompt dispatched! Enter PIN on your handset.");
+                if (ok) showToast("✓ Mobile Money prompt dispatched! Enter PIN on your handset.");
                 return;
               }
+            } catch (pawaErr) {
+              if (!momoFailReason) momoFailReason = pawaErr.message;
             }
-          } catch (pawaErr) {
-            console.warn("[AfriBay PawaPay] Fallback note:", pawaErr.message);
           }
-          await finalizeOrder({ transaction_id: `MOMO-${Date.now()}`, gateway: "mobile_money_pending" });
-          showToast("✓ Order registered! Redirecting to confirmation...");
+
+          // Honest feedback instead of faking a USSD prompt: browser-only GitHub Pages cannot invoke Bila collections without the server x-api-key
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = `Place Order · ${document.getElementById("checkoutTotal")?.textContent || "ZMW 0.00"}`;
+          }
+          setAuthError(
+            "checkoutError",
+            `Live Mobile Money USSD prompt could not be sent${momoFailReason ? ` (${momoFailReason})` : " because direct browser calls require the payment server + Bila Secret Key"}. Please choose "Pay on Delivery / Direct MoMo" above to complete your order directly with the seller.`
+          );
           return;
         }
 
@@ -4987,463 +5284,13 @@
     }
 
     window.switchGuideTab      = switchGuideTab;
-    window.isStoreOwner        = isStoreOwner;
-    window.isPcChromeBrowser   = isPcChromeBrowser;
-    window.isPcAuthorizedBrowser = isPcAuthorizedBrowser;
-    window.isPcEdgeBrowser     = isPcEdgeBrowser;
     window.canPublishProducts  = canPublishProducts;
     window.confirmDeleteProduct       = confirmDeleteProduct;
     window.confirmDeleteCurrentProduct = confirmDeleteCurrentProduct;
     window.confirmDeleteShop          = confirmDeleteShop;
     window.resetStoreAndListings      = resetStoreAndListings;
-
-    // ── Multi-Device Catalog Synchronization (Phone <-> Microsoft Edge / PC) ──
-    function exportCatalogSyncCode() {
-      try {
-        const allProds = getPublicProducts();
-        const prods = (allProds.length ? allProds : products).filter(p => !p.ownerId?.includes("demo"));
-        if (!prods.length) {
-          showToast("No products in catalog to export yet. Add a product first!");
-          return "";
-        }
-        const compact = prods.map(p => ({
-          id: String(p.id),
-          title: p.title || "Product",
-          description: p.description || "",
-          price: Number(p.price || p.priceZMW || 0),
-          priceZMW: Number(p.priceZMW || p.price || 0),
-          category: p.category || "All",
-          categoryCode: p.categoryCode || "clothes",
-          condition: p.condition || "used_good",
-          seller: p.seller || p.shopName || "AfriBay Store",
-          shopName: p.shopName || p.seller || "AfriBay Store",
-          shopId: p.shopId || "afribay-store-official",
-          ownerEmail: p.ownerEmail || OWNER_EMAIL,
-          ownerId: p.ownerId || OWNER_EMAIL,
-          mtnPhone: p.mtnPhone || "0760312951",
-          airtelPhone: p.airtelPhone || "0778085670",
-          contactPhone: p.contactPhone || "0760312951",
-          location: p.location || "Lusaka, Zambia",
-          imageUrls: Array.isArray(p.imageUrls) ? p.imageUrls : [],
-          videoUrl: p.videoUrl || "",
-          art: p.art || "✦",
-          artClass: p.artClass || "t1",
-          viewCount: Number(p.viewCount || 0),
-          createdAt: p.createdAt || Date.now()
-        }));
-        const jsonStr = JSON.stringify(compact);
-        return btoa(unescape(encodeURIComponent(jsonStr)));
-      } catch (e) {
-        console.error("exportCatalogSyncCode error:", e);
-        return "";
-      }
-    }
-
-    function importCatalogData(rawInput, showNotification = true) {
-      try {
-        if (!rawInput) return 0;
-        let jsonStr = rawInput;
-        if (typeof rawInput === "string") {
-          const trimmed = rawInput.trim();
-          if (trimmed.startsWith("[") || trimmed.startsWith("{")) {
-            jsonStr = trimmed;
-          } else {
-            try {
-              jsonStr = decodeURIComponent(escape(atob(trimmed)));
-            } catch (_) {
-              jsonStr = decodeURIComponent(trimmed);
-            }
-          }
-        }
-        const parsed = typeof jsonStr === "string" ? JSON.parse(jsonStr) : jsonStr;
-        const items = Array.isArray(parsed) ? parsed : (parsed.products || []);
-        if (!items.length) {
-          if (showNotification) showToast("No products found in sync data.");
-          return 0;
-        }
-
-        const publicProducts = getPublicProducts();
-        const map = new Map();
-        publicProducts.forEach(p => map.set(String(p.id), p));
-        (products || []).forEach(p => map.set(String(p.id), p));
-        (ownProducts || []).forEach(p => map.set(String(p.id), p));
-
-        items.forEach(rawItem => {
-          const item = normalizeRemoteProduct(rawItem);
-          if (item && item.title) {
-            map.set(String(item.id), item);
-            if (isStoreOwner() && !ownProducts.some(op => String(op.id) === String(item.id))) {
-              ownProducts.unshift(item);
-            }
-          }
-        });
-
-        const combined = Array.from(map.values());
-        savePublicProducts(combined);
-        products.length = 0;
-        products.push(...combined);
-
-        persistLocalAccountData();
-        renderProducts();
-        renderSellerDashboard();
-        if (showNotification) {
-          showToast(`🎉 Catalog synchronized! ${items.length} product${items.length === 1 ? '' : 's'} loaded successfully.`);
-        }
-        return items.length;
-      } catch (e) {
-        console.error("importCatalogData error:", e);
-        if (showNotification) showToast("⚠️ Could not import catalog: Invalid sync data.");
-        return 0;
-      }
-    }
-
-    function copyCatalogSyncLink() {
-      const code = exportCatalogSyncCode();
-      if (!code) return;
-      const baseUrl = window.location.origin + window.location.pathname;
-      const syncUrl = `${baseUrl}?sync_catalog=${encodeURIComponent(code)}`;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(syncUrl).then(() => {
-          showToast("📋 1-Click Sync Link copied! Open on Microsoft Edge to import your products.");
-        }).catch(() => {
-          prompt("Copy this 1-Click Sync Link and open on Microsoft Edge:", syncUrl);
-        });
-      } else {
-        prompt("Copy this 1-Click Sync Link and open on Microsoft Edge:", syncUrl);
-      }
-    }
-
-    function copyCatalogSyncCode() {
-      const code = exportCatalogSyncCode();
-      if (!code) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(code).then(() => {
-          showToast("📋 Catalog Sync Code copied! Paste it into Store Admin on Microsoft Edge.");
-        }).catch(() => {
-          prompt("Copy this Sync Code:", code);
-        });
-      } else {
-        prompt("Copy this Sync Code:", code);
-      }
-    }
-
-    function applyPastedSyncCode() {
-      const input = document.getElementById("catalogSyncCodeInput");
-      const code = input ? input.value.trim() : "";
-      if (!code) {
-        showToast("Please paste a Sync Code into the box first.");
-        return;
-      }
-      const count = importCatalogData(code, true);
-      if (count > 0 && input) {
-        input.value = "";
-      }
-    }
-
-    function downloadCatalogJson() {
-      try {
-        const allProds = getPublicProducts();
-        const prods = (allProds.length ? allProds : products).filter(p => !p.ownerId?.includes("demo"));
-        if (!prods.length) {
-          showToast("No products to download yet. Add a product first!");
-          return;
-        }
-        const blob = new Blob([JSON.stringify(prods, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `afribay-catalog-${new Date().toISOString().slice(0, 10)}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast("💾 Catalog JSON downloaded successfully!");
-      } catch (e) {
-        console.error("downloadCatalogJson error:", e);
-        showToast("Could not export catalog file.");
-      }
-    }
-
-    function uploadCatalogJson(event) {
-      try {
-        const file = event?.target?.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const content = e.target.result;
-          const count = importCatalogData(content, true);
-          if (event.target) event.target.value = "";
-        };
-        reader.readAsText(file);
-      } catch (e) {
-        console.error("uploadCatalogJson error:", e);
-        showToast("Could not read catalog file.");
-      }
-    }
-
-    function checkCatalogSyncParam() {
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const syncData = params.get("sync_catalog") || params.get("import_catalog");
-        if (syncData) {
-          const count = importCatalogData(syncData, true);
-          if (count > 0 && window.history && window.history.replaceState) {
-            const cleanUrl = window.location.pathname + window.location.hash;
-            window.history.replaceState({}, document.title, cleanUrl);
-          }
-        }
-      } catch (err) {
-        console.warn("checkCatalogSyncParam error:", err);
-      }
-    }
-
-    async function refreshCloudDatabaseStatus() {
-      const badge = document.getElementById("cloudStatusBadge");
-      const detail = document.getElementById("cloudStatusDetail");
-      const box = document.getElementById("cloudStatusBox");
-      if (!badge || !detail) return;
-
-      if (!window.afriBayBackend?.checkCloudConnectionStatus) {
-        badge.textContent = "⚪ Checking Cloud module...";
-        return;
-      }
-
-      try {
-        badge.textContent = "⏳ Testing Cloud Database...";
-        const status = await window.afriBayBackend.checkCloudConnectionStatus();
-        if (status.ok) {
-          badge.innerHTML = `<span style="color:#15803d;">🟢 Cloud Database Connected (${escapeHTML(status.databaseId)})</span>`;
-          if (box) box.style.borderColor = "#86efac";
-          detail.innerHTML = `Your storefront is <strong>LIVE worldwide</strong>! Any product you publish or push from here immediately appears for all shoppers on Chrome, Microsoft Edge, and mobile phones.`;
-        } else if (status.reason === "PERMISSION_DENIED") {
-          const rulesUrl = `https://console.firebase.google.com/project/afribay/firestore/databases/${encodeURIComponent(status.databaseId)}/rules`;
-          const rtdbRulesUrl = `https://console.firebase.google.com/project/afribay/database/afribay-default-rtdb/rules`;
-          badge.innerHTML = `<span style="color:#c2410c;">🟠 Firebase Rules Blocked (403) — Use "🚀 Publish Live to Website (GitHub)" for instant launch</span>`;
-          if (box) box.style.borderColor = "#fdba74";
-          detail.innerHTML = `Firestore <code>${escapeHTML(status.databaseId)}</code> still blocks public reads (403). <strong>Easiest launch fix:</strong> click <strong>"🚀 Publish Live to Website (GitHub)"</strong> above to publish directly to <code>catalog.json</code> on GitHub Pages for all buyers worldwide! Or set Realtime Database rules at <a href="${rtdbRulesUrl}" target="_blank" rel="noopener noreferrer" style="color:#2563eb;font-weight:700;text-decoration:underline;">RTDB Rules →</a> to <code>{"rules":{".read":true,".write":"auth!=null"}}</code> (or <a href="${rulesUrl}" target="_blank" rel="noopener noreferrer" style="color:#2563eb;text-decoration:underline;">Firestore Rules</a>).`;
-        } else {
-          const rtdbRulesUrl = `https://console.firebase.google.com/project/afribay/database/afribay-default-rtdb/rules`;
-          badge.innerHTML = `<span style="color:#b91c1c;">🔴 Firebase Not Connected — Click "🚀 Publish Live to Website (GitHub)" to go live immediately</span>`;
-          if (box) box.style.borderColor = "#fca5a5";
-          detail.innerHTML = `Click <strong>"🚀 Publish Live to Website (GitHub)"</strong> above to publish all listings to <code>catalog.json</code> so every buyer worldwide sees them immediately, or enable <a href="${rtdbRulesUrl}" target="_blank" rel="noopener noreferrer" style="color:#2563eb;font-weight:700;text-decoration:underline;">Realtime Database Rules →</a>.`;
-        }
-      } catch (err) {
-        badge.textContent = "⚠️ Could not verify cloud status";
-        detail.textContent = err.message;
-      }
-    }
-
-    async function syncLocalProductsToCloud() {
-      const btn = document.getElementById("pushLocalToCloudBtn");
-      try {
-        if (!currentUser) {
-          showToast("Please sign in first to sync your listings to Cloud.");
-          return;
-        }
-        const owned = getOwnedProducts().filter(p => !p.ownerId?.includes("demo"));
-        const localProds = owned.length ? owned : (getPublicProducts().length ? getPublicProducts() : products).filter(p => !p.ownerId?.includes("demo"));
-        if (!localProds.length) {
-          showToast("No products found to sync to cloud yet.");
-          return;
-        }
-        if (btn) { btn.disabled = true; btn.textContent = "⏳ Pushing to Cloud..."; }
-        const uid = currentUser.firebaseUid || currentUser.email;
-        let synced = 0;
-        let lastErr = "";
-        for (const p of localProds) {
-          try {
-            const payload = { ...p, ownerId: p.ownerId || uid, ownerEmail: p.ownerEmail || currentUser.email };
-            const res = await window.afriBayBackend.createProduct(uid, payload);
-            if (res && res.id) {
-              p.id = res.id;
-              p.cloudSynced = true;
-              synced++;
-            }
-          } catch (e) {
-            lastErr = e.message || String(e);
-          }
-        }
-        persistLocalAccountData();
-        renderSellerDashboard();
-        if (synced > 0) {
-          showToast(`☁️ Synced ${synced}/${localProds.length} product(s) to live Cloud!`);
-        } else {
-          showToast(`⚠️ Cloud rejected upload: ${lastErr || "Please sign out and sign back in"}`);
-        }
-        await refreshCloudDatabaseStatus();
-      } catch (err) {
-        console.error("syncLocalProductsToCloud error:", err);
-        showToast("Cloud sync error: " + err.message);
-      } finally {
-        if (btn) { btn.disabled = false; btn.textContent = "☁️ Push Local Products to Cloud"; }
-      }
-    }
-
-    function getCompactCatalogArray() {
-      const publicProds = getPublicProducts();
-      const own = Array.isArray(ownProducts) ? ownProducts : [];
-      const mem = Array.isArray(products) ? products : [];
-      const merged = new Map();
-      [...publicProds, ...mem, ...own].forEach(p => {
-        if (p && p.title && !String(p.ownerId || "").includes("demo") && p.ownerEmail !== "demo@afribay.com") {
-          merged.set(String(p.id), normalizeRemoteProduct(p));
-        }
-      });
-      return Array.from(merged.values());
-    }
-
-    async function hydrateStaticCatalog() {
-      try {
-        const res = await fetch(`./catalog.json?v=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) return;
-        const list = await res.json();
-        if (!Array.isArray(list) || !list.length) {
-          _staticCatalogProducts = [];
-          return;
-        }
-
-        const cleanStatic = [];
-        const map = new Map();
-        (products || []).forEach(p => map.set(String(p.id), p));
-        list.forEach(raw => {
-          if (raw && raw.title && raw.ownerId !== "demo" && raw.ownerEmail !== "demo@afribay.com") {
-            const norm = normalizeRemoteProduct(raw);
-            cleanStatic.push(norm);
-            if (!map.has(String(norm.id))) {
-              map.set(String(norm.id), norm);
-            }
-          }
-        });
-        _staticCatalogProducts = cleanStatic;
-        const combined = Array.from(map.values());
-        products.splice(0, products.length, ...combined);
-        savePublicProducts(combined);
-        renderProducts();
-        renderSponsoredFeed();
-        renderSellerDashboard();
-      } catch (err) {
-        console.warn("[AfriBay Static Catalog] Load note:", err.message);
-      }
-    }
-
-    function exportStaticCatalogFile() {
-      try {
-        const prods = getCompactCatalogArray();
-        if (!prods.length) {
-          showToast("No products listed yet! Add at least 1 product first.");
-          return;
-        }
-        const blob = new Blob([JSON.stringify(prods, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "catalog.json";
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast("💾 Downloaded catalog.json! Upload it to github.com/luyandokandisha-10000/afribay to go live for everyone.");
-      } catch (e) {
-        console.error("exportStaticCatalogFile error:", e);
-        showToast("Could not export catalog.json");
-      }
-    }
-
-    async function publishCatalogToGitHub() {
-      const btn = document.getElementById("publishGithubCatalogBtn");
-      try {
-        if (!currentUser) {
-          showToast("Please sign in first.");
-          return;
-        }
-        const prods = getCompactCatalogArray();
-        if (!prods.length) {
-          showToast("Add at least 1 product before publishing to the live website.");
-          return;
-        }
-
-        let token = localStorage.getItem("afribay_gh_token") || "";
-        if (!token) {
-          token = prompt(
-            "Enter a GitHub Personal Access Token (with Contents Read/Write permission on luyandokandisha-10000/afribay) to publish your products directly to the live website for all customers:\n\n(Create one at: github.com/settings/tokens?type=beta — saved only in your browser)"
-          ) || "";
-          token = token.trim();
-          if (!token) {
-            showToast("Tip: You can also click '💾 Export catalog.json' and upload it on GitHub.com.");
-            return;
-          }
-        }
-
-        if (btn) { btn.disabled = true; btn.textContent = "⏳ Publishing to GitHub..."; }
-        const apiUrl = "https://api.github.com/repos/luyandokandisha-10000/afribay/contents/catalog.json";
-        const headers = {
-          "Authorization": `Bearer ${token}`,
-          "Accept": "application/vnd.github+json",
-          "Content-Type": "application/json"
-        };
-
-        let existingSha = null;
-        try {
-          const getRes = await fetch(apiUrl, { headers });
-          if (getRes.status === 401 || getRes.status === 403) {
-            localStorage.removeItem("afribay_gh_token");
-            throw new Error("GitHub token rejected or lacks write permission to luyandokandisha-10000/afribay.");
-          }
-          if (getRes.ok) {
-            const info = await getRes.json();
-            existingSha = info.sha || null;
-          }
-        } catch (getErr) {
-          if (getErr.message.includes("rejected")) throw getErr;
-        }
-
-        const contentJson = JSON.stringify(prods, null, 2);
-        const contentBase64 = btoa(unescape(encodeURIComponent(contentJson)));
-        const body = {
-          message: `Publish ${prods.length} live product(s) to AfriBay storefront catalog`,
-          content: contentBase64,
-          branch: "main"
-        };
-        if (existingSha) body.sha = existingSha;
-
-        const putRes = await fetch(apiUrl, {
-          method: "PUT",
-          headers,
-          body: JSON.stringify(body)
-        });
-        if (!putRes.ok) {
-          const errData = await putRes.json().catch(() => ({}));
-          if (putRes.status === 401 || putRes.status === 403) localStorage.removeItem("afribay_gh_token");
-          throw new Error(errData.message || `GitHub API returned ${putRes.status}`);
-        }
-
-        localStorage.setItem("afribay_gh_token", token);
-        showToast(`🚀 Published ${prods.length} product(s) live to GitHub! Everyone worldwide will see them in ~30s.`);
-        const detail = document.getElementById("cloudStatusDetail");
-        if (detail) {
-          detail.innerHTML = `<strong style="color:#15803d;">🚀 Live GitHub Storefront Updated!</strong> Published <strong>${prods.length}</strong> product(s) to <code>catalog.json</code>. Refresh Microsoft Edge or your phone in ~30 seconds to see them live without logging in!`;
-        }
-      } catch (err) {
-        console.error("publishCatalogToGitHub error:", err);
-        showToast("⚠️ Publish failed: " + err.message);
-      } finally {
-        if (btn) { btn.disabled = false; btn.textContent = "🚀 Publish Live to Website (GitHub)"; }
-      }
-    }
-
-    window.exportCatalogSyncCode   = exportCatalogSyncCode;
-    window.importCatalogData        = importCatalogData;
-    window.copyCatalogSyncLink      = copyCatalogSyncLink;
-    window.copyCatalogSyncCode      = copyCatalogSyncCode;
-    window.applyPastedSyncCode      = applyPastedSyncCode;
-    window.downloadCatalogJson      = downloadCatalogJson;
-    window.uploadCatalogJson        = uploadCatalogJson;
-    window.checkCatalogSyncParam    = checkCatalogSyncParam;
-    window.refreshCloudDatabaseStatus = refreshCloudDatabaseStatus;
-    window.syncLocalProductsToCloud = syncLocalProductsToCloud;
-    window.hydrateStaticCatalog     = hydrateStaticCatalog;
-    window.exportStaticCatalogFile  = exportStaticCatalogFile;
-    window.publishCatalogToGitHub   = publishCatalogToGitHub;
+    window.dismissSellerOrderAlert    = dismissSellerOrderAlert;
+    window.openSellerIncomingOrders   = openSellerIncomingOrders;
 
     function checkOrderSubmittedBanner() {
       try {
@@ -5491,31 +5338,10 @@
       }
     }
 
-    async function syncStorefrontNow() {
-      const btn = document.getElementById("homeSyncBtn");
-      try {
-        if (btn) { btn.disabled = true; btn.textContent = "⏳ Syncing..."; }
-        if (window.afriBayBackend?.hydrateMarketplace) {
-          const res = await window.afriBayBackend.hydrateMarketplace();
-          if (res && res.ok) {
-            showToast(`🔄 Synced live! ${res.count} active product(s).`);
-          } else {
-            showToast("⚠️ Could not reach cloud server. Please check connection.");
-          }
-        }
-      } catch (err) {
-        console.warn("syncStorefrontNow error:", err);
-      } finally {
-        if (btn) { btn.disabled = false; btn.textContent = "🔄 Sync Live"; }
-      }
-    }
-
     window.checkOrderSubmittedBanner = checkOrderSubmittedBanner;
     window.dismissOrderConfirmationBanner = dismissOrderConfirmationBanner;
-    window.syncStorefrontNow = syncStorefrontNow;
 
-    renderProducts(); renderSponsoredFeed(); updateCart(); renderAuthUI(); checkOrderSubmittedBanner(); checkCatalogSyncParam(); hydrateStaticCatalog();
-    setTimeout(() => { if (currentUser) refreshCloudDatabaseStatus(); }, 800);
+    renderProducts(); renderSponsoredFeed(); updateCart(); renderAuthUI(); checkOrderSubmittedBanner();
 
     // Live cross-browser & cross-device synchronization (auto-refresh every 12s & on tab focus)
     setInterval(() => {

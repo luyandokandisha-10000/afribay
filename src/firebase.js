@@ -5,6 +5,7 @@
 import { initializeApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
+import { getDatabase } from "firebase/database";
 import { getStorage } from "firebase/storage";
 
 const FIREBASE_CONFIG = {
@@ -19,12 +20,13 @@ const FIREBASE_CONFIG = {
 
 const CONFIGURED = true;
 
-let app, auth, db, dbNamedDefault, storage;
+let app, auth, db, dbNamedDefault, rtdb, storage;
 
 try {
   app     = initializeApp(FIREBASE_CONFIG);
   auth    = getAuth(app);
   db      = CONFIGURED ? getFirestore(app) : null;
+  rtdb    = CONFIGURED ? getDatabase(app) : null;
   try {
     dbNamedDefault = CONFIGURED ? getFirestore(app, "default") : null;
   } catch (namedErr) {
@@ -33,9 +35,9 @@ try {
   storage = CONFIGURED ? getStorage(app)   : null;
 } catch (err) {
   console.error("[AfriBay] Firebase initialisation failed:", err.message);
-  app = auth = db = dbNamedDefault = storage = null;
+  app = auth = db = dbNamedDefault = rtdb = storage = null;
 }
 
 export const googleProvider = new GoogleAuthProvider();
-export { app, auth, db, dbNamedDefault, storage, FIREBASE_CONFIG };
+export { app, auth, db, dbNamedDefault, rtdb, storage, FIREBASE_CONFIG };
 export default app;

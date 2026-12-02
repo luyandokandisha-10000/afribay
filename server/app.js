@@ -559,6 +559,75 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // Endpoint: Bila Pay Live Mobile Money Collection (requires BILA_SECRET_KEY)
+  if (url.pathname === '/api/checkout/bila' && req.method === 'POST') {
+    let bodyData = '';
+    req.on('data', chunk => { bodyData += chunk; });
+    req.on('end', async () => {
+      res.setHeader('Content-Type', 'application/json');
+      try {
+        const payload = JSON.parse(bodyData || '{}');
+        const publicKey = process.env.BILA_PUBLIC_KEY || '';
+        const secretKey = process.env.BILA_SECRET_KEY || '';
+        const walletId = process.env.BILA_WALLET_ID || '';
+        const envMode = process.env.BILA_ENVIRONMENT || (publicKey.startsWith('pk_test_') ? 'sandbox' : 'live');
+        if (!secretKey) {
+          res.writeHead(400);
+          res.end(JSON.stringify({
+            success: false,
+            code: 'BILA_SECRET_KEY_MISSING',
+            message: 'BILA_SECRET_KEY (x-api-key) is not configured on the backend server.'
+          }));
+          return;
+        }
+        const bilaBase = envMode === 'sandbox' ? 'https://sandbox.usebila.com/api/v1' : 'https://api.usebila.com/api/v1';
+        const reqBody = {
+          amount: Number(Number(payload.amount || 0).toFixed(2)),
+          reference: String(payload.reference || payload.orderId || `AFB-${Date.now()}`),
+          phone: String(payload.phone || payload.phoneNumber || '').trim(),
+          operator: String(payload.operator || payload.network || 'mtn').toLowerCase(),
+          country: 'zm',
+          bearer: 'customer'
+        };
+        if (walletId) reqBody.walletId = walletId;
+
+        const bilaRes = await fetch(`${bilaBase}/bila/collections/mobile-money`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-api-key': secretKey,
+            ...(publicKey ? { 'x-publishable-key': publicKey } : {})
+          },
+          body: JSON.stringify(reqBody)
+        });
+        const bilaJson = await bilaRes.json().catch(() => ({}));
+        if (!bilaRes.ok) {
+          res.writeHead(bilaRes.status || 502);
+          res.end(JSON.stringify({
+            success: false,
+            code: 'BILA_API_ERROR',
+            message: bilaJson.message || bilaJson.error || `Bila API returned HTTP ${bilaRes.status}`,
+            details: bilaJson
+          }));
+          return;
+        }
+        res.writeHead(200);
+        res.end(JSON.stringify({
+          success: true,
+          gateway: 'bila',
+          transactionId: bilaJson.id || bilaJson.transactionId || reqBody.reference,
+          status: bilaJson.status || 'pending',
+          data: bilaJson
+        }));
+      } catch (error) {
+        console.error('Error initiating Bila deposit:', error);
+        res.writeHead(500);
+        res.end(JSON.stringify({ success: false, error: error.message }));
+      }
+    });
+    return;
+  }
+
   // Endpoint: PawaPay Checkout Deposit Initiation
   if (url.pathname === '/api/checkout' && req.method === 'POST') {
     let bodyData = '';

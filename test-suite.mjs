@@ -93,11 +93,8 @@ async function runTestSuite() {
     'guideTabAll', 'guideTabBuyer', 'guideTabSeller', 'guideBuyerSection', 'guideSellerSection',
     'sellerProducts', 'sellerViews', 'sellerProductCount', 'sellerAdCount',
     'sellerAvailablePayout', 'sellerEscrowHeld', 'sellerOrdersCount', 'sellerFulfillmentList',
-    'catalogSyncCard', 'copySyncLinkBtn', 'copySyncCodeBtn', 'downloadCatalogJsonBtn',
-    'catalogSyncCodeInput', 'applySyncCodeBtn', 'uploadCatalogJsonFile',
-    'cloudStatusBox', 'cloudStatusBadge', 'cloudStatusDetail', 'pushLocalToCloudBtn',
-    'publishGithubCatalogBtn', 'topStoreAdminBtn', 'publisherDeviceLockBanner',
-    'resetStoreDataBtn', 'resetAllProductsBtn', 'homeSyncBtn'
+    'listingStock', 'detailStockBadge', 'sellerNewOrderAlert', 'liveSyncIndicator',
+    'topStoreAdminBtn', 'resetStoreDataBtn'
   ];
 
   for (const id of requiredElementIds) {
@@ -105,24 +102,12 @@ async function runTestSuite() {
     assert(hasElement, `DOM element id="${id}" exists in HTML`);
   }
 
-  // Check Multi-Device Catalog Sync methods & static catalog support
-  assert(indexHtml.includes('window.exportCatalogSyncCode'), 'exportCatalogSyncCode exported to window');
-  assert(indexHtml.includes('window.importCatalogData'), 'importCatalogData exported to window');
-  assert(indexHtml.includes('window.copyCatalogSyncLink'), 'copyCatalogSyncLink exported to window');
-  assert(indexHtml.includes('window.checkCatalogSyncParam'), 'checkCatalogSyncParam exported to window');
-  assert(indexHtml.includes('checkCatalogSyncParam()'), 'checkCatalogSyncParam invoked at page startup');
-  assert(indexHtml.includes('window.refreshCloudDatabaseStatus'), 'refreshCloudDatabaseStatus exported to window');
-  assert(indexHtml.includes('window.syncLocalProductsToCloud'), 'syncLocalProductsToCloud exported to window');
-  assert(indexHtml.includes('window.hydrateStaticCatalog'), 'hydrateStaticCatalog exported to window');
-  assert(indexHtml.includes('window.publishCatalogToGitHub'), 'publishCatalogToGitHub exported to window');
-  assert(indexHtml.includes('window.isPcChromeBrowser'), 'isPcChromeBrowser exported to window');
-  assert(indexHtml.includes('window.isPcAuthorizedBrowser'), 'isPcAuthorizedBrowser exported to window');
-  assert(indexHtml.includes('window.isPcEdgeBrowser'), 'isPcEdgeBrowser exported to window');
-  assert(indexHtml.includes('window.canPublishProducts'), 'canPublishProducts exported to window');
-  assert(indexHtml.includes('window.resetStoreAndListings'), 'resetStoreAndListings exported to window');
-  assert(indexHtml.includes('window.confirmDeleteProduct'), 'confirmDeleteProduct exported to window');
-  assert(indexHtml.includes('window.confirmDeleteShop'), 'confirmDeleteShop exported to window');
-  assert(indexHtml.includes('window.syncStorefrontNow'), 'syncStorefrontNow exported to window');
+  // Verify live multi-vendor sync & removal of obsolete manual sync/single-storefront cards
+  assert(!indexHtml.includes('id="catalogSyncCard"'), 'Obsolete manual Cross-Device Sync card removed from Your Shop');
+  assert(!indexHtml.includes('id="publisherDeviceLockBanner"'), 'Obsolete single-storefront lock banner removed');
+  assert(!indexHtml.includes('window.isStoreOwner'), 'Obsolete isStoreOwner removed');
+  assert(indexHtml.includes('window.dismissSellerOrderAlert'), 'dismissSellerOrderAlert exported to window');
+  assert(indexHtml.includes('window.openSellerIncomingOrders'), 'openSellerIncomingOrders exported to window');
   assert(indexHtml.includes('window.BILA_CONFIG'), 'BILA_CONFIG exported to window');
   assert(indexHtml.includes('window.afriBayBila'), 'afriBayBila exported to window');
   assert(indexHtml.includes('window.switchGuideTab'), 'switchGuideTab exported to window');
@@ -130,12 +115,9 @@ async function runTestSuite() {
   assert(!indexHtml.includes('id="contactModal"'), 'Message Store Owner contact modal removed from HTML');
   assert(!indexHtml.includes('<div class="hero">'), 'Front page hero app description removed so products show immediately');
   assert(indexHtml.includes('More Details →'), 'Product cards include More Details button');
-  assert(indexHtml.includes('hydrateStaticCatalog()'), 'hydrateStaticCatalog invoked at page startup');
-  assert(fs.existsSync(path.join(__dirname, 'catalog.json')), 'catalog.json public storefront catalog file exists');
-
-  // Check Fast Mobile Checkout FormSubmit immediate submit logic
-  assert(indexHtml.includes('HTMLFormElement.prototype.submit.call(checkoutForm)'), 'Direct FormSubmit form submission configured for GitHub Pages');
-  assert(indexHtml.includes('submitBtn.textContent = "✓ Order placed! Redirecting..."'), 'Immediate visual feedback on order placement');
+  assert(indexHtml.includes('subscribeToMarketplaceRealtime'), 'Real-time Firebase RTDB subscription wired in index.html');
+  assert(indexHtml.includes('reserveAndDecrementStock'), 'Atomic stock reservation & decrement wired in index.html');
+  assert(indexHtml.includes('data-payment="pod"'), 'Pay on Delivery / Direct MoMo payment option present in checkout');
 
   // Check Firebase Realtime Database & named "default" Firestore DB configuration
   const firebaseConfigCode = fs.readFileSync(path.join(__dirname, 'src', 'firebase.js'), 'utf8');

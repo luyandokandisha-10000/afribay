@@ -6,8 +6,9 @@ import {
   query, where, orderBy, limit, serverTimestamp,
   writeBatch
 } from "firebase/firestore";
+import { ref as dbRef, onValue, runTransaction } from "firebase/database";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { auth, db, dbNamedDefault, storage, FIREBASE_CONFIG } from "./firebase.js";
+import { auth, db, dbNamedDefault, rtdb, storage, FIREBASE_CONFIG } from "./firebase.js";
 
 const PROJECT_ID = FIREBASE_CONFIG.projectId || "afribay";
 const API_KEY = FIREBASE_CONFIG.apiKey || "";
@@ -554,8 +555,86 @@ export async function saveCart(uid, items) {
 }
 
 // ── Orders & Escrow ──────────────────────────────────────────
+export async function reserveAndDecrementStock(items = []) {
+  const token = await getIdTokenSafe();
+  const reserved = [];
+
+  for (const item of items) {
+    const safeId = sanitizeRtdbKey(item.productId || item.id);
+    const reqQty = Math.max(1, Number(item.quantity || item.qty || 1));
+
+    if (rtdb) {
+      let txStatus = { ok: false, available: 0, title: item.title || "Product" };
+      const prodRef = dbRef(rtdb, `products/${safeId}`);
+      const txResult = await withTimeout(
+        runTransaction(prodRef, (current) => {
+          if (!current || typeof current !== "object") {
+            txStatus = { ok: false, available: 0, notFound: true, title: item.title || "Product" };
+            return; // abort
+          }
+          const currentStock = current.stock != null ? Math.max(0, Number(current.stock)) : 1;
+          if (currentStock < reqQty) {
+            txStatus = { ok: false, available: currentStock, title: current.title || item.title || "Product" };
+            return; // abort
+          }
+          txStatus = { ok: true, available: currentStock - reqQty, title: current.title || item.title || "Product" };
+          return {
+            ...current,
+            stock: currentStock - reqQty,
+            updatedAtMs: Date.now()
+          };
+        }),
+        6000
+      );
+
+      if (!txResult.committed || !txStatus.ok) {
+        // Roll back previously reserved items in this checkout
+        for (const prev of reserved) {
+          try {
+            await runTransaction(dbRef(rtdb, `products/${prev.safeId}`), (curr) => {
+              if (!curr || typeof curr !== "object") return curr;
+              const s = curr.stock != null ? Number(curr.stock) : 0;
+              return { ...curr, stock: s + prev.qty, updatedAtMs: Date.now() };
+            });
+          } catch (_) {}
+        }
+        return {
+          ok: false,
+          failedProductId: safeId,
+          failedTitle: txStatus.title,
+          available: txStatus.available
+        };
+      }
+      reserved.push({ safeId, qty: reqQty, newStock: txStatus.available });
+    } else if (RTDB_URL) {
+      // REST fallback
+      const current = await rtdbRequest(`products/${safeId}`, "GET", null, token);
+      const currentStock = current && current.stock != null ? Math.max(0, Number(current.stock)) : 1;
+      if (!current || currentStock < reqQty) {
+        for (const prev of reserved) {
+          try {
+            const pCur = await rtdbRequest(`products/${prev.safeId}`, "GET", null, token);
+            if (pCur) {
+              await rtdbRequest(`products/${prev.safeId}/stock`, "PUT", Number(pCur.stock || 0) + prev.qty, token);
+            }
+          } catch (_) {}
+        }
+        return {
+          ok: false,
+          failedProductId: safeId,
+          failedTitle: current?.title || item.title || "Product",
+          available: currentStock
+        };
+      }
+      await rtdbRequest(`products/${safeId}/stock`, "PUT", currentStock - reqQty, token);
+      reserved.push({ safeId, qty: reqQty, newStock: currentStock - reqQty });
+    }
+  }
+
+  return { ok: true, reserved };
+}
+
 export async function createOrder(uid, order) {
-  const firestore = await resolveActiveDb();
   const deliveryPin = order.deliveryPin || String(Math.floor(100000 + Math.random() * 900000));
   const escrowStatus = order.escrowStatus || "escrow_held";
   const payoutStatus = order.payoutStatus || "held_in_escrow";
@@ -568,9 +647,22 @@ export async function createOrder(uid, order) {
   const landmarkAddress = order.landmarkAddress || order.deliveryLandmark || order.deliveryAddress || "";
   const customerPhone = order.customerPhone || order.deliveryPhone || order.phoneNumber || order.customer?.phone || "";
   const totalAmount = order.totalAmount != null ? Number(order.totalAmount) : Number(order.totalZMW || order.amount || 0);
+  const nowMs = Date.now();
+  const safeOrderId = sanitizeRtdbKey(order.trackingId || `order_${nowMs}`);
 
-  const orderRecord = {
+  const sellerEmails = Array.from(new Set((order.items || []).map(it => String(it.ownerEmail || "").trim().toLowerCase()).filter(Boolean)));
+  const sellerIds = Array.from(new Set((order.items || []).map(it => String(it.ownerId || "").trim()).filter(Boolean)));
+  const sellerShopIds = Array.from(new Set((order.items || []).map(it => String(it.shopId || "").trim()).filter(Boolean)));
+
+  const rtdbOrderRecord = {
     ...order,
+    id: safeOrderId,
+    trackingId: order.trackingId || safeOrderId,
+    buyerUid: uid || "",
+    buyerEmail: order.customer?.email || "",
+    sellerEmails,
+    sellerIds,
+    sellerShopIds,
     deliveryPin,
     deliveryZone,
     shippingFee,
@@ -584,21 +676,37 @@ export async function createOrder(uid, order) {
     escrowStatus,
     payoutStatus,
     deliveryStatus,
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
+    createdAtMs: nowMs,
+    createdAt: order.createdAt || new Date(nowMs).toISOString(),
+    updatedAt: new Date(nowMs).toISOString()
   };
 
-  try {
+  // 1. Save to Firebase Realtime Database so sellers & buyers receive live updates immediately
+  const token = await getIdTokenSafe();
+  const rtdbTask = (async () => {
+    if (!RTDB_URL) return null;
+    await rtdbRequest(`orders/${safeOrderId}`, "PUT", rtdbOrderRecord, token);
+    return { id: safeOrderId, backend: "rtdb", ...rtdbOrderRecord };
+  })();
+
+  // 2. Also save to Firestore if configured
+  const fsTask = (async () => {
+    const firestore = await resolveActiveDb();
+    if (!firestore) return null;
+    const fsRecord = {
+      ...rtdbOrderRecord,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
     const docRef = await withTimeout(
-      addDoc(collection(firestore, "orders", uid, "history"), orderRecord),
+      addDoc(collection(firestore, "orders", uid, "history"), fsRecord),
       2500
     );
-
     if (order.trackingId) {
       try {
         await withTimeout(
           setDoc(doc(firestore, "escrow_registry", order.trackingId), {
-            ...orderRecord,
+            ...fsRecord,
             buyerUid: uid,
             orderDocId: docRef?.id || order.trackingId
           }),
@@ -606,12 +714,110 @@ export async function createOrder(uid, order) {
         );
       } catch (_) {}
     }
+    return { id: docRef?.id || order.trackingId, ...rtdbOrderRecord };
+  })();
 
-    return { id: docRef?.id || order.trackingId, ...orderRecord };
-  } catch (err) {
-    console.warn("[Firestore createOrder] Saved locally (offline or timeout):", err.message);
-    return { id: order.trackingId || `local-${Date.now()}`, ...orderRecord };
+  const [rtdbRes, fsRes] = await Promise.allSettled([rtdbTask, fsTask]);
+  if (rtdbRes.status === "fulfilled" && rtdbRes.value) {
+    return rtdbRes.value;
   }
+  if (fsRes.status === "fulfilled" && fsRes.value) {
+    return fsRes.value;
+  }
+  const errMsg = rtdbRes.reason?.message || fsRes.reason?.message || "Saved locally (offline)";
+  console.warn("[AfriBay createOrder notice]:", errMsg);
+  return rtdbOrderRecord;
+}
+
+export async function loadAllOrders() {
+  if (!RTDB_URL) return [];
+  const token = await getIdTokenSafe();
+  const data = await rtdbRequest("orders", "GET", null, token);
+  const list = [];
+  if (data && typeof data === "object") {
+    Object.entries(data).forEach(([key, val]) => {
+      if (val && typeof val === "object" && (val.trackingId || val.items)) {
+        list.push({ ...val, id: val.id || key, trackingId: val.trackingId || key });
+      }
+    });
+  }
+  return list.sort((a, b) => Number(b.createdAtMs || 0) - Number(a.createdAtMs || 0));
+}
+
+export async function updateOrderInRtdb(trackingId, patch = {}) {
+  if (!RTDB_URL || !trackingId) return null;
+  const safeId = sanitizeRtdbKey(trackingId);
+  const token = await getIdTokenSafe();
+  return rtdbRequest(`orders/${safeId}`, "PATCH", {
+    ...patch,
+    updatedAt: new Date().toISOString()
+  }, token);
+}
+
+export function subscribeToMarketplaceRealtime({ onProducts, onShops, onOrders } = {}) {
+  if (!rtdb) return () => {};
+  const unsubs = [];
+  const demoShops = ["Lusaka Motors", "Mimi's Closet", "SmartHub Zambia", "Second Lap", "Home Tech ZA", "Naya Collective"];
+
+  if (typeof onProducts === "function") {
+    const unsubProd = onValue(dbRef(rtdb, "products"), (snap) => {
+      const val = snap.val();
+      const list = [];
+      if (val && typeof val === "object") {
+        Object.entries(val).forEach(([key, item]) => {
+          if (item && typeof item === "object" && item.title && item.ownerId !== "demo" && item.ownerEmail !== "demo@afribay.com" && !demoShops.includes(item.shopName)) {
+            list.push({ ...item, id: item.id || key });
+          }
+        });
+      }
+      list.sort((a, b) => Number(b.createdAtMs || b.createdAt || 0) - Number(a.createdAtMs || a.createdAt || 0));
+      onProducts(list);
+    }, (err) => {
+      console.warn("[RTDB products stream notice]:", err?.message || err);
+    });
+    unsubs.push(unsubProd);
+  }
+
+  if (typeof onShops === "function") {
+    const unsubShop = onValue(dbRef(rtdb, "shops"), (snap) => {
+      const val = snap.val();
+      const list = [];
+      if (val && typeof val === "object") {
+        Object.entries(val).forEach(([key, item]) => {
+          if (item && typeof item === "object" && item.shopName && !demoShops.includes(item.shopName)) {
+            list.push({ ...item, id: item.id || key });
+          }
+        });
+      }
+      onShops(list);
+    }, (err) => {
+      console.warn("[RTDB shops stream notice]:", err?.message || err);
+    });
+    unsubs.push(unsubShop);
+  }
+
+  if (typeof onOrders === "function") {
+    const unsubOrd = onValue(dbRef(rtdb, "orders"), (snap) => {
+      const val = snap.val();
+      const list = [];
+      if (val && typeof val === "object") {
+        Object.entries(val).forEach(([key, item]) => {
+          if (item && typeof item === "object" && (item.trackingId || item.items)) {
+            list.push({ ...item, id: item.id || key, trackingId: item.trackingId || key });
+          }
+        });
+      }
+      list.sort((a, b) => Number(b.createdAtMs || 0) - Number(a.createdAtMs || 0));
+      onOrders(list);
+    }, (err) => {
+      console.warn("[RTDB orders stream notice]:", err?.message || err);
+    });
+    unsubs.push(unsubOrd);
+  }
+
+  return () => {
+    unsubs.forEach(fn => { try { fn(); } catch (_) {} });
+  };
 }
 
 export async function assignOrderTransit(uid, orderDocId, riderInfo = {}) {
