@@ -94,7 +94,11 @@ async function runTestSuite() {
     'sellerProducts', 'sellerViews', 'sellerProductCount', 'sellerAdCount',
     'sellerAvailablePayout', 'sellerEscrowHeld', 'sellerOrdersCount', 'sellerFulfillmentList',
     'listingStock', 'detailStockBadge', 'sellerNewOrderAlert', 'liveSyncIndicator',
-    'topStoreAdminBtn', 'resetStoreDataBtn'
+    'topStoreAdminBtn', 'resetStoreDataBtn',
+    'cartTransactionFee', 'checkoutTransactionFee',
+    'vendorSubCard', 'vendorSubTitle', 'vendorSubDetails',
+    'subscriptionModal', 'subTierSelect', 'subPaymentLine', 'subTxRef', 'subSubmitBtn',
+    'detailRatingSummary', 'productRatingSection'
   ];
 
   for (const id of requiredElementIds) {
@@ -111,7 +115,16 @@ async function runTestSuite() {
   assert(indexHtml.includes('window.BILA_CONFIG'), 'BILA_CONFIG exported to window');
   assert(indexHtml.includes('window.afriBayBila'), 'afriBayBila exported to window');
   assert(indexHtml.includes('window.switchGuideTab'), 'switchGuideTab exported to window');
-  assert(!indexHtml.includes('id="subscriptionModal"'), 'Subscription modal removed from HTML');
+  assert(indexHtml.includes('id="subscriptionModal"'), 'Subscription modal present in HTML (1-week trial, K20/wk, K100/mo)');
+  assert(indexHtml.includes('window.openSubscriptionModal'), 'openSubscriptionModal exported to window');
+  assert(!indexHtml.includes('id="tabRiderOrders"'), 'Obsolete courier rider portal tab removed from HTML');
+  assert(!indexHtml.includes('markOrderInTransit'), 'Obsolete courier transit API call removed from frontend');
+  assert(indexHtml.includes('https://yango.com/en_zm/'), 'Direct Yango Delivery link present for sellers');
+  assert(indexHtml.includes('window.copyYangoDeliveryDetails') && indexHtml.includes('window.markOrderDelivered'), 'Yango delivery helpers exported to window');
+  assert(indexHtml.includes('TRANSACTION_FEE_ZMW = 20'), 'Flat K20 transaction fee configured on client');
+  assert(indexHtml.includes('window.selectRatingStar') && indexHtml.includes('window.submitProductReview'), 'Product rating helpers exported to window');
+  assert(indexHtml.includes('<meta name="description"') && indexHtml.includes('property="og:title"') && indexHtml.includes('application/ld+json'), 'SEO meta tags, Open Graph, and JSON-LD structured data present');
+  assert(fs.existsSync(path.join(__dirname, 'robots.txt')) && fs.existsSync(path.join(__dirname, 'sitemap.xml')), 'robots.txt and sitemap.xml exist for SEO');
   assert(!indexHtml.includes('id="contactModal"'), 'Message Store Owner contact modal removed from HTML');
   assert(!indexHtml.includes('<div class="hero">'), 'Front page hero app description removed so products show immediately');
   assert(indexHtml.includes('More Details →'), 'Product cards include More Details button');
@@ -155,6 +168,8 @@ async function runTestSuite() {
   assert(firestoreCode.includes('delivery_lat:') && firestoreCode.includes('delivery_lng:'), 'createOrder schema persists delivery_lat & delivery_lng');
   assert(firestoreCode.includes('export async function createVideoAd'), 'src/firestore.js exports createVideoAd');
   assert(firestoreCode.includes('export async function loadAllShops'), 'src/firestore.js exports loadAllShops');
+  assert(firestoreCode.includes('export async function submitProductRating'), 'src/firestore.js exports submitProductRating');
+  assert(firestoreCode.includes('Shop owners cannot rate their own products.'), 'src/firestore.js blocks shop owners from rating their own products');
   assert(fs.existsSync(path.join(__dirname, 'src', 'bila.js')), 'src/bila.js Bila payment module exists');
   const bilaCode = fs.readFileSync(path.join(__dirname, 'src', 'bila.js'), 'utf8');
   assert(bilaCode.includes('export const BILA_CONFIG'), 'src/bila.js exports BILA_CONFIG');
@@ -338,12 +353,13 @@ async function runTestSuite() {
     assert(zoneNotifyRes.statusCode === 200, 'POST /api/orders/notify with delivery zone responds 200 OK');
     assert(zoneNotifyRes.json?.deliveryZone === 'lusaka_local', 'Order persists deliveryZone: "lusaka_local"');
     assert(zoneNotifyRes.json?.shippingFee === 45, 'Lusaka Local shipping fee correctly calculated as K45');
-    assert(zoneNotifyRes.json?.totalAmount === 245, 'Grand total correctly verified as K245 (200 + 45)');
+    assert(zoneNotifyRes.json?.transactionFee === 20, 'Platform transaction fee correctly applied as K20');
+    assert(zoneNotifyRes.json?.totalAmount === 265, 'Grand total correctly verified as K265 (200 + 45 + 20 fee)');
     assert(zoneNotifyRes.json?.city === 'Lusaka', 'Order persists courier City: "Lusaka"');
     assert(zoneNotifyRes.json?.landmarkAddress === 'Woodlands, near Crossroads Mall', 'Order persists courier Landmark');
     assert(zoneNotifyRes.json?.customerPhone === '0971234567', 'Order persists courier WhatsApp Phone');
 
-    // 4.7c: Intercity Courier Zone Calculation (K80) via Checkout
+    // 4.7c: Intercity Courier Zone Calculation (K80) + K20 transaction fee via Checkout
     const intercityCheckoutRes = await request(`${testBaseUrl}/api/checkout/initiate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -359,10 +375,11 @@ async function runTestSuite() {
     assert(intercityCheckoutRes.statusCode === 200, 'POST /api/checkout/initiate for Intercity Courier responds 200 OK');
     assert(intercityCheckoutRes.json?.deliveryZone === 'intercity', 'Checkout persists deliveryZone: "intercity"');
     assert(intercityCheckoutRes.json?.shippingFee === 80, 'Intercity Courier shipping fee correctly calculated as K80');
-    assert(intercityCheckoutRes.json?.amountZMW === 330, 'Grand total correctly verified as K330 (250 + 80)');
+    assert(intercityCheckoutRes.json?.transactionFee === 20, 'Checkout includes K20 transaction fee');
+    assert(intercityCheckoutRes.json?.amountZMW === 350, 'Grand total correctly verified as K350 (250 + 80 + 20 fee)');
     assert(intercityCheckoutRes.json?.city === 'Ndola', 'Checkout persists destination city: "Ndola"');
 
-    // 4.7d: Free Delivery Automatically Applied for Orders >= K500
+    // 4.7d: Free Delivery Automatically Applied for Orders >= K500 (+ K20 fee)
     const freeDeliveryRes = await request(`${testBaseUrl}/api/checkout/initiate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -376,9 +393,9 @@ async function runTestSuite() {
     });
     assert(freeDeliveryRes.statusCode === 200, 'POST /api/checkout/initiate for K500+ order responds 200 OK');
     assert(freeDeliveryRes.json?.shippingFee === 0, 'Free delivery automatically applied (shipping fee = K0)');
-    assert(freeDeliveryRes.json?.amountZMW === 550, 'Grand total correctly verified as K550 (subtotal only, zero shipping)');
+    assert(freeDeliveryRes.json?.amountZMW === 570, 'Grand total correctly verified as K570 (550 + 0 shipping + 20 fee)');
 
-    // 4.7e: Self Pickup Option (K0)
+    // 4.7e: Self Pickup Option (K0 shipping + K20 transaction fee)
     const pickupDeliveryRes = await request(`${testBaseUrl}/api/checkout/initiate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -390,7 +407,7 @@ async function runTestSuite() {
     });
     assert(pickupDeliveryRes.statusCode === 200, 'POST /api/checkout/initiate for pickup responds 200 OK');
     assert(pickupDeliveryRes.json?.shippingFee === 0, 'Self pickup shipping fee is K0');
-    assert(pickupDeliveryRes.json?.amountZMW === 150, 'Grand total for pickup equals subtotal K150');
+    assert(pickupDeliveryRes.json?.amountZMW === 170, 'Grand total for pickup equals K170 (150 subtotal + 20 fee)');
 
     // 4.8 PawaPay Webhook Tests (POST /api/webhooks/pawapay)
     // 4.8a: Reject invalid payload missing depositId or status
@@ -493,7 +510,7 @@ async function runTestSuite() {
     });
     assert(validShopRes.statusCode === 201, 'POST /api/shops creates shop with 201 Created');
     assert(validShopRes.json?.subscriptionStatus === 'trial', 'New shop starts with subscriptionStatus: "trial"');
-    assert(validShopRes.json?.daysLeft === 5, 'New shop is allocated 5-day free trial');
+    assert(validShopRes.json?.daysLeft === 7, 'New shop is allocated 1-week (7-day) free trial');
     assert(validShopRes.json?.mtnPhone === '0760312951', 'Shop persists MTN phone line');
     assert(validShopRes.json?.airtelPhone === '0778085670', 'Shop persists Airtel phone line');
 

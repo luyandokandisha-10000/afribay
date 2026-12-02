@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://luyandokandisha-10000.github.io/afribay/sitemap.xml

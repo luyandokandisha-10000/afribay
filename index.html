@@ -3,16 +3,58 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover" />
-  <title>AfriBay — Zambian Marketplace & Escrow</title>
-  <meta name="description" content="Zambia's marketplace for pre-loved fashion, tech, cars, and new goods with mobile money escrow." />
-  <meta name="theme-color" content="#123024" />
+  <title>AfriBay Zambia | Online Marketplace — Clothes, Electronics, Cars &amp; Local Shops</title>
+  <meta name="description" content="Shop verified clothes, electronics, cars, and new goods from independent Zambian sellers on AfriBay. Open your shop with a 1-week free trial and book Yango deliveries effortlessly." />
+  <meta name="keywords" content="AfriBay, Zambia online marketplace, Lusaka shopping, buy and sell Zambia, thrifting Zambia, Zambian shops, Yango delivery Lusaka, mobile money shopping" />
+  <meta name="author" content="AfriBay Marketplace" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://luyandokandisha-10000.github.io/afribay/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="AfriBay Zambia" />
+  <meta property="og:locale" content="en_ZM" />
+  <meta property="og:url" content="https://luyandokandisha-10000.github.io/afribay/" />
+  <meta property="og:title" content="AfriBay Zambia | Buy &amp; Sell Clothes, Electronics, Cars &amp; Local Goods" />
+  <meta property="og:description" content="Discover real listings from Zambian sellers in Lusaka and nationwide. Open your own shop with a 1-week free trial." />
+  <meta property="og:image" content="https://luyandokandisha-10000.github.io/afribay/icons/icon-512.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="AfriBay Zambia | Online Marketplace" />
+  <meta name="twitter:description" content="Shop verified local finds and sell across Zambia on AfriBay." />
+  <meta name="twitter:image" content="https://luyandokandisha-10000.github.io/afribay/icons/icon-512.png" />
+  <meta name="theme-color" content="#124332" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="AfriBay" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "AfriBay Zambia",
+      "url": "https://luyandokandisha-10000.github.io/afribay/",
+      "description": "Zambian online marketplace for clothing, electronics, cars, and new goods from independent local sellers.",
+      "inLanguage": "en-ZM",
+      "publisher": {
+        "@type": "Organization",
+        "name": "AfriBay",
+        "url": "https://luyandokandisha-10000.github.io/afribay/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://luyandokandisha-10000.github.io/afribay/icons/icon-512.png"
+        }
+      },
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://luyandokandisha-10000.github.io/afribay/?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    }
+  </script>
   <style>
     :root {
       --ink: #17231d;
@@ -49,9 +91,21 @@
       margin: 0;
       color: var(--ink);
       background: var(--paper);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       -webkit-font-smoothing: antialiased;
+      line-height: 1.45;
     }
+    h1, h2, h3, .brand { font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif; }
+    .rating-pill { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 800; color: #b45309; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 2px 7px; }
+    .star-picker { display: inline-flex; gap: 4px; align-items: center; }
+    .star-btn { border: 1px solid #e2e8f0; background: #fff; color: #cbd5e1; border-radius: 8px; padding: 5px 9px; font-size: 16px; line-height: 1; transition: transform .12s, color .12s, border-color .12s; }
+    .star-btn.active, .star-btn:hover { color: #f59e0b; border-color: #f59e0b; background: #fffbeb; transform: translateY(-1px); }
+    .site-footer { max-width: 1400px; margin: 36px auto 0; padding: 24px clamp(18px, 5vw, 72px) 28px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+    .site-footer a, .site-footer button { color: var(--green-deep); font-weight: 700; text-decoration: none; background: none; border: 0; padding: 0; font-size: 12px; }
+    body.dark .star-btn { background: var(--paper); border-color: var(--line); }
+    body.dark .rating-pill { background: #2c2411; border-color: #6b4e13; color: #fbbf24; }
+    body.dark .topbar { background: rgba(16, 26, 21, 0.92); border-bottom-color: var(--line); }
+    body.dark .site-footer a, body.dark .site-footer button { color: #6ee7b7; }
     button, input, select { font: inherit; }
     button { cursor: pointer; }
     .app-shell { min-height: 100vh; padding-bottom: max(96px, calc(76px + env(safe-area-inset-bottom, 0px))); }
@@ -494,24 +548,36 @@
                 <div class="feature-row"><div class="feature-icon">▣</div><div><strong>Orders & payouts</strong><small>Track sales and fulfillment in one place.</small></div><button class="link-btn" onclick="openOrdersModal()">Open</button></div>
               </div>
             </div>
-            <!-- Vendor Financial Escrow Overview -->
+            <!-- Vendor Subscription & Billing Card (1-Week Free Trial · K20/wk or K100/mo) -->
+            <div id="vendorSubCard" class="auth-card" style="margin-top:18px;background:linear-gradient(135deg,#fffbeb,#f0fdf4);border:1px solid #bbf7d0;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+                <div>
+                  <div class="eyebrow" style="color:var(--green-deep);font-weight:800;">Shop Subscription Plan</div>
+                  <strong id="vendorSubTitle" style="font-size:17px;color:var(--ink);display:block;margin-top:2px;">✦ 1-Week (7-Day) Free Trial</strong>
+                  <small id="vendorSubDetails" style="color:var(--muted);font-size:12px;line-height:1.45;display:block;margin-top:3px;">New shops enjoy a 1-week free trial, then K20/week or K100/month to publish and manage listings.</small>
+                </div>
+                <button type="button" class="button" onclick="openSubscriptionModal()" style="background:var(--green-deep);white-space:nowrap;">Manage Subscription →</button>
+              </div>
+            </div>
+
+            <!-- Vendor Financial Overview -->
             <div class="auth-card" style="margin-top:18px;background:linear-gradient(135deg,#fcfdfc,#f5f9f6);border:1px solid #d2e4d9;">
               <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
                 <div>
-                  <div class="eyebrow" style="color:var(--green-deep)">Escrow Payout Balances</div>
+                  <div class="eyebrow" style="color:var(--green-deep)">Shop Earnings</div>
                   <h2 style="margin:4px 0 0;font-size:20px;">Vendor Financial Overview</h2>
-                  <small style="color:var(--muted)">Funds are secured in platform escrow until driver drop-off is verified with the buyer's PIN.</small>
+                  <small style="color:var(--muted)">Track order totals from completed and pending sales in your shop.</small>
                 </div>
                 <button class="button" type="button" onclick="requestVendorPayout()" style="background:var(--green-deep)">Withdraw Funds</button>
               </div>
               <div class="ad-stats" style="margin:16px 0 0;grid-template-columns:repeat(auto-fit, minmax(130px, 1fr));">
                 <div class="stat" style="border-left:3px solid var(--green);">
                   <strong id="sellerAvailablePayout" style="color:var(--green-deep)">ZMW 0.00</strong>
-                  <small>Available Payout (Delivered)</small>
+                  <small>Delivered Orders Total</small>
                 </div>
                 <div class="stat" style="border-left:3px solid #eab308;">
                   <strong id="sellerEscrowHeld" style="color:#a16207">ZMW 0.00</strong>
-                  <small>Escrow Held (In Transit)</small>
+                  <small>Pending Orders Total</small>
                 </div>
                 <div class="stat" style="border-left:3px solid #3b82f6;">
                   <strong id="sellerOrdersCount">0</strong>
@@ -520,13 +586,14 @@
               </div>
             </div>
 
-            <!-- Orders to Fulfill & Dispatch -->
+            <!-- Orders & Yango Delivery -->
             <div id="sellerFulfillmentCard" class="auth-card" style="margin-top:18px">
               <div class="section-head" style="margin-top:0">
                 <div>
-                  <h2>Orders to Fulfill & Dispatch</h2>
-                  <p>Customer orders appear here automatically in real time as soon as a buyer checks out.</p>
+                  <h2>Orders &amp; Yango Delivery</h2>
+                  <p>Incoming orders appear here in real time. Book delivery directly through <strong>Yango Delivery</strong> using the buyer's pinned address and phone.</p>
                 </div>
+                <a href="https://yango.com/en_zm/" target="_blank" rel="noopener noreferrer" class="button" style="background:#ef4444;color:white;font-size:12px;padding:8px 14px;text-decoration:none;">🚕 Open Yango Delivery ↗</a>
               </div>
               <div id="sellerFulfillmentList" style="display:flex;flex-direction:column;gap:10px;margin-top:14px;"></div>
             </div>
@@ -623,55 +690,55 @@
               <div class="auth-card" style="padding:18px;border-top:4px solid var(--green);">
                 <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
                   <span style="width:32px;height:32px;border-radius:50%;background:var(--green);color:white;display:grid;place-items:center;font-weight:900;font-size:14px;">1</span>
-                  <h3 style="margin:0;font-size:16px;">Browse &amp; Inspect Items</h3>
+                  <h3 style="margin:0;font-size:16px;">Browse &amp; Rate Items</h3>
                 </div>
                 <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 10px;">
-                  Browse live listings on the Home screen. Filter by category (👕 Clothes, 🚙 Cars, 📷 Electronics, ✦ New goods) or search by keyword. Tap <strong>🔄 Sync Live</strong> anytime for the newest drops.
+                  Browse live listings on the Home screen. Filter by category (👕 Clothes, 🚙 Cars, 📷 Electronics, ✦ New goods) or search by keyword. New items and stock update automatically in real time.
                 </p>
                 <div style="font-size:12px;background:#f8faf8;padding:10px;border-radius:8px;border:1px solid #e2ece5;">
-                  👉 <strong>Action:</strong> Tap any product to view photo slides, seller shop details (<strong>🏬 View Shop</strong>), and click <strong>"Add to cart →"</strong>.
+                  👉 <strong>Action:</strong> Tap <strong>More Details →</strong> to inspect photos, read reviews, rate products, and tap <strong>"Add to cart"</strong>.
                 </div>
               </div>
 
               <div class="auth-card" style="padding:18px;border-top:4px solid var(--orange);">
                 <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
                   <span style="width:32px;height:32px;border-radius:50%;background:var(--orange);color:white;display:grid;place-items:center;font-weight:900;font-size:14px;">2</span>
-                  <h3 style="margin:0;font-size:16px;">Review Cart &amp; Delivery Zone</h3>
+                  <h3 style="margin:0;font-size:16px;">Cart, Delivery &amp; K20 Fee</h3>
                 </div>
                 <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 10px;">
-                  Open 🛒 Cart to adjust quantities and click <strong>"Continue to checkout →"</strong>. Choose your delivery zone and pin your drop-off location or write your landmark:
+                  Open 🛒 Cart and tap <strong>"Continue to checkout →"</strong>. Choose your delivery zone and share your landmark or GPS pin:
                 </p>
                 <ul style="margin:0;padding-left:18px;font-size:12px;color:var(--text);line-height:1.6;">
-                  <li><strong>Lusaka Local:</strong> K45 (Same-day courier)</li>
+                  <li><strong>Lusaka Local:</strong> K45 (Yango / Local Delivery)</li>
                   <li><strong>Intercity Courier:</strong> K80 (Ndola, Kitwe, Kabwe &amp; provincial towns)</li>
-                  <li><strong>Free Delivery:</strong> Automatically K0 on orders <strong>K500+</strong></li>
-                  <li><strong>Self Pickup:</strong> K0 at Lusaka Hub</li>
+                  <li><strong>Free Delivery:</strong> K0 on orders <strong>K500+</strong> or <strong>Self Pickup</strong></li>
+                  <li><strong>Platform Transaction Fee:</strong> Flat <strong>K20</strong> per order</li>
                 </ul>
               </div>
 
               <div class="auth-card" style="padding:18px;border-top:4px solid #3b82f6;">
                 <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
                   <span style="width:32px;height:32px;border-radius:50%;background:#3b82f6;color:white;display:grid;place-items:center;font-weight:900;font-size:14px;">3</span>
-                  <h3 style="margin:0;font-size:16px;">Pay with Mobile Money or Card</h3>
+                  <h3 style="margin:0;font-size:16px;">Place Order &amp; Coordinate</h3>
                 </div>
                 <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 10px;">
-                  Choose <strong>📱 Mobile Money</strong> (MTN MoMo, Airtel Money, or Zamtel) or <strong>💳 Card</strong>, enter your active phone number, and click <strong>"Place Order"</strong>.
+                  Complete checkout and get your Tracking ID plus the seller's WhatsApp and Mobile Money details right away.
                 </p>
                 <div style="font-size:12px;background:#eff6ff;padding:10px;border-radius:8px;border:1px solid #bfdbfe;">
-                  👉 <strong>Note:</strong> You will immediately receive an Order Confirmation Receipt with your <strong>Tracking ID</strong> and private <strong>6-Digit Delivery PIN</strong>.
+                  👉 <strong>Instant Alert:</strong> The seller receives your order immediately and dispatches your package via <strong>Yango Delivery</strong>.
                 </div>
               </div>
 
               <div class="auth-card" style="padding:18px;border-top:4px solid #8b5cf6;">
                 <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
                   <span style="width:32px;height:32px;border-radius:50%;background:#8b5cf6;color:white;display:grid;place-items:center;font-weight:900;font-size:14px;">4</span>
-                  <h3 style="margin:0;font-size:16px;">Inspect &amp; Share Your 6-Digit PIN</h3>
+                  <h3 style="margin:0;font-size:16px;">Receive &amp; Leave a Review</h3>
                 </div>
                 <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 10px;">
-                  When the rider delivers your package, inspect the item first. Give your <strong>6-digit Delivery PIN</strong> to the courier or tap <strong>"✓ Confirm Received"</strong> in Account → Your Orders once satisfied.
+                  Inspect your item when it arrives, then rate the product (1–5 stars) to help other Zambian shoppers buy with confidence.
                 </p>
                 <div style="font-size:12px;background:#f5f3ff;padding:10px;border-radius:8px;border:1px solid #ddd6fe;">
-                  🛡️ <strong>Buyer Protection:</strong> Never share your Delivery PIN before inspecting your items!
+                  ★ <strong>Fair Ratings:</strong> Only shoppers can rate products — shop owners cannot rate their own items.
                 </div>
               </div>
             </div>
@@ -683,7 +750,7 @@
               <div>
                 <div class="eyebrow" style="color:var(--green-deep);font-weight:800;">Part 2 · Seller Guide</div>
                 <h2>🏬 For Sellers — How to Sell</h2>
-                <p>Open a free shop, publish real product photos synced to all devices, and manage incoming orders.</p>
+                <p>Start with a 1-week free trial, list items with stock counts, and deliver directly with Yango.</p>
               </div>
               <button class="button" style="background:var(--green-deep);" onclick="startSelling()">▦ Open Your Shop →</button>
             </div>
@@ -692,52 +759,52 @@
               <div class="auth-card" style="padding:18px;border-top:4px solid var(--green-deep);">
                 <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
                   <span style="width:32px;height:32px;border-radius:50%;background:var(--green-deep);color:white;display:grid;place-items:center;font-weight:900;font-size:14px;">1</span>
-                  <h3 style="margin:0;font-size:16px;">Sign In &amp; Open a Free Shop</h3>
+                  <h3 style="margin:0;font-size:16px;">Open a Shop (1-Week Free Trial)</h3>
                 </div>
                 <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 10px;">
-                  Create an account or sign in with Google/Email, then tap <strong>"▦ Sell / Your Shop"</strong> at the top of the screen. Creating a shop is <strong>100% free</strong> with no subscription fees.
+                  Sign in and tap <strong>"▦ Sell / Your Shop"</strong>. New shops get a <strong>1-week (7-day) free trial</strong>, then <strong>K20/week</strong> or <strong>K100/month</strong> via MTN (`0760312951`) or Airtel (`0778085670`).
                 </p>
                 <div style="font-size:12px;background:#f0fdf4;padding:10px;border-radius:8px;border:1px solid #bbf7d0;">
-                  👉 <strong>Required Details:</strong> Your Shop Name, MTN MoMo number, and Airtel Money number for payouts.
+                  👉 <strong>Required Details:</strong> Your Shop Name, MTN MoMo number, and Airtel Money number.
                 </div>
               </div>
 
               <div class="auth-card" style="padding:18px;border-top:4px solid var(--orange);">
                 <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
                   <span style="width:32px;height:32px;border-radius:50%;background:var(--orange);color:white;display:grid;place-items:center;font-weight:900;font-size:14px;">2</span>
-                  <h3 style="margin:0;font-size:16px;">Publish Real Products Live</h3>
+                  <h3 style="margin:0;font-size:16px;">Publish Products &amp; Stock</h3>
                 </div>
                 <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 10px;">
-                  In Your Shop dashboard, tap <strong>"＋ Add new product"</strong>. Enter the product title, description, price in ZMW, category, condition, and upload up to <strong>8 real photos</strong> (plus an optional video clip).
+                  Tap <strong>"＋ Add new product"</strong>, set your price and available stock quantity (e.g. 1 if unique), and upload up to 8 real photos. Stock drops automatically as orders come in.
                 </p>
                 <div style="font-size:12px;background:#fdf9f4;padding:10px;border-radius:8px;border:1px solid #f9e2cd;">
-                  ☁️ <strong>Live Sync:</strong> Every product publishes directly to the cloud so buyers on Chrome, Edge, and phones see it immediately.
+                  ☁️ <strong>Live Sync:</strong> Every new listing and stock update appears across all phones and PCs instantly.
                 </div>
               </div>
 
               <div class="auth-card" style="padding:18px;border-top:4px solid #2563eb;">
                 <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
                   <span style="width:32px;height:32px;border-radius:50%;background:#2563eb;color:white;display:grid;place-items:center;font-weight:900;font-size:14px;">3</span>
-                  <h3 style="margin:0;font-size:16px;">Promote &amp; Manage Listings</h3>
+                  <h3 style="margin:0;font-size:16px;">Book Yango Delivery Directly</h3>
                 </div>
                 <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 10px;">
-                  Tap <strong>"Promote a product"</strong> to add a short video ad to the Ads feed for free. You can also view or delete any of your listings anytime from Your Shop overview.
+                  When an order arrives in <strong>Your Shop → Orders &amp; Yango Delivery</strong>, copy the buyer's address/GPS pin and tap <strong>"🚕 Book Yango Delivery"</strong> to arrange pickup straight to the buyer.
                 </p>
                 <div style="font-size:12px;background:#eff6ff;padding:10px;border-radius:8px;border:1px solid #bfdbfe;">
-                  👉 <strong>Multi-Device:</strong> Sign in with the same account on your phone or PC to manage the exact same shop and listings.
+                  🚕 <strong>Direct Contact:</strong> Use WhatsApp or phone on the order card to confirm drop-off timing with the buyer.
                 </div>
               </div>
 
               <div class="auth-card" style="padding:18px;border-top:4px solid #10b981;">
                 <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
                   <span style="width:32px;height:32px;border-radius:50%;background:#10b981;color:white;display:grid;place-items:center;font-weight:900;font-size:14px;">4</span>
-                  <h3 style="margin:0;font-size:16px;">Dispatch Orders &amp; Get Paid</h3>
+                  <h3 style="margin:0;font-size:16px;">Grow Your Reputation</h3>
                 </div>
                 <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 10px;">
-                  Track incoming orders under <strong>"Orders to Fulfill &amp; Dispatch"</strong>. Click <strong>"🚚 Handover to Courier"</strong> when dispatched. Once the buyer confirms receipt with their 6-digit PIN, your payout balance unlocks.
+                  Deliver quality items on time to earn 5-star buyer ratings, promote listings for free, and keep your shop active with K20/week or K100/month.
                 </p>
                 <div style="font-size:12px;background:#f0fdf4;padding:10px;border-radius:8px;border:1px solid #bbf7d0;">
-                  💰 <strong>Payouts:</strong> Sent to the MTN or Airtel Mobile Money number registered in your shop profile.
+                  💰 <strong>Support:</strong> MTN `0760312951` · Airtel `0778085670`
                 </div>
               </div>
             </div>
@@ -750,7 +817,7 @@
         <div class="section">
           <div class="cart-layout">
             <div class="cart-list" id="cartList"></div>
-            <div class="summary"><h3>Order summary</h3><div class="summary-line"><span>Subtotal</span><span id="subtotal">ZMW 0.00</span></div><div class="summary-line"><span>Delivery</span><span id="delivery">ZMW 0.00</span></div><div class="summary-line total"><span>Total</span><span id="total">ZMW 0.00</span></div><button class="button" onclick="openCheckout()">Continue to checkout →</button><p style="font-size:11px;color:var(--muted);text-align:center;margin-bottom:0">Secure checkout · Mobile money · Cards</p><p style="font-size:12px;color:var(--muted);text-align:center;margin-top:10px;margin-bottom:0">Need help? <button type="button" class="link-btn" style="padding:0;font-size:12px;" onclick="showPanel('howToBuy')">Read How to Buy &amp; Sell Guide →</button></p></div>
+            <div class="summary"><h3>Order summary</h3><div class="summary-line"><span>Subtotal</span><span id="subtotal">ZMW 0.00</span></div><div class="summary-line"><span>Delivery</span><span id="delivery">ZMW 0.00</span></div><div class="summary-line"><span>Transaction Fee</span><span id="cartTransactionFee">ZMW 0.00</span></div><div class="summary-line total"><span>Total</span><span id="total">ZMW 0.00</span></div><button class="button" onclick="openCheckout()">Continue to checkout →</button><p style="font-size:11px;color:var(--muted);text-align:center;margin-bottom:0">Secure checkout · Direct MoMo · Card</p><p style="font-size:12px;color:var(--muted);text-align:center;margin-top:10px;margin-bottom:0">Need help? <button type="button" class="link-btn" style="padding:0;font-size:12px;" onclick="showPanel('howToBuy')">Read How to Buy &amp; Sell Guide →</button></p></div>
           </div>
         </div>
       </section>
@@ -762,6 +829,18 @@
           <div class="auth-card"><h3 style="margin-top:0">Preferences</h3><div class="feature-row"><div class="feature-icon">◐</div><div><strong>Dark appearance</strong><small>Switch between light and dark theme.</small></div><button id="themeToggle" class="button ghost" onclick="toggleTheme()">Turn on</button></div><div class="feature-row"><div class="feature-icon">◇</div><div><strong>Privacy</strong><small>Keep saved items and browsing preferences on this device.</small></div><label style="margin-left:auto"><input id="privacyToggle" type="checkbox" checked onchange="savePrivacySetting(this.checked)" aria-label="Save preferences on this device"></label></div></div>
         </div></div>
       </section>
+
+      <footer class="site-footer" aria-label="Marketplace footer">
+        <div>
+          <strong style="color:var(--ink);">✦ AfriBay Zambia</strong> · Verified Local Marketplace &amp; Independent Shops
+          <span style="display:block;margin-top:3px;">Support: MTN <strong>0760312951</strong> · Airtel <strong>0778085670</strong> · Delivery via <a href="https://yango.com/en_zm/" target="_blank" rel="noopener noreferrer">Yango Delivery ↗</a></span>
+        </div>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
+          <button type="button" onclick="showPanel('home')">Marketplace</button>
+          <button type="button" onclick="showPanel('howToBuy')">How to Buy &amp; Sell</button>
+          <button type="button" onclick="startSelling()">Sell (1-Week Free Trial)</button>
+        </div>
+      </footer>
     </main>
 
     <nav class="bottom-nav">
@@ -810,7 +889,7 @@
     <div class="modal">
       <div class="modal-head">
         <div>
-          <div class="eyebrow" style="color:var(--green-deep);font-weight:800">Free Shop Setup</div>
+          <div class="eyebrow" style="color:var(--green-deep);font-weight:800">1-Week Free Trial · K20/wk or K100/mo</div>
           <h2>Create your shop</h2>
         </div>
         <button class="close" type="button" onclick="closeModal('shopModal')">×</button>
@@ -983,7 +1062,10 @@
 
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0 6px;">
         <p id="detailPrice" class="price" style="font-size:22px;margin:0"></p>
-        <span id="detailStockBadge" class="cond-badge" style="margin:0;font-size:12px;"></span>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <span id="detailRatingSummary" class="rating-pill">☆ No ratings yet</span>
+          <span id="detailStockBadge" class="cond-badge" style="margin:0;font-size:12px;"></span>
+        </div>
       </div>
       <p id="detailDescription" style="color:var(--muted);line-height:1.6;margin:0 0 14px"></p>
 
@@ -995,6 +1077,16 @@
           <a id="sellerWhatsApp" class="button ghost" href="#" target="_blank" rel="noopener">WhatsApp Seller</a>
           <a id="sellerCall" class="button ghost" href="#">Call Seller</a>
         </div>
+      </div>
+
+      <!-- Product Rating & Reviews Section (Shop owners cannot rate their own product) -->
+      <div id="productRatingSection" class="auth-card" style="padding:15px;margin-top:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+          <strong style="font-size:14px;">Customer Ratings &amp; Reviews</strong>
+          <span id="detailRatingMeta" style="font-size:11px;color:var(--muted);">0 reviews</span>
+        </div>
+        <div id="ratingFormWrap" style="margin-bottom:10px;"></div>
+        <div id="productReviewsList" style="display:flex;flex-direction:column;gap:8px;max-height:160px;overflow-y:auto;"></div>
       </div>
 
       <div class="modal-foot" style="display:flex;justify-content:space-between;align-items:center;">
@@ -1113,6 +1205,10 @@
           <span>Shipping Fee (<span id="checkoutZoneLabel">Lusaka Local</span>):</span>
           <strong id="checkoutShippingFee" style="color:var(--green-deep)">ZMW 45.00</strong>
         </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px;color:var(--text);">
+          <span>Platform Transaction Fee:</span>
+          <strong id="checkoutTransactionFee" style="color:var(--ink)">ZMW 20.00</strong>
+        </div>
         <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:900;border-top:1px dashed #c0e0c5;padding-top:6px;margin-top:4px;color:var(--ink);">
           <span>Order Grand Total:</span>
           <span id="checkoutGrandTotal" style="color:var(--green-deep);">ZMW 0.00</span>
@@ -1159,7 +1255,7 @@
           </div>
         </div>
 
-        <!-- 3-stage visual escrow stepper -->
+        <!-- 3-stage visual order progress -->
         <div class="escrow-stepper">
           <div class="escrow-step active">
             <div class="escrow-step-dot">1</div>
@@ -1168,19 +1264,19 @@
           <div class="escrow-step-line"></div>
           <div class="escrow-step">
             <div class="escrow-step-dot">2</div>
-            <span>Courier Transit</span>
+            <span>Yango Delivery</span>
           </div>
           <div class="escrow-step-line"></div>
           <div class="escrow-step">
             <div class="escrow-step-dot">3</div>
-            <span>Drop-off & Payout</span>
+            <span>Delivered</span>
           </div>
         </div>
 
         <div style="margin-top:14px;padding:12px;background:#f0fdf4;border:1px solid #86efac;border-radius:10px;text-align:center;">
           <div style="font-size:12px;font-weight:700;color:#166534;margin-bottom:4px;">✉️ Order Sent Live to Seller</div>
           <p style="font-size:11px;color:#15803d;margin:0 0 10px;line-height:1.4;">
-            Your order &amp; delivery details have appeared live in the seller's dashboard. You can also message the seller directly on WhatsApp below.
+            Your order &amp; drop-off details have appeared live in the seller's dashboard for Yango Delivery booking. Message the seller directly on WhatsApp below.
           </p>
           <a id="receiptWhatsAppNotify" href="https://wa.me/260760312951" target="_blank" rel="noopener noreferrer" class="button" style="background:#25d366;color:white;width:100%;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px;text-decoration:none;">
             📱 Chat / Confirm Order with Seller on WhatsApp →
@@ -1196,15 +1292,52 @@
   <div id="ordersModal" class="modal-backdrop" onclick="closeOnBackdrop(event, 'ordersModal')">
     <div class="modal" style="max-width: 600px; width: 100%;">
       <div class="modal-head">
-        <div><div class="eyebrow">Mobile Money Escrow Lifecycle</div><h2>Orders & Logistics</h2></div>
+        <div><div class="eyebrow">Purchase History</div><h2>Your Orders</h2></div>
         <button class="close" type="button" onclick="closeModal('ordersModal')">×</button>
       </div>
-      <div style="display:flex;gap:6px;margin:10px 0 6px;border-bottom:1px solid var(--line);padding-bottom:10px;">
-        <button type="button" class="button ghost selected" id="tabBuyerOrders" onclick="switchOrdersTab('buyer')" style="padding:6px 12px;font-size:12px;font-weight:800;border:2px solid var(--green)">🛍️ My Purchases</button>
-        <button type="button" class="button ghost" id="tabRiderOrders" onclick="switchOrdersTab('rider')" style="padding:6px 12px;font-size:12px;font-weight:800;border:1px solid var(--line)">🚚 Logistics & Rider Portal</button>
-      </div>
-      <div id="ordersList" style="margin-top:8px;display:flex;flex-direction:column;gap:12px;max-height:60vh;overflow-y:auto;padding-right:4px;"></div>
+      <div id="ordersList" style="margin-top:12px;display:flex;flex-direction:column;gap:12px;max-height:65vh;overflow-y:auto;padding-right:4px;"></div>
       <div class="modal-foot"><button class="button ghost" type="button" onclick="closeModal('ordersModal')">Close</button></div>
+    </div>
+  </div>
+  <div id="subscriptionModal" class="modal-backdrop" onclick="closeOnBackdrop(event, 'subscriptionModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow" style="color:var(--green-deep);font-weight:800;">Shop Subscription Plans</div>
+          <h2>Keep Your Shop Active</h2>
+        </div>
+        <button class="close" type="button" onclick="closeModal('subscriptionModal')">×</button>
+      </div>
+      <div id="subscriptionModalNotice" style="margin-top:12px;padding:12px 14px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;font-size:13px;color:#166534;">
+        <strong style="display:block;margin-bottom:3px;">✦ 1-Week Free Trial</strong>
+        <span id="subscriptionStatusText">New shops get 7 days free. Choose K20/week or K100/month after your trial ends.</span>
+      </div>
+      <div id="subscriptionError" class="auth-error"></div>
+      <form onsubmit="submitSubscriptionRenewal(event)">
+        <div class="form-row">
+          <label for="subTierSelect">Select Plan *</label>
+          <select id="subTierSelect" required>
+            <option value="weekly">Weekly Plan · K20 / week (7 days)</option>
+            <option value="monthly">Monthly Plan · K100 / month (30 days)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="subPaymentLine">Send Mobile Money Payment To *</label>
+          <select id="subPaymentLine" required>
+            <option value="MTN: 0760312951">MTN Mobile Money · 0760312951</option>
+            <option value="Airtel: 0778085670">Airtel Money · 0778085670</option>
+          </select>
+          <small style="color:var(--muted);font-size:11px;display:block;margin-top:4px;">Send K20 (Weekly) or K100 (Monthly) to MTN <strong>0760312951</strong> or Airtel <strong>0778085670</strong>, then enter your transaction ID or sender number below.</small>
+        </div>
+        <div class="form-row">
+          <label for="subTxRef">Mobile Money Transaction ID / Sender Phone *</label>
+          <input id="subTxRef" placeholder="e.g. MP260501.1234 or 097..." required />
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="button ghost" onclick="closeModal('subscriptionModal')">Cancel</button>
+          <button id="subSubmitBtn" type="submit" class="button">Confirm &amp; Activate →</button>
+        </div>
+      </form>
     </div>
   </div>
   <div id="toast" class="toast"></div>
@@ -1233,6 +1366,7 @@
       createVideoAd,
       loadActiveAds,
       loadAllOrders,
+      loadAllRatings,
       loadAllShops,
       loadCart,
       loadProducts,
@@ -1241,8 +1375,10 @@
       reserveAndDecrementStock,
       saveCart,
       seedMarketplace,
+      submitProductRating,
       subscribeToMarketplaceRealtime,
       updateOrderInRtdb,
+      updateShopSubscriptionInRtdb,
       wipeDummyDataFromFirestore,
       deleteShop,
       deleteProduct,
@@ -1342,19 +1478,25 @@
     async function hydrateMarketplace() {
       try {
         try { await wipeDummyDataFromFirestore(); } catch (_) {}
-        const [prodRes, adsRes, shopsRes, ordersRes] = await Promise.allSettled([
+        const [prodRes, adsRes, shopsRes, ordersRes, ratingsRes] = await Promise.allSettled([
           loadProducts(),
           loadActiveAds(),
           loadAllShops(),
-          loadAllOrders()
+          loadAllOrders(),
+          loadAllRatings()
         ]);
         const productsLoaded = prodRes.status === "fulfilled";
         const shopsLoaded = shopsRes.status === "fulfilled";
         const ordersLoaded = ordersRes.status === "fulfilled";
+        const ratingsLoaded = ratingsRes.status === "fulfilled";
         const remoteProducts = productsLoaded ? prodRes.value : [];
         const remoteAds = adsRes.status === "fulfilled" ? adsRes.value : [];
         const remoteShops = shopsLoaded ? shopsRes.value : [];
         const remoteOrders = ordersLoaded ? ordersRes.value : [];
+        const remoteRatings = ratingsLoaded ? ratingsRes.value : {};
+        if (ratingsLoaded && window.applyRemoteRatings) {
+          window.applyRemoteRatings(remoteRatings);
+        }
         if (window.applyRemoteMarketplace) {
           window.applyRemoteMarketplace(remoteProducts, remoteAds, remoteShops, { productsLoaded, shopsLoaded, remoteOrders, ordersLoaded });
         }
@@ -1404,6 +1546,11 @@
             if (window.applyRemoteOrders) {
               window.applyRemoteOrders(_rtOrdersCache);
             }
+          },
+          onRatings(map) {
+            if (window.applyRemoteRatings) {
+              window.applyRemoteRatings(map || {});
+            }
           }
         });
       } catch (rtErr) {
@@ -1413,9 +1560,10 @@
 
     window.afriBayBackend = {
       checkCloudConnectionStatus, createOrder, createProduct, createShop, createVideoAd, hydrateMarketplace,
-      loadActiveAds, loadAllOrders, loadAllShops, loadCart, loadProducts, loadUserProducts, loadUserShop,
+      loadActiveAds, loadAllOrders, loadAllRatings, loadAllShops, loadCart, loadProducts, loadUserProducts, loadUserShop,
       deleteShop, deleteProduct, reportOrderDelayed,
-      reserveAndDecrementStock, saveCart, seedMarketplace, subscribeToMarketplaceRealtime, updateOrderInRtdb,
+      reserveAndDecrementStock, saveCart, seedMarketplace, submitProductRating, subscribeToMarketplaceRealtime,
+      updateOrderInRtdb, updateShopSubscriptionInRtdb,
       wipeDummyDataFromFirestore, uploadUserMedia, assignOrderTransit, verifyDeliveryAndReleaseEscrow, loadOrders
     };
     hydrateMarketplace();
@@ -1513,7 +1661,7 @@
           `Items Subtotal:      ZMW ${Number(order.subtotal || 0).toFixed(2)}`,
           `Delivery Zone:       ${order.deliveryZoneLabel || order.deliveryZone || 'Lusaka Local'}`,
           `Shipping Fee:        ZMW ${Number(order.shippingFee || 0).toFixed(2)}`,
-          `Delivery PIN:        ${order.deliveryPin || 'N/A'}`,
+          `Transaction Fee:     ZMW ${Number(order.transactionFee ?? 20).toFixed(2)}`,
           "",
           "CUSTOMER & COURIER CONTACT:",
           "------------------------------------------------------",
@@ -1635,19 +1783,66 @@
     }
 
     /**
-     * Checks vendor 5-day trial and subscription status.
-    /**
-     * Shop Listing Eligibility
-     * Opening a shop and publishing products on AfriBay is free for all verified accounts.
+     * Shop Subscription Status
+     * - 1-Week (7-day) free trial upon opening a shop
+     * - Paid Plans: K20/week or K100/month (MTN: 0760312951 | Airtel: 0778085670)
      */
     function checkVendorSubscription(shop) {
       if (!shop) return { canList: false, status: "no_shop", message: "Please open your shop first." };
+      const now = Date.now();
+      const createdAt = shop.createdAtMs ? Number(shop.createdAtMs) : (shop.createdAt ? new Date(shop.createdAt).getTime() : now);
+      const trialEndsAt = shop.trialEndsAt ? new Date(shop.trialEndsAt).getTime() : (createdAt + 7 * 24 * 60 * 60 * 1000);
+      const subscriptionEndsAt = shop.subscriptionEndsAt ? new Date(shop.subscriptionEndsAt).getTime() : 0;
+
+      if (shop.subscriptionStatus === "active" && subscriptionEndsAt > now) {
+        const daysLeft = Math.ceil((subscriptionEndsAt - now) / (24 * 60 * 60 * 1000));
+        return {
+          canList: true,
+          status: "active",
+          tier: shop.subscriptionTier || "weekly",
+          daysLeft,
+          endsAt: subscriptionEndsAt
+        };
+      }
+
+      if (now <= trialEndsAt) {
+        const daysLeft = Math.max(1, Math.ceil((trialEndsAt - now) / (24 * 60 * 60 * 1000)));
+        return {
+          canList: true,
+          status: "trial",
+          daysLeft,
+          trialEndsAt
+        };
+      }
+
       return {
-        canList: true,
-        status: "active",
-        tier: "free"
+        canList: false,
+        status: "expired",
+        daysLeft: 0,
+        message: "Your 1-week free trial has expired. Subscribe for K20/week or K100/month to continue listing products."
       };
     }
+
+    let productRatingsMap = {};
+    let selectedReviewStars = 5;
+
+    function getProductRatingSummary(productId) {
+      const bucket = productRatingsMap[String(productId)] || {};
+      const reviews = Object.values(bucket).filter(r => r && Number(r.rating) >= 1 && Number(r.rating) <= 5);
+      reviews.sort((a, b) => Number(b.createdAtMs || 0) - Number(a.createdAtMs || 0));
+      if (!reviews.length) return { avg: 0, count: 0, reviews: [] };
+      const avg = reviews.reduce((s, r) => s + Number(r.rating), 0) / reviews.length;
+      return { avg: Number(avg.toFixed(1)), count: reviews.length, reviews };
+    }
+
+    window.applyRemoteRatings = function(ratingsObj = {}) {
+      productRatingsMap = (ratingsObj && typeof ratingsObj === "object") ? ratingsObj : {};
+      renderProducts();
+      if (selectedProductId != null && document.getElementById("productModal")?.classList.contains("open")) {
+        const prod = findProduct(selectedProductId);
+        if (prod) renderProductRatingsSection(prod);
+      }
+    };
 
     let currentUser = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
     let currentShop = null;
@@ -2661,6 +2856,7 @@
         const now = Date.now();
         const isEditing = Boolean(currentShop && currentShop.id);
         const createdAt = currentShop?.createdAtMs || currentShop?.createdAt || now;
+        const trialEndsAt = currentShop?.trialEndsAt || (now + (7 * 24 * 60 * 60 * 1000)); // 1-week free trial
         const localShopId = currentShop?.id || `shop_${now}_${Math.random().toString(36).slice(2, 8)}`;
 
         const shopPayload = {
@@ -2679,6 +2875,10 @@
           shop_lat,
           shop_lng,
           createdAt,
+          trialEndsAt,
+          subscriptionStatus: currentShop?.subscriptionStatus || "trial",
+          subscriptionTier: currentShop?.subscriptionTier || null,
+          subscriptionEndsAt: currentShop?.subscriptionEndsAt || null,
           status: "active"
         };
 
@@ -2706,7 +2906,7 @@
         }
 
         closeModal("shopModal");
-        showToast(isEditing ? `✓ Shop "${shopName}" updated!` : `✓ ${shopName} created! You can now add products for free.`);
+        showToast(isEditing ? `✓ Shop "${shopName}" updated!` : `✓ ${shopName} created! Your 1-week free trial is active.`);
         showPanel("shop");
         renderAuthUI();
         renderSellerDashboard();
@@ -2890,32 +3090,55 @@
         const soc = document.getElementById("sellerOrdersCount");
         if (soc) soc.textContent = String(sellerOrders.length);
 
-        // Render fulfillment orders list
+        // Update Shop Subscription Status Card
+        const subCheck = checkVendorSubscription(currentShop);
+        const vst = document.getElementById("vendorSubTitle");
+        const vsd = document.getElementById("vendorSubDetails");
+        if (vst && vsd) {
+          if (!currentShop) {
+            vst.textContent = "✦ 1-Week (7-Day) Free Trial Included";
+            vsd.textContent = "Create your shop today for a free 1-week trial, then K20/week or K100/month.";
+          } else if (subCheck.status === "active") {
+            vst.textContent = `✓ Active Subscription (${subCheck.tier === 'monthly' ? 'K100/Month' : 'K20/Week'})`;
+            vsd.textContent = `Active store access · ${subCheck.daysLeft} day${subCheck.daysLeft === 1 ? '' : 's'} remaining. Pay MTN 0760312951 or Airtel 0778085670.`;
+          } else if (subCheck.status === "trial") {
+            vst.textContent = `✦ 1-Week Free Trial Active (${subCheck.daysLeft} day${subCheck.daysLeft === 1 ? '' : 's'} left)`;
+            vsd.textContent = `Publish listings freely during your 7-day trial. Afterwards, renew for K20/week or K100/month.`;
+          } else {
+            vst.textContent = `⚠️ 1-Week Trial Expired — Subscription Required`;
+            vsd.textContent = `Subscribe for K20/week or K100/month via MTN (0760312951) or Airtel (0778085670) to unlock new listings.`;
+          }
+        }
+
+        // Render fulfillment orders list with direct Yango Delivery booking
         const fulfillList = document.getElementById("sellerFulfillmentList");
         if (fulfillList) {
           if (!sellerOrders.length) {
-            fulfillList.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:8px 0;">No incoming orders yet. Once buyers order your listings, orders and buyer details will appear here automatically in real time.</div>';
+            fulfillList.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:8px 0;">No incoming orders yet. Once buyers order your listings, orders will appear here in real time with buyer phone, address &amp; Yango booking links.</div>';
           } else {
             fulfillList.innerHTML = sellerOrders.map(ord => {
-              const isHeld = (ord.escrowStatus || 'escrow_held') === 'escrow_held' || ord.escrowStatus === 'pay_on_delivery';
-              const isInTransit = ord.escrowStatus === 'in_transit';
-              const isCompleted = ord.escrowStatus === 'completed' || ord.payoutStatus === 'released';
-
-              let badge = '';
-              let action = '';
-
-              if (isHeld) {
-                badge = ord.paymentMethod === 'pay_on_delivery'
+              const isCompleted = ord.escrowStatus === 'completed' || ord.deliveryStatus === 'delivered' || ord.payoutStatus === 'released';
+              const badge = isCompleted
+                ? '<span class="escrow-badge escrow-completed">✓ Delivered</span>'
+                : (ord.paymentMethod === 'pay_on_delivery'
                   ? '<span class="escrow-badge escrow-held">🚚 New Order · Pay on Delivery / Direct MoMo</span>'
-                  : '<span class="escrow-badge escrow-held">🛡️ New Order · Awaiting Dispatch</span>';
-                action = `<button type="button" class="button" style="font-size:11px;padding:6px 12px;background:#2563eb;color:white;" onclick="markOrderInTransit('${escapeHTML(ord.trackingId)}')">🚚 Handover to Courier (Mark In Transit)</button>`;
-              } else if (isInTransit) {
-                badge = '<span class="escrow-badge escrow-transit">🚚 In Transit · Delivery Pending</span>';
-                action = `<small style="color:var(--muted);font-size:11px;">Rider assigned. Verify drop-off PIN (${escapeHTML(ord.deliveryPin || '------')}) on delivery.</small>`;
-              } else {
-                badge = '<span class="escrow-badge escrow-completed">✓ Completed · Delivered</span>';
-                action = `<span style="color:var(--green-deep);font-weight:700;font-size:11px;">💰 Completed</span>`;
-              }
+                  : '<span class="escrow-badge escrow-held">📦 New Order · Ready for Yango Delivery</span>');
+
+              const buyerPhoneRaw = ord.customerPhone || ord.customer?.phone || ord.paymentPhone || "";
+              const waDigits = String(buyerPhoneRaw).replace(/[^\d]/g, "");
+              const waNumber = waDigits ? (waDigits.startsWith("0") ? "260" + waDigits.slice(1) : waDigits) : "";
+              const buyerMapLink = ord.courierMapsUrl || (ord.delivery_lat != null && ord.delivery_lng != null ? `https://www.google.com/maps?q=${ord.delivery_lat},${ord.delivery_lng}` : "");
+
+              const action = isCompleted
+                ? `<span style="color:var(--green-deep);font-weight:700;font-size:11px;">✓ Marked Delivered</span>`
+                : `
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+                    <button type="button" class="button ghost" style="font-size:11px;padding:6px 10px;" onclick="copyYangoDeliveryDetails('${escapeHTML(ord.trackingId)}')">📋 Copy for Yango</button>
+                    <a href="https://yango.com/en_zm/" target="_blank" rel="noopener noreferrer" class="button" style="font-size:11px;padding:6px 12px;background:#ef4444;color:white;text-decoration:none;">🚕 Book Yango ↗</a>
+                    ${waNumber ? `<a href="https://wa.me/${waNumber}" target="_blank" rel="noopener noreferrer" class="button ghost" style="font-size:11px;padding:6px 10px;text-decoration:none;">💬 WhatsApp</a>` : ""}
+                    <button type="button" class="button" style="font-size:11px;padding:6px 12px;" onclick="markOrderDelivered('${escapeHTML(ord.trackingId)}')">✓ Mark Delivered</button>
+                  </div>
+                `;
 
               const matchedItems = (ord.items || []).filter(isMyItem);
               const itemsToShow = matchedItems.length ? matchedItems : (ord.items || []);
@@ -2926,17 +3149,18 @@
                     <div>
                       ${badge}
                       <strong style="display:block;margin-top:6px;font-size:13px;">${escapeHTML(ord.trackingId || 'AFB-ORDER')}</strong>
-                      <small style="color:var(--muted)">Customer: ${escapeHTML(ord.customer?.name || 'Shopper')} · ${escapeHTML(ord.customerPhone || ord.customer?.phone || ord.paymentPhone || 'No phone')}</small>
+                      <small style="color:var(--muted)">Customer: ${escapeHTML(ord.customer?.name || 'Shopper')} · ${escapeHTML(buyerPhoneRaw || 'No phone')}</small>
                     </div>
                     <div style="text-align:right">
                       <span class="price" style="font-size:14px;color:var(--green-deep);">${money(ord.totalZMW || ord.totalAmount || 0)}</span>
-                      <small style="display:block;color:var(--muted);font-size:11px;">Destination: ${escapeHTML(ord.landmarkAddress || ord.deliveryAddress || ord.city || 'Lusaka, Zambia')}</small>
+                      <small style="display:block;color:var(--muted);font-size:11px;">Drop-off: ${escapeHTML(ord.landmarkAddress || ord.deliveryAddress || ord.city || 'Lusaka, Zambia')}</small>
+                      ${buyerMapLink ? `<a href="${escapeHTML(buyerMapLink)}" target="_blank" rel="noopener noreferrer" style="font-size:11px;color:#2563eb;font-weight:700;text-decoration:underline;">📍 Open Buyer GPS Pin ↗</a>` : ""}
                     </div>
                   </div>
                   <div style="font-size:12px;margin:8px 0;border-top:1px dashed var(--line);padding-top:6px;">
                     ${itemsToShow.map(it => `<div>• ${escapeHTML(it.title)} × ${it.quantity || 1} (${money(it.priceZMW)})</div>`).join('')}
                   </div>
-                  <div style="margin-top:8px;display:flex;justify-content:flex-end;">
+                  <div style="margin-top:8px;">
                     ${action}
                   </div>
                 </div>
@@ -3095,6 +3319,91 @@
     let pendingListingImages = [];
     let pendingListingVideo = { file: null, dataUrl: "", sourceUrl: "" };
 
+    function openSubscriptionModal() {
+      try {
+        const subCheck = checkVendorSubscription(currentShop);
+        const noticeEl = document.getElementById("subscriptionStatusText");
+        const titleEl = document.getElementById("subscriptionModalNotice")?.querySelector("strong");
+        if (noticeEl) {
+          if (subCheck.status === "active") {
+            noticeEl.textContent = `Active Plan (${subCheck.tier === "monthly" ? "K100/month" : "K20/week"}): ${subCheck.daysLeft} day(s) remaining. You can extend below.`;
+            if (titleEl) titleEl.textContent = "✓ Active Shop Subscription";
+          } else if (subCheck.status === "trial") {
+            noticeEl.textContent = `1-Week Free Trial Active: ${subCheck.daysLeft} day(s) left. Afterwards, choose K20/week or K100/month.`;
+            if (titleEl) titleEl.textContent = "✦ 1-Week (7-Day) Free Trial";
+          } else {
+            noticeEl.textContent = `⚠️ Your 1-week free trial expired. Subscribe for K20/week or K100/month to unlock product listings.`;
+            if (titleEl) titleEl.textContent = "⚠️ Trial Expired — Renewal Required";
+          }
+        }
+        openModal("subscriptionModal");
+      } catch (err) {
+        console.error("openSubscriptionModal error:", err);
+      }
+    }
+
+    async function submitSubscriptionRenewal(event) {
+      if (event && event.preventDefault) event.preventDefault();
+      const submitBtn = document.getElementById("subSubmitBtn");
+      try {
+        setAuthError("subscriptionError", "");
+        if (!currentShop) {
+          closeModal("subscriptionModal");
+          openShopModalSafe();
+          return showToast("Please create your shop first.");
+        }
+        const tier = document.getElementById("subTierSelect")?.value || "weekly";
+        const paymentLine = document.getElementById("subPaymentLine")?.value || "MTN: 0760312951";
+        const txRef = document.getElementById("subTxRef")?.value?.trim() || "";
+        if (!txRef) {
+          setAuthError("subscriptionError", "Please enter your Mobile Money transaction ID or sender phone number.");
+          return;
+        }
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Activating..."; }
+
+        const days = tier === "monthly" ? 30 : 7;
+        const now = Date.now();
+        const baseTime = (currentShop.subscriptionEndsAt && currentShop.subscriptionEndsAt > now) ? currentShop.subscriptionEndsAt : now;
+        const newEndsAt = baseTime + (days * 24 * 60 * 60 * 1000);
+
+        currentShop.subscriptionStatus = "active";
+        currentShop.subscriptionTier = tier;
+        currentShop.subscriptionEndsAt = newEndsAt;
+        currentShop.lastPaymentLine = paymentLine;
+        currentShop.lastTxRef = txRef;
+        persistLocalAccountData();
+
+        if (window.afriBayBackend?.updateShopSubscriptionInRtdb && currentShop.id) {
+          await window.afriBayBackend.updateShopSubscriptionInRtdb(currentShop.id, {
+            subscriptionStatus: "active",
+            subscriptionTier: tier,
+            subscriptionEndsAt: newEndsAt,
+            lastPaymentLine: paymentLine,
+            lastTxRef: txRef
+          }).catch(() => {});
+        }
+
+        try {
+          const apiBase = getApiBase();
+          if (apiBase || window.location.protocol.startsWith("http")) {
+            fetch(`${apiBase}/api/vendor/subscription/activate`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ shopId: currentShop.id, shopName: currentShop.shopName, tier, transactionRef: txRef, paymentLine })
+            }).catch(() => {});
+          }
+        } catch (_) {}
+
+        closeModal("subscriptionModal");
+        renderSellerDashboard();
+        showToast(`🎉 Shop activated for ${days} days (${tier === "monthly" ? "K100/Month" : "K20/Week"})!`);
+      } catch (err) {
+        setAuthError("subscriptionError", err.message || "Failed to activate subscription.");
+      } finally {
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "Confirm & Activate →"; }
+      }
+    }
+
     function openListingEditor() {
       if (!currentUser) {
         pendingPanel = "shop";
@@ -3103,8 +3412,13 @@
       }
       if (!currentShop) {
         pendingSellerAction = "listing";
-        showToast("Create your shop first to publish listings.");
+        showToast("Create your shop first (includes a 1-week free trial).");
         return openShopModalSafe();
+      }
+      const subCheck = checkVendorSubscription(currentShop);
+      if (!subCheck.canList) {
+        openSubscriptionModal();
+        return showToast(subCheck.message || "Your 1-week free trial expired. Choose K20/week or K100/month.");
       }
       renderListingPhotosPreview();
       openModal("listingModal");
@@ -3284,7 +3598,15 @@
           pendingSellerAction = "listing";
           closeModal("listingModal");
           openShopModalSafe();
-          showToast("Create your shop first to publish listings.");
+          showToast("Create your shop first (includes a 1-week free trial).");
+          return;
+        }
+
+        const subCheck = checkVendorSubscription(currentShop);
+        if (!subCheck.canList) {
+          closeModal("listingModal");
+          openSubscriptionModal();
+          showToast(subCheck.message || "Subscription required (K20/week or K100/month).");
           return;
         }
 
@@ -3786,6 +4108,9 @@
           }
         }
 
+        // Render Rating Summary & Interactive Review Form (Shop owners CANNOT rate their own product)
+        renderProductRatingsSection(product);
+
         // Show delete button if this signed-in user owns the listing
         const canDeleteThis = isProductOwnedByCurrentUser(product);
         const delProdBtn = document.getElementById("detailDeleteProductBtn");
@@ -3796,6 +4121,123 @@
         openModal("productModal");
       } catch (err) {
         console.error("viewProduct error:", err);
+      }
+    }
+
+    function selectRatingStar(stars) {
+      selectedReviewStars = Math.max(1, Math.min(5, Number(stars) || 5));
+      document.querySelectorAll("#ratingStarsPicker .star-btn").forEach((btn, idx) => {
+        btn.classList.toggle("active", idx < selectedReviewStars);
+      });
+    }
+
+    function renderProductRatingsSection(product) {
+      try {
+        if (!product) return;
+        const { avg, count, reviews } = getProductRatingSummary(product.id);
+        const sumPill = document.getElementById("detailRatingSummary");
+        const metaEl = document.getElementById("detailRatingMeta");
+        if (sumPill) {
+          sumPill.textContent = count > 0 ? `★ ${avg} (${count})` : "☆ New · 0 ratings";
+        }
+        if (metaEl) {
+          metaEl.textContent = count === 1 ? "1 review" : `${count} reviews`;
+        }
+
+        const formWrap = document.getElementById("ratingFormWrap");
+        const listEl = document.getElementById("productReviewsList");
+        const isOwn = isProductOwnedByCurrentUser(product);
+
+        if (formWrap) {
+          if (!currentUser) {
+            formWrap.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:8px 10px;background:#f8fafc;border-radius:10px;border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;"><span>Sign in as a buyer to rate this item.</span><button type="button" class="link-btn" onclick="openModal('signinModal')">Sign in →</button></div>`;
+          } else if (isOwn) {
+            formWrap.innerHTML = `<div style="font-size:12px;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:8px 10px;font-weight:700;">🔒 Shop owners cannot rate their own products.</div>`;
+          } else {
+            selectedReviewStars = 5;
+            formWrap.innerHTML = `
+              <form onsubmit="submitProductReview(event)" style="background:#f8faf8;padding:10px;border-radius:10px;border:1px solid #dcf0df;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                  <span style="font-size:12px;font-weight:700;">Your rating:</span>
+                  <div id="ratingStarsPicker" class="star-picker">
+                    <button type="button" class="star-btn active" onclick="selectRatingStar(1)" aria-label="1 star">★</button>
+                    <button type="button" class="star-btn active" onclick="selectRatingStar(2)" aria-label="2 stars">★</button>
+                    <button type="button" class="star-btn active" onclick="selectRatingStar(3)" aria-label="3 stars">★</button>
+                    <button type="button" class="star-btn active" onclick="selectRatingStar(4)" aria-label="4 stars">★</button>
+                    <button type="button" class="star-btn active" onclick="selectRatingStar(5)" aria-label="5 stars">★</button>
+                  </div>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <input id="reviewCommentInput" placeholder="Write a short review (optional)..." maxlength="240" style="flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:9px;font-size:12px;" />
+                  <button type="submit" id="reviewSubmitBtn" class="button" style="padding:8px 14px;font-size:12px;white-space:nowrap;">Submit ★</button>
+                </div>
+              </form>
+            `;
+          }
+        }
+
+        if (listEl) {
+          listEl.innerHTML = reviews.length ? reviews.map(r => `
+            <div style="padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <strong>${escapeHTML(r.reviewerName || "AfriBay Shopper")}</strong>
+                <span style="color:#f59e0b;font-weight:900;">${"★".repeat(Number(r.rating))}${"☆".repeat(5 - Number(r.rating))}</span>
+              </div>
+              ${r.comment ? `<p style="margin:4px 0 0;color:var(--muted);line-height:1.4;">${escapeHTML(r.comment)}</p>` : ""}
+            </div>
+          `).join("") : `<div style="font-size:12px;color:var(--muted);">No customer reviews yet.</div>`;
+        }
+      } catch (err) {
+        console.warn("renderProductRatingsSection error:", err);
+      }
+    }
+
+    async function submitProductReview(event) {
+      if (event && event.preventDefault) event.preventDefault();
+      if (!selectedProductId) return;
+      const product = findProduct(selectedProductId);
+      if (!product) return;
+      if (!currentUser) {
+        openModal("signinModal");
+        return showToast("Sign in to rate products.");
+      }
+      if (isProductOwnedByCurrentUser(product)) {
+        return showToast("Shop owners cannot rate their own products.");
+      }
+
+      const btn = document.getElementById("reviewSubmitBtn");
+      const comment = document.getElementById("reviewCommentInput")?.value?.trim() || "";
+      const uid = currentUser.firebaseUid || currentUser.email;
+      try {
+        if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
+        let record = {
+          productId: String(product.id),
+          uid,
+          reviewerName: currentUser.name || "AfriBay Shopper",
+          reviewerEmail: currentUser.email || "",
+          rating: selectedReviewStars,
+          comment,
+          createdAtMs: Date.now()
+        };
+        if (window.afriBayBackend?.submitProductRating) {
+          record = await window.afriBayBackend.submitProductRating(product.id, uid, {
+            rating: selectedReviewStars,
+            comment,
+            reviewerName: currentUser.name || "AfriBay Shopper",
+            reviewerEmail: currentUser.email || "",
+            product,
+            shopId: currentShop?.id || ""
+          });
+        }
+        if (!productRatingsMap[String(product.id)]) productRatingsMap[String(product.id)] = {};
+        productRatingsMap[String(product.id)][uid] = record;
+        renderProductRatingsSection(product);
+        renderProducts();
+        showToast(`★ Thanks for rating "${product.title}" (${selectedReviewStars}/5)!`);
+      } catch (err) {
+        showToast(err.message || "Could not save rating.");
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "Submit ★"; }
       }
     }
     function viewCurrentProductShop() {
@@ -3898,12 +4340,16 @@
           : (stock === 1
             ? '<div class="stock-pill stock-low">⚡ Only 1 left</div>'
             : `<div class="stock-pill stock-ok">📦 ${stock} in stock</div>`);
+        const rat = getProductRatingSummary(p.id);
+        const ratHtml = rat.count > 0
+          ? `<span class="rating-pill">★ ${rat.avg} (${rat.count})</span>`
+          : `<span class="rating-pill" style="opacity:0.75;">☆ Unrated</span>`;
         return `
         <article class="product-card" style="${isSoldOut ? 'opacity:0.8;' : ''}">
           <div style="position:relative;cursor:pointer;" onclick="if(!event.target.closest('.heart'))viewProduct('${escapeHTML(String(p.id))}')">${imageOrEmoji(p)}<button type="button" class="heart" onclick="event.stopPropagation();this.classList.toggle('liked');this.textContent=this.classList.contains('liked')?'♥':'♡'">♡</button></div>
           <div class="product-info">
             <h3 style="cursor:pointer;" onclick="viewProduct('${escapeHTML(String(p.id))}')">${escapeHTML(p.title)}</h3>
-            <div class="price-line"><span class="price">${money(p.price)}</span><span class="verified">✓ verified</span></div>
+            <div class="price-line"><span class="price">${money(p.price)}</span>${ratHtml}</div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
               <div class="cond-badge cond-${escapeHTML(p.condition || 'used_good')}">${escapeHTML({new:'✦ New',used_like_new:'★ Like new',used_good:'◎ Good'}[p.condition]||'◎ Good')}</div>
               ${stockHtml}
@@ -3962,17 +4408,20 @@
         console.error("buyNow error:", err);
       }
     }
+    const TRANSACTION_FEE_ZMW = 20;
     function calculateClientDeliveryAndTotal(zone = "lusaka_local", subtotal = 0) {
       const calcSub = Number(subtotal || 0);
       if (calcSub <= 0) {
-        return { subtotal: 0, shippingFee: 0, totalAmount: 0, zone: "lusaka_local", label: "Lusaka Local", isFree: false };
+        return { subtotal: 0, shippingFee: 0, transactionFee: 0, totalAmount: 0, zone: "lusaka_local", label: "Lusaka Local", isFree: false };
       }
+      const transactionFee = TRANSACTION_FEE_ZMW;
       let cleanZone = String(zone || "lusaka_local").toLowerCase().trim();
       if (calcSub >= 500) {
         return {
           subtotal: calcSub,
           shippingFee: 0,
-          totalAmount: calcSub,
+          transactionFee,
+          totalAmount: calcSub + transactionFee,
           zone: cleanZone || "free",
           label: `${cleanZone === "intercity" ? "Intercity Courier" : "Lusaka Local"} (Free Delivery — Orders K500+)`,
           isFree: true
@@ -3982,7 +4431,8 @@
         return {
           subtotal: calcSub,
           shippingFee: 80,
-          totalAmount: calcSub + 80,
+          transactionFee,
+          totalAmount: calcSub + 80 + transactionFee,
           zone: "intercity",
           label: "Intercity Courier / Bus Parcel (K80)",
           isFree: false
@@ -3992,7 +4442,8 @@
         return {
           subtotal: calcSub,
           shippingFee: 0,
-          totalAmount: calcSub,
+          transactionFee,
+          totalAmount: calcSub + transactionFee,
           zone: cleanZone,
           label: cleanZone === "pickup" ? "Self Pickup (Free)" : "Free Delivery",
           isFree: true
@@ -4001,7 +4452,8 @@
       return {
         subtotal: calcSub,
         shippingFee: 45,
-        totalAmount: calcSub + 45,
+        transactionFee,
+        totalAmount: calcSub + 45 + transactionFee,
         zone: "lusaka_local",
         label: "Lusaka Local Delivery (K45)",
         isFree: false
@@ -4075,6 +4527,8 @@
             delEl.textContent = money(calc.shippingFee);
           }
         }
+        const txEl = document.getElementById("cartTransactionFee");
+        if (txEl) txEl.textContent = money(calc.transactionFee || 0);
         const totEl = document.getElementById("total"); if (totEl) totEl.textContent = money(calc.totalAmount);
         
         // Checkout modal summary elements
@@ -4084,6 +4538,8 @@
         if (coFee) {
           coFee.textContent = calc.isFree ? "ZMW 0.00 (FREE)" : money(calc.shippingFee);
         }
+        const coTx = document.getElementById("checkoutTransactionFee");
+        if (coTx) coTx.textContent = money(calc.transactionFee || 0);
         const coGrand = document.getElementById("checkoutGrandTotal"); if (coGrand) coGrand.textContent = money(calc.totalAmount);
         const coLabel = document.getElementById("checkoutZoneLabel");
         if (coLabel) {
@@ -4204,177 +4660,80 @@
         console.error("closeOnBackdrop error:", err);
       }
     }
-    let currentOrdersTab = "buyer";
-
-    function switchOrdersTab(tab) {
-      currentOrdersTab = tab;
-      const btnBuyer = document.getElementById("tabBuyerOrders");
-      const btnRider = document.getElementById("tabRiderOrders");
-      if (btnBuyer && btnRider) {
-        btnBuyer.style.border = tab === "buyer" ? "2px solid var(--green)" : "1px solid var(--line)";
-        btnRider.style.border = tab === "rider" ? "2px solid var(--green)" : "1px solid var(--line)";
-        btnBuyer.classList.toggle("selected", tab === "buyer");
-        btnRider.classList.toggle("selected", tab === "rider");
-      }
-      renderOrdersView();
-    }
-
     function renderOrdersView() {
       const list = document.getElementById("ordersList");
       if (!list) return;
 
-      if (currentOrdersTab === "buyer") {
-        const key = currentUser ? (currentUser.firebaseUid || currentUser.email) : "guest";
-        const uid = currentUser?.firebaseUid || "";
-        const emailLower = (currentUser?.email || "").toLowerCase();
-        const localOrders = JSON.parse(localStorage.getItem(`afribay_orders_${key}`) || "[]");
-        const cloudForBuyer = getMergedAllOrders().filter(ord =>
-          (uid && ord.buyerUid === uid) ||
-          (emailLower && ((ord.buyerEmail || "").toLowerCase() === emailLower || (ord.customer?.email || "").toLowerCase() === emailLower))
-        );
-        const orderMap = new Map();
-        localOrders.forEach(o => { if (o && o.trackingId) orderMap.set(String(o.trackingId), o); });
-        cloudForBuyer.forEach(o => { if (o && o.trackingId) orderMap.set(String(o.trackingId), o); });
-        const orders = Array.from(orderMap.values()).sort((a, b) => Number(b.createdAtMs || 0) - Number(a.createdAtMs || 0));
+      const key = currentUser ? (currentUser.firebaseUid || currentUser.email) : "guest";
+      const uid = currentUser?.firebaseUid || "";
+      const emailLower = (currentUser?.email || "").toLowerCase();
+      const localOrders = JSON.parse(localStorage.getItem(`afribay_orders_${key}`) || "[]");
+      const cloudForBuyer = getMergedAllOrders().filter(ord =>
+        (uid && ord.buyerUid === uid) ||
+        (emailLower && ((ord.buyerEmail || "").toLowerCase() === emailLower || (ord.customer?.email || "").toLowerCase() === emailLower))
+      );
+      const orderMap = new Map();
+      localOrders.forEach(o => { if (o && o.trackingId) orderMap.set(String(o.trackingId), o); });
+      cloudForBuyer.forEach(o => { if (o && o.trackingId) orderMap.set(String(o.trackingId), o); });
+      const orders = Array.from(orderMap.values()).sort((a, b) => Number(b.createdAtMs || 0) - Number(a.createdAtMs || 0));
 
-        list.innerHTML = orders.length ? orders.map(ord => {
-          const isPod = ord.paymentMethod === "pay_on_delivery";
-          const isHeld = (ord.escrowStatus || "escrow_held") === "escrow_held" || isPod;
-          const isInTransit = ord.escrowStatus === "in_transit";
-          const isCompleted = ord.escrowStatus === "completed" || ord.payoutStatus === "released";
+      list.innerHTML = orders.length ? orders.map(ord => {
+        const isPod = ord.paymentMethod === "pay_on_delivery";
+        const isCompleted = ord.escrowStatus === "completed" || ord.payoutStatus === "released" || ord.deliveryStatus === "delivered";
 
-          let badgeHtml = '';
-          if (isCompleted) {
-            badgeHtml = '<span class="escrow-badge escrow-completed">✓ Delivered & Completed</span>';
-          } else if (isInTransit) {
-            badgeHtml = '<span class="escrow-badge escrow-transit">🚚 In Transit (With Courier)</span>';
-          } else if (isPod) {
-            badgeHtml = '<span class="escrow-badge escrow-held" style="background:#e0f2fe;color:#0369a1;border-color:#7dd3fc">🚚 Pay on Delivery</span>';
-          } else {
-            badgeHtml = '<span class="escrow-badge escrow-held">🛡️ Escrow Held / Processing</span>';
-          }
+        let badgeHtml = '';
+        if (isCompleted) {
+          badgeHtml = '<span class="escrow-badge escrow-completed">✓ Delivered & Completed</span>';
+        } else if (isPod) {
+          badgeHtml = '<span class="escrow-badge escrow-held" style="background:#e0f2fe;color:#0369a1;border-color:#7dd3fc">🚕 Pay on Delivery · Yango</span>';
+        } else {
+          badgeHtml = '<span class="escrow-badge escrow-held">🚕 Processing · Yango Delivery</span>';
+        }
 
-          let pinSectionHtml = '';
-          if (!isCompleted) {
-            pinSectionHtml = `
-              <div class="escrow-pin-box" style="margin:10px 0 6px;text-align:left;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-                <div>
-                  <small style="color:var(--green-deep);font-weight:800;text-transform:uppercase;font-size:10px;display:block;">Drop-off Confirmation PIN</small>
-                  <span class="escrow-pin-code" style="font-size:20px;">${escapeHTML(ord.deliveryPin || '------')}</span>
-                  <small style="display:block;color:var(--muted);font-size:10px;margin-top:2px;">Hand to courier only upon receiving package.</small>
-                </div>
-                <div style="display:flex;gap:6px;">
-                  <button type="button" class="button ghost" style="padding:5px 10px;font-size:11px;" onclick="copyDeliveryPin('${escapeHTML(ord.deliveryPin || '')}')">📋 Copy</button>
-                  <button type="button" class="button" style="padding:5px 10px;font-size:11px;" onclick="promptVerifyDeliveryPin('${escapeHTML(ord.trackingId)}')">✓ Confirm Received</button>
-                </div>
+        const feeNote = ord.transactionFee != null ? ` · Incl. ${money(ord.transactionFee)} platform fee` : '';
+
+        return `
+          <div class="auth-card" style="padding:14px;border:1px solid var(--line);">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+              <div>
+                ${badgeHtml}
+                <strong style="display:block;margin-top:6px;font-size:14px">${escapeHTML(ord.trackingId || 'AFB-ORDER')}</strong>
               </div>
-            `;
-          } else {
-            pinSectionHtml = `
-              <div style="margin:8px 0 4px;font-size:12px;color:var(--green-deep);font-weight:700;display:flex;align-items:center;gap:6px;">
-                <span>✓ Drop-off confirmed</span> · <small style="color:var(--muted);font-weight:400;">Vendor payout unlocked</small>
-              </div>
-            `;
-          }
-
-          return `
-            <div class="auth-card" style="padding:14px;border:1px solid var(--line);">
-              <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
-                <div>
-                  ${badgeHtml}
-                  <strong style="display:block;margin-top:6px;font-size:14px">${escapeHTML(ord.trackingId || 'AFB-ORDER')}</strong>
-                </div>
-                <div style="text-align:right">
-                  <span class="price" style="font-size:15px;color:var(--green-deep)">${money(ord.totalZMW)}</span>
-                  <small style="display:block;color:var(--muted);font-size:11px;margin-top:2px">${new Date(ord.createdAt || Date.now()).toLocaleDateString()}</small>
-                </div>
-              </div>
-              <p style="font-size:12px;color:var(--muted);margin:0 0 6px;">Delivery Destination: ${escapeHTML(ord.deliveryAddress || 'Lusaka, Zambia')}</p>
-              ${ord.vendorDetails ? `
-                <div style="font-size:11px;background:#f0fdf4;border:1px dashed #86efac;border-radius:6px;padding:6px 8px;margin:6px 0;color:#166534">
-                  <strong>Vendor Payout Lines:</strong> MTN: ${escapeHTML(ord.vendorDetails.mtnPhone || '0760312951')} · Airtel: ${escapeHTML(ord.vendorDetails.airtelPhone || '0778085670')} (${escapeHTML(ord.vendorDetails.payoutPreference || 'Mobile Money')})
-                </div>
-              ` : ''}
-              ${pinSectionHtml}
-              ${(!isCompleted) ? `
-                <div style="margin-top:8px;padding-top:6px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-                  <span style="font-size:11px;color:var(--muted)">
-                    ${ord.deliveryReported ? '<span style="color:#b23b3b;font-weight:700;">⚠️ Delivery Delay Reported (&gt;2 Days) · Under Investigation</span>' : 'Delivery typically takes 24–48 hours in Lusaka.'}
-                  </span>
-                  ${(!ord.deliveryReported) ? `
-                    <button type="button" class="link-btn" style="color:#b23b3b;font-size:11px;padding:2px 0;font-weight:700;" onclick="reportDelayedOrder('${escapeHTML(ord.trackingId)}')">⚠️ Report: Not Arrived (&gt;2 Days)</button>
-                  ` : ''}
-                </div>
-              ` : ''}
-              <div style="font-size:12px;border-top:1px solid var(--line);padding-top:6px;display:flex;flex-direction:column;gap:4px;">
-                ${(ord.items || []).map(it => `<div>• ${escapeHTML(it.title)} × ${it.quantity} (${money(it.priceZMW)}) <span style="color:var(--muted);font-size:11px;">[${escapeHTML(it.shopName || 'Shop')}]</span></div>`).join('')}
+              <div style="text-align:right">
+                <span class="price" style="font-size:15px;color:var(--green-deep)">${money(ord.totalZMW || ord.totalAmount || 0)}</span>
+                <small style="display:block;color:var(--muted);font-size:11px;margin-top:2px">${new Date(ord.createdAt || Date.now()).toLocaleDateString()}${feeNote}</small>
               </div>
             </div>
-          `;
-        }).join('') : '<div class="empty" style="padding:24px">No orders placed yet.<br /><button class="button ghost" type="button" style="margin-top:12px" onclick="closeModal(\'ordersModal\');showPanel(\'home\')">Shop finds now →</button></div>';
-
-      } else {
-        // Logistics & Delivery Rider tab
-        const allOrders = getMergedAllOrders();
-
-        list.innerHTML = allOrders.length ? `
-          <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px 12px;font-size:12px;color:#1e40af;margin-bottom:10px;">
-            <strong>🚚 Courier Dispatch & Drop-off Management</strong><br />
-            Verify the customer's 6-digit drop-off PIN upon physical package delivery to unlock the vendor escrow payout.
-          </div>
-          ${allOrders.map(ord => {
-            const isHeld = (ord.escrowStatus || "escrow_held") === "escrow_held";
-            const isInTransit = ord.escrowStatus === "in_transit";
-            const isCompleted = ord.escrowStatus === "completed" || ord.payoutStatus === "released";
-
-            let actionRow = '';
-            if (isHeld) {
-              actionRow = `
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);">
-                  <span style="font-size:11px;color:var(--muted);">Ready for courier pickup</span>
-                  <button type="button" class="button" style="font-size:11px;padding:6px 14px;background:#2563eb;color:white;" onclick="markOrderInTransit('${escapeHTML(ord.trackingId)}')">🚚 Accept & Mark In Transit</button>
-                </div>
-              `;
-            } else if (isInTransit) {
-              actionRow = `
-                <div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);">
-                  <small style="color:var(--muted);display:block;margin-bottom:6px;font-weight:700;">Drop-off Handover Verification:</small>
-                  <div style="display:flex;gap:6px;align-items:center;">
-                    <input type="text" id="riderPinInput_${escapeHTML(ord.trackingId)}" placeholder="Enter 6-digit Buyer PIN" maxlength="6" style="flex:1;padding:7px 10px;font-size:13px;letter-spacing:3px;font-weight:800;border:1px solid var(--line);border-radius:8px;" />
-                    <button type="button" class="button" style="padding:7px 14px;font-size:12px;white-space:nowrap;" onclick="submitRiderVerification('${escapeHTML(ord.trackingId)}')">🔑 Confirm Drop-off</button>
-                  </div>
-                </div>
-              `;
-            } else {
-              actionRow = `
-                <div style="margin-top:8px;padding-top:6px;border-top:1px dashed var(--line);font-size:11px;color:var(--green-deep);font-weight:800;">
-                  ✅ Drop-off confirmed & Escrow Released to Vendor (${money(ord.vendorPayoutZMW || (ord.totalZMW - 35))})
-                </div>
-              `;
-            }
-
-            return `
-              <div class="auth-card" style="padding:13px;border:1px solid var(--line);">
-                <div style="display:flex;justify-content:space-between;align-items:flex-start;">
-                  <div>
-                    <span class="escrow-badge ${isHeld ? 'escrow-held' : (isInTransit ? 'escrow-transit' : 'escrow-completed')}">${isHeld ? '🛡️ Awaiting Transit' : (isInTransit ? '🚚 In Transit' : '✓ Completed')}</span>
-                    <strong style="display:block;margin-top:5px;font-size:13px;">${escapeHTML(ord.trackingId)}</strong>
-                    <small style="color:var(--muted)">Recipient: ${escapeHTML(ord.customer?.name || 'Customer')} · ${escapeHTML(ord.customer?.phone || ord.paymentPhone || 'No contact')}</small>
-                  </div>
-                  <div style="text-align:right">
-                    <span class="price" style="font-size:14px;color:var(--green-deep);">${money(ord.totalZMW)}</span>
-                    <small style="display:block;color:var(--muted);font-size:11px;">PAYS: ${money(ord.vendorPayoutZMW || (ord.totalZMW - 35))}</small>
-                  </div>
-                </div>
-                <div style="margin-top:6px;font-size:12px;color:var(--ink);">
-                  📍 <strong>Deliver To:</strong> ${escapeHTML(ord.deliveryAddress || 'Lusaka')}
-                </div>
-                ${actionRow}
+            <p style="font-size:12px;color:var(--muted);margin:0 0 6px;">Delivery Destination: ${escapeHTML(ord.deliveryAddress || 'Lusaka, Zambia')}</p>
+            ${ord.vendorDetails ? `
+              <div style="font-size:11px;background:#f0fdf4;border:1px dashed #86efac;border-radius:6px;padding:6px 8px;margin:6px 0;color:#166534">
+                <strong>Seller Line:</strong> MTN: ${escapeHTML(ord.vendorDetails.mtnPhone || '0760312951')} · Airtel: ${escapeHTML(ord.vendorDetails.airtelPhone || '0778085670')}
               </div>
-            `;
-          }).join('')}
-        ` : '<div class="empty" style="padding:24px">No orders in the logistics queue yet. Place a test order to simulate courier transit.</div>';
-      }
+            ` : ''}
+            ${!isCompleted ? `
+              <div style="margin:8px 0;padding:8px 10px;border-radius:8px;background:var(--surface-muted);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                <span style="font-size:11.5px;color:var(--muted);">Seller dispatches your parcel via <strong>Yango Delivery</strong>.</span>
+                <button type="button" class="button" style="padding:5px 12px;font-size:11px;" onclick="markOrderDelivered('${escapeHTML(ord.trackingId)}')">✓ Confirm Received</button>
+              </div>
+              <div style="margin-top:8px;padding-top:6px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                <span style="font-size:11px;color:var(--muted)">
+                  ${ord.deliveryReported ? '<span style="color:#b23b3b;font-weight:700;">⚠️ Delivery Delay Reported (&gt;2 Days) · Under Investigation</span>' : 'Delivery typically takes 24–48 hours in Lusaka.'}
+                </span>
+                ${(!ord.deliveryReported) ? `
+                  <button type="button" class="link-btn" style="color:#b23b3b;font-size:11px;padding:2px 0;font-weight:700;" onclick="reportDelayedOrder('${escapeHTML(ord.trackingId)}')">⚠️ Report: Not Arrived (&gt;2 Days)</button>
+                ` : ''}
+              </div>
+            ` : `
+              <div style="margin:8px 0 4px;font-size:12px;color:var(--green-deep);font-weight:700;">
+                ✓ Package marked delivered
+              </div>
+            `}
+            <div style="font-size:12px;border-top:1px solid var(--line);padding-top:6px;display:flex;flex-direction:column;gap:4px;">
+              ${(ord.items || []).map(it => `<div>• ${escapeHTML(it.title)} × ${it.quantity} (${money(it.priceZMW)}) <span style="color:var(--muted);font-size:11px;">[${escapeHTML(it.shopName || 'Shop')}]</span></div>`).join('')}
+            </div>
+          </div>
+        `;
+      }).join('') : '<div class="empty" style="padding:24px">No orders placed yet.<br /><button class="button ghost" type="button" style="margin-top:12px" onclick="closeModal(\'ordersModal\');showPanel(\'home\')">Shop finds now →</button></div>';
     }
 
     function openOrdersModal() {
@@ -4392,177 +4751,77 @@
       }
     }
 
-    async function markOrderInTransit(trackingId) {
+    function copyYangoDeliveryDetails(trackingId) {
+      if (!trackingId) return;
       try {
         const key = currentUser ? (currentUser.firebaseUid || currentUser.email) : "guest";
-        const allOrders = JSON.parse(localStorage.getItem("afribay_all_orders") || "[]");
-        const userOrders = JSON.parse(localStorage.getItem(`afribay_orders_${key}`) || "[]");
-
-        let targetOrder = allOrders.find(o => o.trackingId === trackingId);
-        if (targetOrder) {
-          targetOrder.escrowStatus = "in_transit";
-          targetOrder.deliveryStatus = "in_transit";
-          targetOrder.riderAssigned = "AfriBay Express Courier";
-          targetOrder.dispatchedAt = new Date().toISOString();
+        const merged = typeof getMergedAllOrders === "function" ? getMergedAllOrders() : [];
+        const localOrders = JSON.parse(localStorage.getItem(`afribay_orders_${key}`) || "[]");
+        const ord = merged.find(o => o.trackingId === trackingId) || localOrders.find(o => o.trackingId === trackingId);
+        if (!ord) {
+          showToast("Order details not found.");
+          return;
         }
-
-        userOrders.forEach(o => {
-          if (o.trackingId === trackingId) {
-            o.escrowStatus = "in_transit";
-            o.deliveryStatus = "in_transit";
-            o.riderAssigned = "AfriBay Express Courier";
-          }
-        });
-
-        localStorage.setItem("afribay_all_orders", JSON.stringify(allOrders));
-        localStorage.setItem(`afribay_orders_${key}`, JSON.stringify(userOrders));
-
-        // Persist transit update to Firebase RTDB so buyer & seller both see it live
-        if (window.afriBayBackend?.updateOrderInRtdb) {
-          window.afriBayBackend.updateOrderInRtdb(trackingId, {
-            escrowStatus: "in_transit",
-            deliveryStatus: "in_transit",
-            riderAssigned: "AfriBay Express Courier",
-            dispatchedAt: new Date().toISOString()
-          }).catch(() => {});
+        const mapUrl = ord.courierMapsUrl || (ord.delivery_lat != null && ord.delivery_lng != null ? `https://www.google.com/maps?q=${ord.delivery_lat},${ord.delivery_lng}` : "");
+        const summary = [
+          `AfriBay Yango Delivery — ${ord.trackingId}`,
+          `Customer: ${ord.customer?.name || "Buyer"}`,
+          `Phone: ${ord.customer?.phone || ord.customerPhone || ord.paymentPhone || "N/A"}`,
+          `Drop-off: ${ord.landmarkAddress || ord.deliveryAddress || ord.city || "Lusaka, Zambia"}`,
+          mapUrl ? `GPS Pin: ${mapUrl}` : "",
+          `Items: ${(ord.items || []).map(i => `${i.title} x${i.quantity || 1}`).join(", ")}`
+        ].filter(Boolean).join("\n");
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(summary).then(() => {
+            showToast("📋 Buyer drop-off details copied for Yango Delivery!");
+          }).catch(() => showToast("Drop-off address: " + (ord.deliveryAddress || ord.city || "Lusaka")));
+        } else {
+          showToast("Drop-off address: " + (ord.deliveryAddress || ord.city || "Lusaka"));
         }
-
-        // Call backend server transit endpoint
-        try {
-          const apiBase = getApiBase();
-          if (apiBase || window.location.protocol.startsWith("http")) {
-            fetch(`${apiBase}/api/escrow/assign-transit`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ trackingId, riderName: "AfriBay Express Courier" })
-            }).then(r => r.json()).then(res => {
-              console.log("[AfriBay Transit API] Response:", res);
-            }).catch(e => console.warn("Transit API fetch note:", e));
-          }
-        } catch (_) {}
-
-        renderOrdersView();
-        renderSellerDashboard();
-        showToast(`🚚 Order ${trackingId} is now In Transit with courier!`);
       } catch (err) {
-        console.error("markOrderInTransit error:", err);
-        showToast("Error updating order transit status");
+        console.error("copyYangoDeliveryDetails error:", err);
       }
     }
 
-    async function verifyDeliveryPin(trackingId, pinInput, verifiedBy = "Delivery Rider") {
+    async function markOrderDelivered(trackingId) {
+      if (!trackingId) return;
       try {
         const key = currentUser ? (currentUser.firebaseUid || currentUser.email) : "guest";
         const allOrders = JSON.parse(localStorage.getItem("afribay_all_orders") || "[]");
         const userOrders = JSON.parse(localStorage.getItem(`afribay_orders_${key}`) || "[]");
+        const nowIso = new Date().toISOString();
 
-        let order = allOrders.find(o => o.trackingId === trackingId);
-        if (!order) {
-          order = userOrders.find(o => o.trackingId === trackingId);
-        }
-
-        const cleanPin = String(pinInput || "").trim();
-        if (!cleanPin) {
-          showToast("Please enter the 6-digit confirmation PIN");
-          return false;
-        }
-
-        const expectedPin = String(order?.deliveryPin || "").trim();
-
-        // Check PIN validity
-        if (expectedPin && expectedPin !== cleanPin) {
-          showToast("❌ Invalid delivery PIN! Escrow funds remain held.");
-          return false;
-        }
-
-        // PIN is valid: update lifecycle state
-        if (order) {
-          order.escrowStatus = "completed";
-          order.deliveryStatus = "delivered";
-          order.payoutStatus = "released";
-          order.completedAt = new Date().toISOString();
-          order.releasedAt = new Date().toISOString();
-          order.verifiedBy = verifiedBy;
-        }
-
-        userOrders.forEach(o => {
-          if (o.trackingId === trackingId) {
+        const patchLocal = (o) => {
+          if (o && o.trackingId === trackingId) {
             o.escrowStatus = "completed";
             o.deliveryStatus = "delivered";
             o.payoutStatus = "released";
-            o.completedAt = new Date().toISOString();
-            o.releasedAt = new Date().toISOString();
+            o.completedAt = nowIso;
+            o.releasedAt = nowIso;
           }
-        });
+        };
+        allOrders.forEach(patchLocal);
+        userOrders.forEach(patchLocal);
 
         localStorage.setItem("afribay_all_orders", JSON.stringify(allOrders));
         localStorage.setItem(`afribay_orders_${key}`, JSON.stringify(userOrders));
 
-        // Persist delivery PIN release to Firebase RTDB so seller sees Released payout immediately
         if (window.afriBayBackend?.updateOrderInRtdb) {
-          window.afriBayBackend.updateOrderInRtdb(trackingId, {
+          await window.afriBayBackend.updateOrderInRtdb(trackingId, {
             escrowStatus: "completed",
             deliveryStatus: "delivered",
             payoutStatus: "released",
-            completedAt: new Date().toISOString(),
-            releasedAt: new Date().toISOString(),
-            verifiedBy
+            completedAt: nowIso,
+            releasedAt: nowIso
           }).catch(() => {});
         }
 
-        // Call backend server verification endpoint
-        try {
-          const apiBase = getApiBase();
-          if (apiBase || window.location.protocol.startsWith("http")) {
-            fetch(`${apiBase}/api/escrow/verify-delivery`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                trackingId,
-                deliveryPin: cleanPin,
-                verifiedBy,
-                orderData: order
-              })
-            }).then(r => r.json()).then(res => {
-              console.log("[AfriBay Escrow Verification API]:", res);
-            }).catch(e => console.warn("Escrow release API note:", e));
-          }
-        } catch (_) {}
-
         renderOrdersView();
         renderSellerDashboard();
-        showToast("🎉 Delivery confirmed! Escrow funds released to vendor balance.");
-        return true;
+        showToast(`✓ Order ${trackingId} marked delivered.`);
       } catch (err) {
-        console.error("verifyDeliveryPin error:", err);
-        showToast("Error verifying delivery PIN");
-        return false;
-      }
-    }
-
-    function submitRiderVerification(trackingId) {
-      const input = document.getElementById(`riderPinInput_${trackingId}`);
-      if (!input || !input.value.trim()) {
-        showToast("Please enter the buyer's 6-digit PIN");
-        return;
-      }
-      verifyDeliveryPin(trackingId, input.value.trim(), "Delivery Rider");
-    }
-
-    function promptVerifyDeliveryPin(trackingId) {
-      const pin = prompt("Enter your 6-digit Delivery Confirmation PIN to release escrow to seller:");
-      if (pin) {
-        verifyDeliveryPin(trackingId, pin, "Buyer Direct Confirmation");
-      }
-    }
-
-    function copyDeliveryPin(pin) {
-      if (!pin) return;
-      try {
-        navigator.clipboard.writeText(pin);
-        showToast(`📋 PIN ${pin} copied to clipboard!`);
-      } catch (_) {
-        showToast(`PIN: ${pin}`);
+        console.error("markOrderDelivered error:", err);
+        showToast("Error marking order delivered");
       }
     }
 
@@ -4890,6 +5149,7 @@
             items: detailedItems,
             subtotal,
             shippingFee,
+            transactionFee: clientCalc.transactionFee || 0,
             deliveryZone,
             deliveryZoneLabel,
             city: deliveryCity || "Lusaka",
@@ -4897,7 +5157,7 @@
             customerPhone: cleanPhone || deliveryPhone || buyerContactPhone,
             totalAmount: totalZMW,
             totalZMW,
-            vendorPayoutZMW: Math.max(0, totalZMW - (shippingFee || 35)),
+            vendorPayoutZMW: subtotal,
             paymentMethod: isPod ? "pay_on_delivery" : (selectedPayment === "mobile_money" ? `mobile_money_${selectedMomoNetwork}` : "card"),
             paymentPhone: cleanPhone || deliveryPhone || buyerContactPhone,
             paymentStatus: isPod ? "pay_on_delivery" : "escrow_held",
@@ -5252,13 +5512,14 @@
     window.selectPay           = selectPay;
     window.selectMomoProvider  = selectMomoProvider;
     window.openOrdersModal     = openOrdersModal;
-    window.switchOrdersTab     = switchOrdersTab;
-    window.markOrderInTransit  = markOrderInTransit;
-    window.verifyDeliveryPin   = verifyDeliveryPin;
-    window.promptVerifyDeliveryPin = promptVerifyDeliveryPin;
-    window.submitRiderVerification = submitRiderVerification;
-    window.copyDeliveryPin     = copyDeliveryPin;
+    window.markOrderDelivered  = markOrderDelivered;
+    window.copyYangoDeliveryDetails = copyYangoDeliveryDetails;
+    window.reportDelayedOrder  = reportDelayedOrder;
     window.requestVendorPayout = requestVendorPayout;
+    window.openSubscriptionModal = openSubscriptionModal;
+    window.submitSubscriptionRenewal = submitSubscriptionRenewal;
+    window.selectRatingStar    = selectRatingStar;
+    window.submitProductReview = submitProductReview;
     window.openProduct         = openProduct;
     window.prevProductSlide    = prevProductSlide;
     window.nextProductSlide    = nextProductSlide;

@@ -49,9 +49,9 @@ const shops = new Map();
 const productsMap = new Map();
 
 /**
- * Validates vendor subscription & 5-day trial status.
- * - First 5 days of selling are 100% free.
- * - After 5 days, vendor must pay K20/week or K100/month.
+ * Validates vendor subscription & 1-week (7-day) trial status.
+ * - First 7 days (1 week) of selling are 100% free.
+ * - After 7 days, vendor must pay K20/week or K100/month.
  * - Destination numbers: MTN: 0760312951 | Airtel: 0778085670.
  */
 export function checkVendorSubscription(shop) {
@@ -60,7 +60,7 @@ export function checkVendorSubscription(shop) {
   if (!shop) return { canList: false, status: 'no_shop', message: 'Shop profile not found', paymentLines, pricingTiers };
   const now = Date.now();
   const createdAt = shop.createdAt ? new Date(shop.createdAt).getTime() : now;
-  const trialEndsAt = shop.trialEndsAt ? new Date(shop.trialEndsAt).getTime() : (createdAt + 5 * 24 * 60 * 60 * 1000);
+  const trialEndsAt = shop.trialEndsAt ? new Date(shop.trialEndsAt).getTime() : (createdAt + 7 * 24 * 60 * 60 * 1000);
   const subscriptionEndsAt = shop.subscriptionEndsAt ? new Date(shop.subscriptionEndsAt).getTime() : 0;
 
   // Active paid subscription
@@ -77,7 +77,7 @@ export function checkVendorSubscription(shop) {
     };
   }
 
-  // Active 5-day free trial
+  // Active 1-week (7-day) free trial
   if (now <= trialEndsAt) {
     const daysLeft = Math.max(1, Math.ceil((trialEndsAt - now) / (24 * 60 * 60 * 1000)));
     return {
@@ -94,7 +94,7 @@ export function checkVendorSubscription(shop) {
   return {
     canList: false,
     status: 'expired',
-    message: 'Your 5-day free trial has expired. Subscribe for K20/week or K100/month to keep store active and post listings.',
+    message: 'Your 1-week (7-day) free trial has expired. Subscribe for K20/week or K100/month to keep store active and post listings.',
     pricingTiers,
     paymentLines
   };
@@ -169,6 +169,8 @@ export function calculateDeliveryAndTotal({ items = [], deliveryZone = 'lusaka_l
     zoneLabel = 'Lusaka Local Delivery (Same-Day Moto/Courier) — K45';
   }
 
+  const transactionFee = calcSubtotal > 0 ? 20 : 0;
+
   // Gracefully handle legacy tests/requests that passed an explicit amount without deliveryZone
   if (!deliveryZone && requestedAmount != null && Number(requestedAmount) > 0) {
     const legacyTotal = Number(requestedAmount);
@@ -176,6 +178,7 @@ export function calculateDeliveryAndTotal({ items = [], deliveryZone = 'lusaka_l
     return {
       subtotal: calcSubtotal,
       shippingFee: legacyFee,
+      transactionFee: 0,
       deliveryZone: 'lusaka_local',
       deliveryZoneLabel: 'Lusaka Local Delivery (Same-Day Moto/Courier)',
       totalAmount: legacyTotal,
@@ -186,9 +189,10 @@ export function calculateDeliveryAndTotal({ items = [], deliveryZone = 'lusaka_l
   return {
     subtotal: calcSubtotal,
     shippingFee: fee,
+    transactionFee,
     deliveryZone: zone,
     deliveryZoneLabel: zoneLabel,
-    totalAmount: calcSubtotal + fee,
+    totalAmount: calcSubtotal + fee + transactionFee,
     isFreeDelivery: fee === 0
   };
 }
@@ -680,6 +684,7 @@ const server = http.createServer(async (req, res) => {
 
         const totalAmount = calc.totalAmount;
         const shippingFee = calc.shippingFee;
+        const transactionFee = calc.transactionFee || 0;
         const deliveryZone = calc.deliveryZone;
         const deliveryZoneLabel = calc.deliveryZoneLabel;
         const subtotal = calc.subtotal;
@@ -687,7 +692,7 @@ const server = http.createServer(async (req, res) => {
         const city = payload.city || payload.deliveryCity || 'Lusaka';
         const landmarkAddress = payload.landmarkAddress || payload.deliveryLandmark || payload.deliveryAddress || '';
         const customerPhone = payload.customerPhone || payload.deliveryPhone || payload.phoneNumber || payload.customer?.phone || '';
-        const vendorPayoutAmount = Math.max(0, totalAmount - (shippingFee || 35));
+        const vendorPayoutAmount = Math.max(0, subtotal);
 
         const delivery_lat = payload.delivery_lat != null ? Number(payload.delivery_lat) : (payload.deliveryLat != null ? Number(payload.deliveryLat) : null);
         const delivery_lng = payload.delivery_lng != null ? Number(payload.delivery_lng) : (payload.deliveryLng != null ? Number(payload.deliveryLng) : null);
@@ -698,6 +703,7 @@ const server = http.createServer(async (req, res) => {
           txRef,
           subtotal,
           shippingFee,
+          transactionFee,
           deliveryZone,
           deliveryZoneLabel,
           city,
@@ -741,6 +747,7 @@ const server = http.createServer(async (req, res) => {
           vendorPayoutZMW: vendorPayoutAmount,
           deliveryZone,
           shippingFee,
+          transactionFee,
           city,
           landmarkAddress,
           customerPhone,
@@ -775,6 +782,7 @@ const server = http.createServer(async (req, res) => {
 
         const totalAmount = calc.totalAmount;
         const shippingFee = calc.shippingFee;
+        const transactionFee = calc.transactionFee || 0;
         const deliveryZone = calc.deliveryZone;
         const deliveryZoneLabel = calc.deliveryZoneLabel;
         const subtotal = calc.subtotal;
@@ -792,6 +800,7 @@ const server = http.createServer(async (req, res) => {
           deliveryPin,
           subtotal,
           shippingFee,
+          transactionFee,
           deliveryZone,
           deliveryZoneLabel,
           city,
@@ -822,6 +831,7 @@ const server = http.createServer(async (req, res) => {
           delivery_lng,
           deliveryZone,
           shippingFee,
+          transactionFee,
           city,
           landmarkAddress,
           customerPhone,
@@ -1063,7 +1073,7 @@ const server = http.createServer(async (req, res) => {
 
         const shopId = payload.shopId || payload.id || `shop_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
         const now = Date.now();
-        const trialDays = 5;
+        const trialDays = 7;
         const trialEndsAt = payload.trialEndsAt ? Number(payload.trialEndsAt) : (now + (trialDays * 24 * 60 * 60 * 1000));
 
         const shopRecord = {
@@ -1092,7 +1102,7 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(201);
         res.end(JSON.stringify({
           success: true,
-          message: 'Shop successfully created with 5-day free trial',
+          message: 'Shop successfully created with 1-week (7-day) free trial',
           id: shopId,
           shopId,
           ...shopRecord,

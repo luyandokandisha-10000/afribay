@@ -188,7 +188,7 @@ function sanitizeRtdbKey(rawId, prefix = "item") {
 export async function createShop(uid, { id, shopId, userEmail, shopName, mtnPhone, airtelPhone, contactPhone, payoutPreference, description, logoUrl, shop_lat, shop_lng, physicalAddress, trialEndsAt, subscriptionStatus, subscriptionTier, subscriptionEndsAt, createdAt }) {
   const now = Date.now();
   const createdMs = Number(createdAt || now);
-  const trialExpiry = Number(trialEndsAt || (createdMs + 5 * 24 * 60 * 60 * 1000)); // 5-day free trial default
+  const trialExpiry = Number(trialEndsAt || (createdMs + 7 * 24 * 60 * 60 * 1000)); // 1-week (7-day) free trial default
   const safeShopId = sanitizeRtdbKey(id || shopId, `shop_${now}`);
   const token = await getIdTokenSafe();
 
@@ -754,7 +754,62 @@ export async function updateOrderInRtdb(trackingId, patch = {}) {
   }, token);
 }
 
-export function subscribeToMarketplaceRealtime({ onProducts, onShops, onOrders } = {}) {
+export async function updateShopSubscriptionInRtdb(shopId, patch = {}) {
+  if (!RTDB_URL || !shopId) return null;
+  const safeId = sanitizeRtdbKey(shopId);
+  const token = await getIdTokenSafe();
+  return rtdbRequest(`shops/${safeId}`, "PATCH", {
+    ...patch,
+    updatedAtMs: Date.now()
+  }, token);
+}
+
+export async function loadAllRatings() {
+  if (!RTDB_URL) return {};
+  const token = await getIdTokenSafe();
+  const data = await rtdbRequest("ratings", "GET", null, token);
+  return (data && typeof data === "object") ? data : {};
+}
+
+export async function submitProductRating(productId, uid, { rating, comment = "", reviewerName = "", reviewerEmail = "", product = null, shopId = "" } = {}) {
+  if (!productId || !uid) throw new Error("Sign in to rate this product.");
+  const score = Number(rating);
+  if (isNaN(score) || score < 1 || score > 5) throw new Error("Rating must be between 1 and 5 stars.");
+
+  const emailLower = String(reviewerEmail || "").trim().toLowerCase();
+  if (product) {
+    const prodOwnerUid = String(product.ownerId || "").trim();
+    const prodOwnerEmail = String(product.ownerEmail || "").trim().toLowerCase();
+    const prodShopId = String(product.shopId || "").trim();
+    if (
+      (prodOwnerUid && prodOwnerUid === String(uid)) ||
+      (emailLower && prodOwnerEmail && prodOwnerEmail === emailLower) ||
+      (shopId && prodShopId && prodShopId === String(shopId))
+    ) {
+      throw new Error("Shop owners cannot rate their own products.");
+    }
+  }
+
+  const safeProdId = sanitizeRtdbKey(productId);
+  const safeUid = sanitizeRtdbKey(uid);
+  const token = await getIdTokenSafe();
+  const record = {
+    productId: safeProdId,
+    uid: String(uid),
+    reviewerEmail: emailLower,
+    reviewerName: String(reviewerName || "AfriBay Shopper").trim() || "AfriBay Shopper",
+    rating: score,
+    comment: String(comment || "").trim().slice(0, 300),
+    createdAtMs: Date.now()
+  };
+
+  if (RTDB_URL) {
+    await rtdbRequest(`ratings/${safeProdId}/${safeUid}`, "PUT", record, token);
+  }
+  return record;
+}
+
+export function subscribeToMarketplaceRealtime({ onProducts, onShops, onOrders, onRatings } = {}) {
   if (!rtdb) return () => {};
   const unsubs = [];
   const demoShops = ["Lusaka Motors", "Mimi's Closet", "SmartHub Zambia", "Second Lap", "Home Tech ZA", "Naya Collective"];
@@ -813,6 +868,16 @@ export function subscribeToMarketplaceRealtime({ onProducts, onShops, onOrders }
       console.warn("[RTDB orders stream notice]:", err?.message || err);
     });
     unsubs.push(unsubOrd);
+  }
+
+  if (typeof onRatings === "function") {
+    const unsubRat = onValue(dbRef(rtdb, "ratings"), (snap) => {
+      const val = snap.val();
+      onRatings((val && typeof val === "object") ? val : {});
+    }, (err) => {
+      console.warn("[RTDB ratings stream notice]:", err?.message || err);
+    });
+    unsubs.push(unsubRat);
   }
 
   return () => {
