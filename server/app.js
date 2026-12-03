@@ -469,7 +469,30 @@ Delivered to Owner: ${recipient}
   return { success: true, recipient, emailSubject };
 }
 
-// Request handler shared by Node HTTP server and Vercel serverless (/api/[...path].js)
+// Read JSON body safely across Node HTTP server and Vercel serverless runtime
+async function readRequestJson(req) {
+  if (req && req.body !== undefined && req.body !== null) {
+    if (typeof req.body === 'object' && !Buffer.isBuffer(req.body)) {
+      return req.body;
+    }
+    const raw = Buffer.isBuffer(req.body) ? req.body.toString('utf8') : String(req.body);
+    return raw.trim() ? JSON.parse(raw) : {};
+  }
+  return new Promise((resolve, reject) => {
+    let bodyData = '';
+    req.on('data', chunk => { bodyData += chunk; });
+    req.on('end', () => {
+      try {
+        resolve(bodyData.trim() ? JSON.parse(bodyData) : {});
+      } catch (err) {
+        reject(err);
+      }
+    });
+    req.on('error', reject);
+  });
+}
+
+// Request handler shared by Node HTTP server and Vercel serverless (/api/index.js)
 export async function requestHandler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
@@ -481,7 +504,16 @@ export async function requestHandler(req, res) {
     return;
   }
 
-  const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  const rawUrl = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+  const rewrittenPath = rawUrl.searchParams.get('__path');
+  if (rewrittenPath !== null) {
+    rawUrl.searchParams.delete('__path');
+    const cleanSubPath = rewrittenPath.replace(/^\/+/, '');
+    const normalizedPath = cleanSubPath ? `/api/${cleanSubPath}` : '/api';
+    const remainingQs = rawUrl.searchParams.toString();
+    req.url = remainingQs ? `${normalizedPath}?${remainingQs}` : normalizedPath;
+  }
+  const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
 
   // Endpoint: Health & Diagnostic (Bila Production)
   if (url.pathname === '/api/health' && req.method === 'GET') {
@@ -509,204 +541,241 @@ export async function requestHandler(req, res) {
 
   // Endpoint: Bila Webhook Handler (PENDING_PAYMENT -> PAID_IN_ESCROW / DISPUTED / REFUNDED)
   if (url.pathname === '/api/webhooks/bila' && req.method === 'POST') {
-    let bodyData = '';
-    req.on('data', chunk => { bodyData += chunk; });
-    req.on('end', async () => {
-      res.setHeader('Content-Type', 'application/json');
-      try {
-        const event = JSON.parse(bodyData || '{}');
-        const payloadData = event.data || event;
-        const ref = payloadData.reference || payloadData.txRef || payloadData.orderId || event.reference;
-        const rawStatus = String(payloadData.status || event.status || '').toLowerCase();
+    res.setHeader('Content-Type', 'application/json');
+    try {
+      const event = await readRequestJson(req);
+      const payloadData = event.data || event;
+      const ref = payloadData.reference || payloadData.txRef || payloadData.orderId || event.reference;
+      const rawStatus = String(payloadData.status || event.status || '').toLowerCase();
 
-        if (!ref) {
-          res.writeHead(400);
-          res.end(JSON.stringify({ success: false, message: 'Missing reference in Bila webhook payload' }));
-          return;
-        }
-
-        const existing = escrowOrders.get(ref);
-        if (!existing) {
-          res.writeHead(200);
-          res.end(JSON.stringify({ received: true, warning: 'Order not found', reference: ref }));
-          return;
-        }
-
-        if (['completed', 'success', 'succeeded', 'processed', 'paid'].includes(rawStatus)) {
-          existing.escrowStatus = ESCROW_STATES.PAID_IN_ESCROW;
-          existing.paymentStatus = 'PAID';
-        } else if (['refunded', 'reversed'].includes(rawStatus)) {
-          existing.escrowStatus = ESCROW_STATES.REFUNDED;
-          existing.paymentStatus = 'REFUNDED';
-        } else if (['failed', 'cancelled', 'rejected'].includes(rawStatus)) {
-          existing.escrowStatus = ESCROW_STATES.DISPUTED;
-          existing.paymentStatus = 'FAILED';
-        }
-        existing.bilaWebhookStatus = rawStatus || 'received';
-        existing.updatedAt = new Date().toISOString();
-        escrowOrders.set(ref, existing);
-
-        res.writeHead(200);
-        res.end(JSON.stringify({
-          success: true,
-          reference: ref,
-          escrowStatus: existing.escrowStatus,
-          paymentStatus: existing.paymentStatus
-        }));
-      } catch (err) {
-        res.writeHead(500);
-        res.end(JSON.stringify({ success: false, error: err.message }));
+      if (!ref) {
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, message: 'Missing reference in Bila webhook payload' }));
+        return;
       }
-    });
+
+      const existing = escrowOrders.get(ref);
+      if (!existing) {
+        res.writeHead(200);
+        res.end(JSON.stringify({ received: true, warning: 'Order not found', reference: ref }));
+        return;
+      }
+
+      if (['completed', 'success', 'succeeded', 'processed', 'paid'].includes(rawStatus)) {
+        existing.escrowStatus = ESCROW_STATES.PAID_IN_ESCROW;
+        existing.paymentStatus = 'PAID';
+      } else if (['refunded', 'reversed'].includes(rawStatus)) {
+        existing.escrowStatus = ESCROW_STATES.REFUNDED;
+        existing.paymentStatus = 'REFUNDED';
+      } else if (['failed', 'cancelled', 'rejected'].includes(rawStatus)) {
+        existing.escrowStatus = ESCROW_STATES.DISPUTED;
+        existing.paymentStatus = 'FAILED';
+      }
+      existing.bilaWebhookStatus = rawStatus || 'received';
+      existing.updatedAt = new Date().toISOString();
+      escrowOrders.set(ref, existing);
+
+      res.writeHead(200);
+      res.end(JSON.stringify({
+        success: true,
+        reference: ref,
+        escrowStatus: existing.escrowStatus,
+        paymentStatus: existing.paymentStatus
+      }));
+    } catch (err) {
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
     return;
   }
 
   // Endpoint: Bila Live Production Collection (Mobile Money / Card / Escrow Staging Fallback)
   if (url.pathname === '/api/checkout/bila' && req.method === 'POST') {
-    let bodyData = '';
-    req.on('data', chunk => { bodyData += chunk; });
-    req.on('end', async () => {
-      res.setHeader('Content-Type', 'application/json');
-      try {
-        const payload = JSON.parse(bodyData || '{}');
-        const secretKey = String(process.env.BILA_SECRET_KEY || '').trim();
-        const walletId = String(process.env.BILA_WALLET_ID || payload.walletId || '').trim();
-        const paymentMethod = String(payload.paymentMethod || 'mobile_money').toLowerCase();
-        const allowMock = process.env.ALLOW_BILA_MOCK === 'true' || process.env.NODE_ENV === 'test';
-        const reference = String(payload.reference || payload.orderId || `AFB-${Date.now()}`);
-        const amount = Number(Number(payload.amount || 0).toFixed(2));
-        const formattedPhone = formatBilaPhone(payload.phone || payload.phoneNumber || '');
-        const operator = normalizeBilaOperator(payload.operator || payload.network || 'mtn', formattedPhone);
+    res.setHeader('Content-Type', 'application/json');
+    try {
+      const payload = await readRequestJson(req);
+      const secretKey = String(process.env.BILA_SECRET_KEY || '').trim();
+      const walletId = String(process.env.BILA_WALLET_ID || payload.walletId || '').trim();
+      const paymentMethod = String(payload.paymentMethod || 'mobile_money').toLowerCase();
+      const allowMock = process.env.ALLOW_BILA_MOCK === 'true' || process.env.NODE_ENV === 'test';
+      const reference = String(payload.reference || payload.orderId || `AFB-${Date.now()}`);
+      const amount = Number(Number(payload.amount || 0).toFixed(2));
+      const formattedPhone = formatBilaPhone(payload.phone || payload.phoneNumber || '');
+      const operator = normalizeBilaOperator(payload.operator || payload.network || 'mtn', formattedPhone);
 
-        if (!amount || amount <= 0) {
-          res.writeHead(400);
-          res.end(JSON.stringify({ success: false, message: 'Valid ZMW amount is required' }));
-          return;
-        }
-
-        // Safe staging/development fallback when ALLOW_BILA_MOCK=true and no live secret key is configured
-        if (!secretKey) {
-          if (allowMock) {
-            const mockTxId = `BILA-STAGING-${Date.now().toString(36).toUpperCase()}`;
-            const orderRecord = escrowOrders.get(reference) || { trackingId: reference };
-            orderRecord.bilaTransactionId = mockTxId;
-            orderRecord.bilaReference = reference;
-            orderRecord.paymentMethod = paymentMethod;
-            orderRecord.escrowStatus = ESCROW_STATES.PAID_IN_ESCROW;
-            orderRecord.paymentStatus = 'PAID_IN_ESCROW';
-            orderRecord.updatedAt = new Date().toISOString();
-            escrowOrders.set(reference, orderRecord);
-
-            res.writeHead(200);
-            res.end(JSON.stringify({
-              success: true,
-              gateway: 'bila',
-              mode: 'staging_fallback',
-              reference,
-              transactionId: mockTxId,
-              status: ESCROW_STATES.PAID_IN_ESCROW,
-              escrowStatus: ESCROW_STATES.PAID_IN_ESCROW
-            }));
-            return;
-          }
-
-          res.writeHead(400);
-          res.end(JSON.stringify({
-            success: false,
-            code: 'BILA_SECRET_KEY_MISSING',
-            message: 'BILA_SECRET_KEY is not configured in server environment variables.'
-          }));
-          return;
-        }
-
-        // Card collection route via Bila API (or direct collection request)
-        const endpointPath = paymentMethod === 'card'
-          ? `${BILA_BASE_URL}/bila/collections/card`
-          : `${BILA_BASE_URL}/bila/collections/mobile-money`;
-
-        const reqBody = paymentMethod === 'card'
-          ? {
-              amount,
-              reference,
-              country: 'zm',
-              currency: 'ZMW',
-              email: payload.email || payload.customer?.email || 'shopper@afribay.com',
-              name: payload.name || payload.customer?.name || 'AfriBay Shopper',
-              ...(walletId ? { walletId } : {})
-            }
-          : {
-              amount,
-              reference,
-              phone: formattedPhone,
-              operator,
-              country: 'zm',
-              bearer: 'customer',
-              ...(walletId ? { walletId } : {})
-            };
-
-        const bilaRes = await fetch(endpointPath, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-api-key': secretKey
-          },
-          body: JSON.stringify(reqBody)
-        });
-        const bilaJson = await bilaRes.json().catch(() => ({}));
-        if (!bilaRes.ok) {
-          res.writeHead(bilaRes.status || 502);
-          res.end(JSON.stringify({
-            success: false,
-            code: 'BILA_API_ERROR',
-            message: bilaJson.message || bilaJson.error || `Bila API returned HTTP ${bilaRes.status}`,
-            details: bilaJson
-          }));
-          return;
-        }
-
-        const rawStatus = String(bilaJson.status || 'pending').toLowerCase();
-        const escrowStatus = ['completed', 'processed', 'paid', 'success', 'succeeded'].includes(rawStatus)
-          ? ESCROW_STATES.PAID_IN_ESCROW
-          : ESCROW_STATES.PENDING_PAYMENT;
-        const txId = bilaJson.id || bilaJson.transactionId || bilaJson.reference || reference;
-
-        const existing = escrowOrders.get(reference) || { trackingId: reference };
-        existing.bilaTransactionId = txId;
-        existing.bilaReference = reference;
-        existing.escrowStatus = escrowStatus;
-        existing.paymentMethod = paymentMethod === 'card' ? 'card' : `mobile_money_${operator}`;
-        existing.updatedAt = new Date().toISOString();
-        escrowOrders.set(reference, existing);
-
-        res.writeHead(200);
-        res.end(JSON.stringify({
-          success: true,
-          gateway: 'bila',
-          mode: 'live_production',
-          reference,
-          transactionId: txId,
-          status: bilaJson.status || 'pending',
-          escrowStatus,
-          checkoutUrl: bilaJson.checkoutUrl || bilaJson.authorization_url || bilaJson.url || null,
-          data: bilaJson
-        }));
-      } catch (error) {
-        console.error('Error initiating Bila collection:', error);
-        res.writeHead(500);
-        res.end(JSON.stringify({ success: false, error: error.message }));
+      if (!amount || amount <= 0) {
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, message: 'Valid ZMW amount is required' }));
+        return;
       }
-    });
+
+      let cardPayload = null;
+      let cardLast4 = null;
+      let cardHolderName = String(payload.cardHolderName || payload.card?.name || payload.name || payload.customer?.name || 'AfriBay Shopper').trim();
+
+      if (paymentMethod === 'card') {
+        const rawCardNumber = String(payload.cardNumber || payload.card?.number || '').replace(/\D/g, '');
+        const expMonthDigits = String(payload.expiryMonth || payload.card?.exp_month || '').replace(/\D/g, '');
+        const expYearDigits = String(payload.expiryYear || payload.card?.exp_year || '').replace(/\D/g, '');
+        const cvvDigits = String(payload.cvv || payload.cvc || payload.card?.cvc || '').replace(/\D/g, '');
+        const expMonthNum = Number(expMonthDigits);
+
+        if (rawCardNumber.length < 12 || rawCardNumber.length > 19) {
+          res.writeHead(400);
+          res.end(JSON.stringify({ success: false, code: 'INVALID_CARD_NUMBER', message: 'Valid card number (12-19 digits) is required.' }));
+          return;
+        }
+        if (!expMonthDigits || expMonthNum < 1 || expMonthNum > 12 || expYearDigits.length < 2) {
+          res.writeHead(400);
+          res.end(JSON.stringify({ success: false, code: 'INVALID_CARD_EXPIRY', message: 'Valid card expiry month and year (MM/YY) are required.' }));
+          return;
+        }
+        if (cvvDigits.length < 3 || cvvDigits.length > 4) {
+          res.writeHead(400);
+          res.end(JSON.stringify({ success: false, code: 'INVALID_CARD_CVV', message: 'Valid 3 or 4 digit CVV/CVC is required.' }));
+          return;
+        }
+        if (!cardHolderName) {
+          cardHolderName = 'AfriBay Shopper';
+        }
+
+        const normalizedMonth = String(expMonthNum).padStart(2, '0');
+        const normalizedYear = expYearDigits.length === 2 ? `20${expYearDigits}` : expYearDigits.slice(-4);
+        cardLast4 = rawCardNumber.slice(-4);
+        cardPayload = {
+          number: rawCardNumber,
+          exp_month: normalizedMonth,
+          exp_year: normalizedYear,
+          cvc: cvvDigits,
+          name: cardHolderName
+        };
+      }
+
+      // Safe staging/development fallback when ALLOW_BILA_MOCK=true and no live secret key is configured
+      if (!secretKey) {
+        if (allowMock) {
+          const mockTxId = `BILA-STAGING-${Date.now().toString(36).toUpperCase()}`;
+          const orderRecord = escrowOrders.get(reference) || { trackingId: reference };
+          orderRecord.bilaTransactionId = mockTxId;
+          orderRecord.bilaReference = reference;
+          orderRecord.paymentMethod = paymentMethod;
+          if (cardLast4) orderRecord.cardLast4 = cardLast4;
+          orderRecord.escrowStatus = ESCROW_STATES.PAID_IN_ESCROW;
+          orderRecord.paymentStatus = 'PAID_IN_ESCROW';
+          orderRecord.updatedAt = new Date().toISOString();
+          escrowOrders.set(reference, orderRecord);
+
+          res.writeHead(200);
+          res.end(JSON.stringify({
+            success: true,
+            gateway: 'bila',
+            mode: 'staging_fallback',
+            reference,
+            transactionId: mockTxId,
+            ...(cardLast4 ? { cardLast4 } : {}),
+            status: ESCROW_STATES.PAID_IN_ESCROW,
+            escrowStatus: ESCROW_STATES.PAID_IN_ESCROW
+          }));
+          return;
+        }
+
+        res.writeHead(400);
+        res.end(JSON.stringify({
+          success: false,
+          code: 'BILA_SECRET_KEY_MISSING',
+          message: 'BILA_SECRET_KEY is not configured in server environment variables.'
+        }));
+        return;
+      }
+
+      // Card or Mobile Money collection route via Bila Live Production API
+      const endpointPath = paymentMethod === 'card'
+        ? `${BILA_BASE_URL}/bila/collections/card`
+        : `${BILA_BASE_URL}/bila/collections/mobile-money`;
+
+      const reqBody = paymentMethod === 'card'
+        ? {
+            amount,
+            reference,
+            country: 'zm',
+            currency: 'ZMW',
+            email: payload.email || payload.customer?.email || 'shopper@afribay.com',
+            name: cardHolderName,
+            ...(formattedPhone ? { phone: formattedPhone } : {}),
+            card: cardPayload,
+            ...(walletId ? { walletId } : {})
+          }
+        : {
+            amount,
+            reference,
+            phone: formattedPhone,
+            operator,
+            country: 'zm',
+            bearer: 'customer',
+            ...(walletId ? { walletId } : {})
+          };
+
+      const bilaRes = await fetch(endpointPath, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': secretKey
+        },
+        body: JSON.stringify(reqBody)
+      });
+      const bilaJson = await bilaRes.json().catch(() => ({}));
+      if (!bilaRes.ok) {
+        res.writeHead(bilaRes.status || 502);
+        res.end(JSON.stringify({
+          success: false,
+          code: 'BILA_API_ERROR',
+          message: bilaJson.message || bilaJson.error || `Bila API returned HTTP ${bilaRes.status}`,
+          details: bilaJson
+        }));
+        return;
+      }
+
+      const rawStatus = String(bilaJson.status || 'pending').toLowerCase();
+      const escrowStatus = ['completed', 'processed', 'paid', 'success', 'succeeded'].includes(rawStatus)
+        ? ESCROW_STATES.PAID_IN_ESCROW
+        : ESCROW_STATES.PENDING_PAYMENT;
+      const txId = bilaJson.id || bilaJson.transactionId || bilaJson.reference || reference;
+
+      const existing = escrowOrders.get(reference) || { trackingId: reference };
+      existing.bilaTransactionId = txId;
+      existing.bilaReference = reference;
+      existing.escrowStatus = escrowStatus;
+      existing.paymentMethod = paymentMethod === 'card' ? 'card' : `mobile_money_${operator}`;
+      if (cardLast4) existing.cardLast4 = cardLast4;
+      existing.updatedAt = new Date().toISOString();
+      escrowOrders.set(reference, existing);
+
+      res.writeHead(200);
+      res.end(JSON.stringify({
+        success: true,
+        gateway: 'bila',
+        mode: 'live_production',
+        reference,
+        transactionId: txId,
+        ...(cardLast4 ? { cardLast4 } : {}),
+        status: bilaJson.status || 'pending',
+        escrowStatus,
+        checkoutUrl: bilaJson.checkoutUrl || bilaJson.authorization_url || bilaJson.url || null,
+        data: bilaJson
+      }));
+    } catch (error) {
+      console.error('Error initiating Bila collection:', error);
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: error.message }));
+    }
     return;
   }
 
   // Endpoint: Initiate Checkout & Register Escrow
   if (url.pathname === '/api/checkout/initiate' && req.method === 'POST') {
-    let bodyData = '';
-    req.on('data', chunk => { bodyData += chunk; });
-    req.on('end', async () => {
-      res.setHeader('Content-Type', 'application/json');
-      try {
-        const payload = JSON.parse(bodyData || '{}');
+    res.setHeader('Content-Type', 'application/json');
+    try {
+      const payload = await readRequestJson(req);
         const txRef = payload.txRef || payload.trackingId || `AFB-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
         const deliveryPin = payload.deliveryPin || String(Math.floor(100000 + Math.random() * 900000));
 
@@ -792,22 +861,18 @@ export async function requestHandler(req, res) {
           customerPhone,
           notified: ADMIN_NOTIFICATION_EMAIL
         }));
-      } catch (err) {
-        res.writeHead(400);
-        res.end(JSON.stringify({ success: false, error: err.message }));
-      }
-    });
+    } catch (err) {
+      res.writeHead(400);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
     return;
   }
 
   // Endpoint: Dedicated Order Notification & Escrow Registration
   if (url.pathname === '/api/orders/notify' && req.method === 'POST') {
-    let bodyData = '';
-    req.on('data', chunk => { bodyData += chunk; });
-    req.on('end', async () => {
-      res.setHeader('Content-Type', 'application/json');
-      try {
-        const orderData = JSON.parse(bodyData || '{}');
+    res.setHeader('Content-Type', 'application/json');
+    try {
+      const orderData = await readRequestJson(req);
         const trackingId = orderData.trackingId || orderData.txRef || `AFB-${Date.now().toString(36).toUpperCase()}`;
         const deliveryPin = orderData.deliveryPin || String(Math.floor(100000 + Math.random() * 900000));
 
@@ -878,22 +943,18 @@ export async function requestHandler(req, res) {
           escrowStatus: orderRecord.escrowStatus,
           emailSubject: result.emailSubject
         }));
-      } catch (err) {
-        res.writeHead(500);
-        res.end(JSON.stringify({ success: false, error: err.message }));
-      }
-    });
+    } catch (err) {
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
     return;
   }
 
   // Endpoint: Customer Messages & Inquiries Router -> routes to OWNER_EMAIL (luyandokandisha@gmail.com)
   if ((url.pathname === '/api/messages' || url.pathname === '/api/contact') && req.method === 'POST') {
-    let bodyData = '';
-    req.on('data', chunk => { bodyData += chunk; });
-    req.on('end', async () => {
-      res.setHeader('Content-Type', 'application/json');
-      try {
-        const messageData = JSON.parse(bodyData || '{}');
+    res.setHeader('Content-Type', 'application/json');
+    try {
+      const messageData = await readRequestJson(req);
         const name = messageData.name || messageData.customerName || 'AfriBay Customer';
         const contact = messageData.email || messageData.phone || '';
         const bodyText = messageData.message || messageData.body || messageData.text || '';
@@ -919,22 +980,18 @@ export async function requestHandler(req, res) {
           recipient: emailResult.recipient,
           deliveredAt: new Date().toISOString()
         }));
-      } catch (err) {
-        res.writeHead(400);
-        res.end(JSON.stringify({ success: false, error: err.message }));
-      }
-    });
+    } catch (err) {
+      res.writeHead(400);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
     return;
   }
 
   // Endpoint: Mark Order Delivered (DELIVERED — awaiting buyer's 6-digit PIN for RELEASED_TO_SELLER)
   if ((url.pathname === '/api/escrow/mark-delivered' || url.pathname === '/api/escrow/deliver') && req.method === 'POST') {
-    let bodyData = '';
-    req.on('data', chunk => { bodyData += chunk; });
-    req.on('end', async () => {
-      res.setHeader('Content-Type', 'application/json');
-      try {
-        const payload = JSON.parse(bodyData || '{}');
+    res.setHeader('Content-Type', 'application/json');
+    try {
+      const payload = await readRequestJson(req);
         const trackingId = payload.trackingId || payload.txRef;
         if (!trackingId) {
           res.writeHead(400);
@@ -957,22 +1014,18 @@ export async function requestHandler(req, res) {
           deliveryStatus: ESCROW_STATES.DELIVERED,
           order
         }));
-      } catch (err) {
-        res.writeHead(500);
-        res.end(JSON.stringify({ success: false, error: err.message }));
-      }
-    });
+    } catch (err) {
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
     return;
   }
 
   // Endpoint: Verify Delivery Drop-off PIN & Trigger Bila Payout / Escrow Release (DELIVERED -> RELEASED_TO_SELLER)
   if ((url.pathname === '/api/escrow/verify-delivery' || url.pathname === '/api/escrow/release') && req.method === 'POST') {
-    let bodyData = '';
-    req.on('data', chunk => { bodyData += chunk; });
-    req.on('end', async () => {
-      res.setHeader('Content-Type', 'application/json');
-      try {
-        const payload = JSON.parse(bodyData || '{}');
+    res.setHeader('Content-Type', 'application/json');
+    try {
+      const payload = await readRequestJson(req);
         const trackingId = payload.trackingId || payload.txRef;
         const inputPin = String(payload.deliveryPin || payload.pin || '').trim();
         const verifiedBy = payload.verifiedBy || 'Deliverer PIN Entry';
@@ -1072,22 +1125,18 @@ export async function requestHandler(req, res) {
           vendorPayoutZMW: order.vendorPayoutZMW,
           order
         }));
-      } catch (err) {
-        res.writeHead(500);
-        res.end(JSON.stringify({ success: false, error: err.message }));
-      }
-    });
+    } catch (err) {
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
     return;
   }
 
   // Endpoint: Dispute / Refund Escrow Order (DISPUTED / REFUNDED)
   if ((url.pathname === '/api/escrow/dispute' || url.pathname === '/api/escrow/refund') && req.method === 'POST') {
-    let bodyData = '';
-    req.on('data', chunk => { bodyData += chunk; });
-    req.on('end', async () => {
-      res.setHeader('Content-Type', 'application/json');
-      try {
-        const payload = JSON.parse(bodyData || '{}');
+    res.setHeader('Content-Type', 'application/json');
+    try {
+      const payload = await readRequestJson(req);
         const trackingId = payload.trackingId || payload.txRef;
         if (!trackingId) {
           res.writeHead(400);
@@ -1110,11 +1159,10 @@ export async function requestHandler(req, res) {
           payoutStatus: targetState,
           order
         }));
-      } catch (err) {
-        res.writeHead(500);
-        res.end(JSON.stringify({ success: false, error: err.message }));
-      }
-    });
+    } catch (err) {
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
     return;
   }
 
@@ -1154,12 +1202,9 @@ export async function requestHandler(req, res) {
 
   // Endpoint: Create or Register Shop
   if (url.pathname === '/api/shops' && req.method === 'POST') {
-    let bodyData = '';
-    req.on('data', chunk => { bodyData += chunk; });
-    req.on('end', async () => {
-      res.setHeader('Content-Type', 'application/json');
-      try {
-        const payload = JSON.parse(bodyData || '{}');
+    res.setHeader('Content-Type', 'application/json');
+    try {
+      const payload = await readRequestJson(req);
         const { shopName, mtnPhone, airtelPhone, payoutPreference, contactPhone, description, physicalAddress, shop_lat, shop_lng, userId } = payload;
 
         if (!shopName || !shopName.trim()) {
@@ -1219,11 +1264,10 @@ export async function requestHandler(req, res) {
           subscription: checkVendorSubscription(shopRecord),
           ...checkVendorSubscription(shopRecord)
         }));
-      } catch (err) {
-        res.writeHead(400);
-        res.end(JSON.stringify({ success: false, error: err.message }));
-      }
-    });
+    } catch (err) {
+      res.writeHead(400);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
     return;
   }
 
@@ -1280,12 +1324,9 @@ export async function requestHandler(req, res) {
 
   // Endpoint: Vendor Subscription Payment Activation
   if (url.pathname === '/api/vendor/subscription/activate' && req.method === 'POST') {
-    let bodyData = '';
-    req.on('data', chunk => { bodyData += chunk; });
-    req.on('end', async () => {
-      res.setHeader('Content-Type', 'application/json');
-      try {
-        const payload = JSON.parse(bodyData || '{}');
+    res.setHeader('Content-Type', 'application/json');
+    try {
+      const payload = await readRequestJson(req);
         const { shopId, tier, txRef, paymentLine } = payload; // tier: 'weekly' (K20) or 'monthly' (K100)
 
         const shop = shops.get(shopId) || Array.from(shops.values()).find(s => s.id === shopId || s.shopName === payload.shopName);
@@ -1319,22 +1360,18 @@ export async function requestHandler(req, res) {
           subscription: checkVendorSubscription(shop),
           ...checkVendorSubscription(shop)
         }));
-      } catch (err) {
-        res.writeHead(400);
-        res.end(JSON.stringify({ success: false, error: err.message }));
-      }
-    });
+    } catch (err) {
+      res.writeHead(400);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
     return;
   }
 
   // Endpoint: Create Product (Enforcing Vendor 5-day Trial & Subscription Middleware)
   if (url.pathname === '/api/products' && req.method === 'POST') {
-    let bodyData = '';
-    req.on('data', chunk => { bodyData += chunk; });
-    req.on('end', async () => {
-      res.setHeader('Content-Type', 'application/json');
-      try {
-        const payload = JSON.parse(bodyData || '{}');
+    res.setHeader('Content-Type', 'application/json');
+    try {
+      const payload = await readRequestJson(req);
         const { title, priceZMW, category, condition, shopId, description, imageUrls } = payload;
 
         if (!title || !title.trim()) {
@@ -1394,11 +1431,10 @@ export async function requestHandler(req, res) {
           message: 'Product listing published cleanly',
           product: productRecord
         }));
-      } catch (err) {
-        res.writeHead(400);
-        res.end(JSON.stringify({ success: false, error: err.message }));
-      }
-    });
+    } catch (err) {
+      res.writeHead(400);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
     return;
   }
 
@@ -1454,11 +1490,8 @@ export async function requestHandler(req, res) {
   // Endpoint: Customer Report - Product Not Arrived in > 2 Days
   if (url.pathname === '/api/orders/report-delay' && req.method === 'POST') {
     res.setHeader('Content-Type', 'application/json');
-    let body = '';
-    req.on('data', chunk => { body += chunk; });
-    req.on('end', async () => {
-      try {
-        const payload = JSON.parse(body || '{}');
+    try {
+      const payload = await readRequestJson(req);
         const trackingId = payload.trackingId;
         const buyerPhone = payload.buyerPhone || payload.phone || 'N/A';
         const reason = payload.reason || 'Product has not arrived in more than two days (48+ hours)';
@@ -1510,11 +1543,10 @@ Logistics and vendor review required immediately.
           trackingId,
           status: 'under_investigation'
         }));
-      } catch (err) {
-        res.writeHead(400);
-        res.end(JSON.stringify({ success: false, error: err.message }));
-      }
-    });
+    } catch (err) {
+      res.writeHead(400);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
     return;
   }
 

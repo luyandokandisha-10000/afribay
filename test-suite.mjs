@@ -99,7 +99,8 @@ async function runTestSuite() {
     'detailRatingSummary', 'productRatingSection',
     'topMessagesBtn', 'topMsgBadge', 'notifPermissionBanner', 'messagesModal',
     'chatThreadsList', 'chatMessagesStream', 'chatMessageInput', 'messageSellerBtn',
-    'shopViewMessageBtn', 'settingsNotifBtn'
+    'shopViewMessageBtn', 'settingsNotifBtn',
+    'cardHolderName', 'cardNumber', 'cardExpiry', 'cardCvv'
   ];
 
   for (const id of requiredElementIds) {
@@ -224,11 +225,13 @@ async function runTestSuite() {
   // ----------------------------------------------------
   console.log('\n[SECTION 4] Backend Node.js Server, Vercel Serverless & Escrow API');
 
-  assert(fs.existsSync(path.join(__dirname, 'api', '[...path].js')), 'Vercel catch-all serverless handler api/[...path].js exists');
+  assert(fs.existsSync(path.join(__dirname, 'api', 'index.js')), 'Vercel serverless entrypoint api/index.js exists');
   const vercelCfg = JSON.parse(fs.readFileSync(path.join(__dirname, 'vercel.json'), 'utf8'));
   assert(!vercelCfg.builds, 'vercel.json omits restrictive legacy builds so static /src & /icons deploy automatically');
+  const hasApiRewrite = Array.isArray(vercelCfg.rewrites) && vercelCfg.rewrites.some(r => r.source === '/api/(.*)' && r.destination === '/api/index?__path=$1');
+  assert(hasApiRewrite, 'vercel.json routes /api/(.*) cleanly to /api/index?__path=$1');
   const serverCode = fs.readFileSync(path.join(__dirname, 'server', 'app.js'), 'utf8');
-  assert(serverCode.includes('export async function requestHandler') && serverCode.includes('if (!process.env.VERCEL)'), 'server/app.js exports requestHandler and skips server.listen on Vercel');
+  assert(serverCode.includes('export async function requestHandler') && serverCode.includes('readRequestJson') && serverCode.includes('if (!process.env.VERCEL)'), 'server/app.js exports requestHandler with Vercel body parser helper');
 
   // Set test port
   process.env.PORT = '5010';
@@ -246,6 +249,8 @@ async function runTestSuite() {
     assert(healthRes.statusCode === 200 && healthRes.json?.status === 'ok', 'GET /api/health responds with status: ok');
     assert(healthRes.json?.gateway === 'bila' && healthRes.json?.environment === 'production', 'GET /api/health reports Bila production gateway');
     assert(healthRes.json?.bilaBaseUrl === 'https://api.usebila.com/api/v1', 'Bila base URL points strictly to https://api.usebila.com/api/v1');
+    const rewriteHealthRes = await request(`${testBaseUrl}/api/index?__path=health`);
+    assert(rewriteHealthRes.statusCode === 200 && rewriteHealthRes.json?.status === 'ok', 'GET /api/index?__path=health Vercel rewrite resolves cleanly');
 
     // 4.2 Checkout Initiation with GPS Coordinates (PENDING_PAYMENT)
     const mockOrderPayload = {
@@ -458,7 +463,7 @@ async function runTestSuite() {
     });
     assert(refundRes.statusCode === 200 && refundRes.json?.escrowStatus === 'REFUNDED', 'POST /api/escrow/refund marks escrow order REFUNDED');
 
-    // 4.9 Bila Safe Staging Fallback & Zero Sandbox Validation (temp unset key in test memory so no live MoMo charge fires)
+    // 4.9 Bila Safe Staging Fallback (Mobile Money & Card) & Zero Sandbox Validation (temp unset key in test memory so no live charge fires)
     const savedBilaSecret = process.env.BILA_SECRET_KEY;
     process.env.BILA_SECRET_KEY = '';
     const bilaFallbackRes = await request(`${testBaseUrl}/api/checkout/bila`, {
@@ -466,9 +471,35 @@ async function runTestSuite() {
       headers: { 'Content-Type': 'application/json' },
       body: { amount: 150, reference: 'AFB-BILA-STAGING-01', phone: '0971234567', operator: 'airtel', paymentMethod: 'mobile_money' },
     });
-    if (savedBilaSecret) process.env.BILA_SECRET_KEY = savedBilaSecret;
     assert(bilaFallbackRes.statusCode === 200 && bilaFallbackRes.json?.gateway === 'bila', 'POST /api/checkout/bila supports safe staging fallback when BILA_SECRET_KEY is unset in staging/test');
     assert(bilaFallbackRes.json?.escrowStatus === 'PAID_IN_ESCROW', 'Bila staging fallback locks order as PAID_IN_ESCROW');
+
+    const badCardRes = await request(`${testBaseUrl}/api/checkout/bila`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: { amount: 150, reference: 'AFB-CARD-BAD-01', paymentMethod: 'card', cardNumber: '4242', expiryMonth: '12', expiryYear: '2028', cvv: '123' },
+    });
+    assert(badCardRes.statusCode === 400 && badCardRes.json?.code === 'INVALID_CARD_NUMBER', 'POST /api/checkout/bila rejects invalid card number with 400 INVALID_CARD_NUMBER');
+
+    const cardFallbackRes = await request(`${testBaseUrl}/api/index?__path=checkout/bila`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: {
+        amount: 250,
+        reference: 'AFB-BILA-CARD-01',
+        paymentMethod: 'card',
+        cardHolderName: 'Luyando Kandisha',
+        cardNumber: '4242424242421111',
+        expiryMonth: '12',
+        expiryYear: '2029',
+        cvv: '321',
+        email: 'shopper@afribay.test'
+      },
+    });
+    if (savedBilaSecret) process.env.BILA_SECRET_KEY = savedBilaSecret;
+    assert(cardFallbackRes.statusCode === 200 && cardFallbackRes.json?.gateway === 'bila', 'POST /api/checkout/bila (via Vercel __path rewrite) processes Bila Card checkout');
+    assert(cardFallbackRes.json?.cardLast4 === '1111' && !cardFallbackRes.body.includes('4242424242421111') && !cardFallbackRes.body.includes('"cvv"'), 'Bila Card checkout returns masked cardLast4 only and never exposes full card number or CVV');
+    assert(cardFallbackRes.json?.escrowStatus === 'PAID_IN_ESCROW', 'Bila Card checkout locks order as PAID_IN_ESCROW');
 
     // Verify unused legacy PawaPay & Flutterwave routes are gone
     const deadPawaRes = await request(`${testBaseUrl}/api/checkout`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: {} });

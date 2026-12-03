@@ -3,7 +3,7 @@
 // Offline resiliency, shell caching, and instant startup
 // ─────────────────────────────────────────────────────────────
 
-const CACHE_NAME = 'afribay-cache-v3.9';
+const CACHE_NAME = 'afribay-cache-v4.0';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -54,10 +54,10 @@ self.addEventListener('fetch', event => {
   // Skip non-GET
   if (request.method !== 'GET') return;
 
-  // Network-First for HTML page navigation so users ALWAYS get the freshest app update
+  // Network-First with cache bypass for HTML page navigation so users ALWAYS get the freshest app update
   if (request.mode === 'navigate' || request.destination === 'document') {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-store' })
         .then(response => {
           if (response && response.status === 200) {
             const copy = response.clone();
@@ -73,7 +73,7 @@ self.addEventListener('fetch', event => {
   // Network-First for dynamic API endpoints, catalog.json, external providers, and local /src/ ES modules
   if (url.pathname.startsWith('/api/') || url.pathname.endsWith('/catalog.json') || url.pathname.includes('/src/') || url.hostname.includes('usebila') || url.hostname.includes('googleapis')) {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-store' })
         .then(response => {
           if (response && response.status === 200 && url.pathname.includes('/src/')) {
             const copy = response.clone();
