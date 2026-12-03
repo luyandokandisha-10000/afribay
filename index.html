@@ -5592,6 +5592,21 @@
         console.error("selectPay error:", err);
       }
     }
+    function getCurrentCheckoutTotal() {
+      const sub = cart.reduce((sum, item) => {
+        const product = findProduct(item.id);
+        return sum + (product ? Number(product.price || 0) * Number(item.qty || 1) : 0);
+      }, 0);
+      if (sub <= 0) return 0;
+      const zone = document.getElementById("deliveryZoneSelect")?.value || "lusaka_local";
+      return Number(calculateClientDeliveryAndTotal(zone, sub).totalAmount || 0);
+    }
+    function setCheckoutSubmitLabel(amount) {
+      const btn = document.getElementById("checkoutSubmitBtn");
+      if (!btn) return;
+      const val = typeof amount === "number" && !isNaN(amount) ? amount : getCurrentCheckoutTotal();
+      btn.innerHTML = `Place Order · <span id="checkoutTotal">${money(val)}</span>`;
+    }
     async function processCheckout(event) {
       if (event && event.preventDefault) event.preventDefault();
       const submitBtn = event?.target?.querySelector?.('button[type="submit"]') || document.getElementById("checkoutSubmitBtn");
@@ -5612,7 +5627,7 @@
 
         if (selectedPayment === "mobile_money" && !payPhone) {
           setAuthError("checkoutError", "Enter your mobile money number to receive the USSD payment prompt.");
-          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = `Place Order · ${document.getElementById("checkoutTotal")?.textContent || "ZMW 0.00"}`; }
+          if (submitBtn) { submitBtn.disabled = false; setCheckoutSubmitLabel(getCurrentCheckoutTotal()); }
           return;
         }
 
@@ -5629,29 +5644,29 @@
 
           if (holderName.length < 2) {
             setAuthError("checkoutError", "Enter the cardholder name as shown on your card.");
-            if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = `Place Order · ${document.getElementById("checkoutTotal")?.textContent || "ZMW 0.00"}`; }
+            if (submitBtn) { submitBtn.disabled = false; setCheckoutSubmitLabel(getCurrentCheckoutTotal()); }
             return;
           }
           if (cardDigits.length < 12 || cardDigits.length > 19) {
             setAuthError("checkoutError", "Enter a valid Visa or Mastercard number (12-19 digits).");
-            if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = `Place Order · ${document.getElementById("checkoutTotal")?.textContent || "ZMW 0.00"}`; }
+            if (submitBtn) { submitBtn.disabled = false; setCheckoutSubmitLabel(getCurrentCheckoutTotal()); }
             return;
           }
           if (!expMonth || expMonthNum < 1 || expMonthNum > 12 || expYear.length < 2) {
             setAuthError("checkoutError", "Enter a valid card expiry date in MM/YY format.");
-            if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = `Place Order · ${document.getElementById("checkoutTotal")?.textContent || "ZMW 0.00"}`; }
+            if (submitBtn) { submitBtn.disabled = false; setCheckoutSubmitLabel(getCurrentCheckoutTotal()); }
             return;
           }
           const fullYear = expYear.length === 2 ? Number(`20${expYear}`) : Number(expYear);
           const nowDate = new Date();
           if (fullYear < nowDate.getFullYear() || (fullYear === nowDate.getFullYear() && expMonthNum < (nowDate.getMonth() + 1))) {
             setAuthError("checkoutError", "Your card has expired. Please use a valid card.");
-            if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = `Place Order · ${document.getElementById("checkoutTotal")?.textContent || "ZMW 0.00"}`; }
+            if (submitBtn) { submitBtn.disabled = false; setCheckoutSubmitLabel(getCurrentCheckoutTotal()); }
             return;
           }
           if (cvvDigits.length < 3 || cvvDigits.length > 4) {
             setAuthError("checkoutError", "Enter a valid 3 or 4 digit CVV/CVC security code.");
-            if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = `Place Order · ${document.getElementById("checkoutTotal")?.textContent || "ZMW 0.00"}`; }
+            if (submitBtn) { submitBtn.disabled = false; setCheckoutSubmitLabel(getCurrentCheckoutTotal()); }
             return;
           }
           cardDetails = {
@@ -5670,7 +5685,7 @@
         }, 0);
         if (!subtotal) {
           setAuthError("checkoutError", "Your cart has no available products. Return to the marketplace and add an item.");
-          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = `Place Order · ${document.getElementById("checkoutTotal")?.textContent || "ZMW 0.00"}`; }
+          if (submitBtn) { submitBtn.disabled = false; setCheckoutSubmitLabel(getCurrentCheckoutTotal()); }
           return;
         }
 
@@ -5717,7 +5732,7 @@
 
         if (!hasGps && !hasAddress && !hasMapLink && (!deliveryCity || !deliveryLandmark)) {
           setAuthError("checkoutError", "Please provide your City / Town and Area & Nearest Landmark for delivery.");
-          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = `Place Order · ${document.getElementById("checkoutTotal")?.textContent || "ZMW 0.00"}`; }
+          if (submitBtn) { submitBtn.disabled = false; setCheckoutSubmitLabel(getCurrentCheckoutTotal()); }
           return;
         }
 
@@ -5772,7 +5787,7 @@
                 showToast(msg);
                 if (submitBtn) {
                   submitBtn.disabled = false;
-                  submitBtn.textContent = `Place Order · ${document.getElementById("checkoutTotal")?.textContent || "ZMW 0.00"}`;
+                  setCheckoutSubmitLabel(getCurrentCheckoutTotal());
                 }
                 return false;
               }
@@ -6047,7 +6062,7 @@
 
         if (submitBtn) {
           submitBtn.disabled = false;
-          submitBtn.textContent = `Place Order · ${document.getElementById("checkoutTotal")?.textContent || "ZMW 0.00"}`;
+          setCheckoutSubmitLabel(getCurrentCheckoutTotal());
         }
         setAuthError(
           "checkoutError",
@@ -6060,7 +6075,7 @@
         console.error("processCheckout error:", err);
         setAuthError("checkoutError", err.message || "Could not complete checkout.");
       } finally {
-        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = `Place Order · ${document.getElementById("checkoutTotal")?.textContent || "ZMW 0.00"}`; }
+        if (submitBtn) { submitBtn.disabled = false; setCheckoutSubmitLabel(getCurrentCheckoutTotal()); }
       }
     }
     let toastTimer;
