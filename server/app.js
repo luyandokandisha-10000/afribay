@@ -720,17 +720,28 @@ export async function requestHandler(req, res) {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'x-api-key': secretKey
+          'x-api-key': secretKey,
+          'Authorization': `Bearer ${secretKey}`
         },
         body: JSON.stringify(reqBody)
       });
       const bilaJson = await bilaRes.json().catch(() => ({}));
       if (!bilaRes.ok) {
+        const upstreamMsg = bilaJson.message || bilaJson.error || `Bila API returned HTTP ${bilaRes.status}`;
+        console.error('[Bila Upstream Error]', {
+          endpoint: endpointPath,
+          status: bilaRes.status,
+          paymentMethod,
+          message: upstreamMsg,
+          details: bilaJson
+        });
         res.writeHead(bilaRes.status || 502);
         res.end(JSON.stringify({
           success: false,
           code: 'BILA_API_ERROR',
-          message: bilaJson.message || bilaJson.error || `Bila API returned HTTP ${bilaRes.status}`,
+          upstreamStatus: bilaRes.status,
+          endpoint: endpointPath,
+          message: `Bila HTTP ${bilaRes.status}: ${upstreamMsg}`,
           details: bilaJson
         }));
         return;
