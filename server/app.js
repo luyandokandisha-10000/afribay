@@ -2,6 +2,25 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import cors from 'cors';
+
+const ALLOWED_CORS_ORIGINS = [
+  'https://afribay-amber.vercel.app',
+  'http://localhost:5173',
+  'http://localhost:3000'
+];
+
+const corsMiddleware = cors({
+  origin(origin, callback) {
+    if (!origin || ALLOWED_CORS_ORIGINS.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(new Error('Not allowed by CORS'));
+  },
+  methods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  optionsSuccessStatus: 204
+});
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -494,9 +513,19 @@ async function readRequestJson(req) {
 
 // Request handler shared by Node HTTP server and Vercel serverless (/api/index.js)
 export async function requestHandler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  try {
+    await new Promise((resolve, reject) => {
+      corsMiddleware(req, res, err => (err ? reject(err) : resolve()));
+    });
+  } catch (corsErr) {
+    res.writeHead(403, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: false, error: corsErr.message }));
+    return;
+  }
+
+  if (res.writableEnded) {
+    return;
+  }
 
   if (req.method === 'OPTIONS') {
     res.writeHead(204);
