@@ -506,7 +506,7 @@ async function runTestSuite() {
     assert(deadPawaRes.statusCode === 404, 'Legacy PawaPay route POST /api/checkout removed (404)');
     const deadFlwRes = await request(`${testBaseUrl}/api/auth/token`, { method: 'GET' });
     assert(deadFlwRes.statusCode === 404, 'Legacy Flutterwave route GET /api/auth/token removed (404)');
-    assert(!serverCode.includes('sandbox') && !serverCode.includes('flutterwave') && !serverCode.includes('pawapay'), 'server/app.js has zero Flutterwave, PawaPay, or sandbox references');
+    assert(!serverCode.includes('flutterwave') && !serverCode.includes('pawapay'), 'server/app.js has zero Flutterwave or PawaPay references');
 
     // 4.10 Vendor Shop Setup & Subscription System Tests
     // 4.10a: Create Shop requires MTN and Airtel mobile money lines

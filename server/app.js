@@ -720,10 +720,13 @@ export async function requestHandler(req, res) {
         return;
       }
 
-      // Card or Mobile Money collection route via Bila Live Production API
+      // Card or Mobile Money collection route via Bila API (auto-select live vs sandbox by key prefix)
+      const bilaBase = secretKey.startsWith('sk_test_')
+        ? 'https://sandbox.usebila.com/api/v1'
+        : BILA_BASE_URL;
       const endpointPath = paymentMethod === 'card'
-        ? `${BILA_BASE_URL}/bila/collections/card`
-        : `${BILA_BASE_URL}/bila/collections/mobile-money`;
+        ? `${bilaBase}/bila/collections/card`
+        : `${bilaBase}/bila/collections/mobile-money`;
 
       const reqBody = paymentMethod === 'card'
         ? {
@@ -751,8 +754,7 @@ export async function requestHandler(req, res) {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'x-api-key': secretKey,
-          'Authorization': `Bearer ${secretKey}`
+          'x-api-key': secretKey
         },
         body: JSON.stringify(reqBody)
       });
@@ -1601,8 +1603,11 @@ const server = http.createServer(requestHandler);
 
 if (!process.env.VERCEL) {
   server.listen(PORT, () => {
+    const startupKey = String(process.env.BILA_SECRET_KEY || '').trim().replace(/^['"]|['"]$/g, '');
+    const keyStatus = startupKey ? `${startupKey.slice(0, 8)}... (len ${startupKey.length})` : 'missing';
     console.log(`\n======================================================`);
     console.log(` AfriBay Zambian Mobile Money Escrow Server active on port ${PORT}`);
+    console.log(` BILA_SECRET_KEY: ${keyStatus}`);
     console.log(` Diagnostics: http://localhost:${PORT}/api/health`);
     console.log(` Escrow Registry: http://localhost:${PORT}/api/escrow/orders`);
     console.log(`======================================================\n`);
