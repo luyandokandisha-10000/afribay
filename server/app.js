@@ -758,15 +758,21 @@ export async function requestHandler(req, res) {
         },
         body: JSON.stringify(reqBody)
       });
-      const bilaJson = await bilaRes.json().catch(() => ({}));
+      const rawText = await bilaRes.text();
+      let bilaJson = {};
+      try {
+        bilaJson = rawText ? JSON.parse(rawText) : {};
+      } catch (_) {
+        bilaJson = { rawBody: rawText };
+      }
       if (!bilaRes.ok) {
-        const upstreamMsg = bilaJson.message || bilaJson.error || `Bila API returned HTTP ${bilaRes.status}`;
+        const upstreamMsg = bilaJson.message || bilaJson.error || rawText || `Bila API returned HTTP ${bilaRes.status}`;
         console.error('[Bila Upstream Error]', {
           endpoint: endpointPath,
           status: bilaRes.status,
           paymentMethod,
           message: upstreamMsg,
-          details: bilaJson
+          rawBody: rawText
         });
         res.writeHead(bilaRes.status || 502);
         res.end(JSON.stringify({
@@ -775,6 +781,7 @@ export async function requestHandler(req, res) {
           upstreamStatus: bilaRes.status,
           endpoint: endpointPath,
           message: `Bila HTTP ${bilaRes.status}: ${upstreamMsg}`,
+          rawBody: rawText,
           details: bilaJson
         }));
         return;

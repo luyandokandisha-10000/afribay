@@ -5,7 +5,7 @@
 export const BILA_LIVE_BASE_URL = "https://api.usebila.com/api/v1";
 
 export const BILA_CONFIG = {
-  publicKey: "pk_live_lTs2_NhBknsPzIg5PsvGTsfhcaGRAi_m",
+  publicKey: "pk_live_WPFqRKTV2eDrx18bIyhVsz1cl7jQfFvl",
   walletId: "cmx1v5o5g0022qowk56uof0jr",
   environment: "live"
 };
