@@ -1645,18 +1645,23 @@
 
     function getApiBase() {
       if (typeof window !== "undefined") {
-        if (window.AFRIBAY_API_BASE) return String(window.AFRIBAY_API_BASE).replace(/\/+$/, "");
-        const metaBase = document.querySelector('meta[name="afribay-api-base"]')?.getAttribute("content")?.trim();
-        if (metaBase) return metaBase.replace(/\/+$/, "");
+        const explicitUrl =
+          window.AFRIBAY_API_URL ||
+          window.AFRIBAY_API_BASE ||
+          window.VITE_API_URL ||
+          window.NEXT_PUBLIC_API_URL ||
+          document.querySelector('meta[name="afribay-api-base"]')?.getAttribute("content")?.trim();
+        if (explicitUrl) return String(explicitUrl).replace(/\/+$/, "");
         if (window.location) {
           if (window.location.port === "5000") return "";
           const host = window.location.hostname;
           if (host === "localhost" || host === "127.0.0.1") {
             return "http://localhost:5000";
           }
+          return "https://afribay.onrender.com";
         }
       }
-      return "";
+      return "https://afribay.onrender.com";
     }
 
     function fetchWithTimeout(url, options = {}, timeoutMs = 15000) {

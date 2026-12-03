@@ -5,14 +5,16 @@ import { fileURLToPath } from 'node:url';
 import cors from 'cors';
 
 const ALLOWED_CORS_ORIGINS = [
-  'https://afribay-amber.vercel.app',
-  'http://localhost:5173',
-  'http://localhost:3000'
+  'https://afribay-amber.vercel.app'
 ];
 
 const corsMiddleware = cors({
   origin(origin, callback) {
-    if (!origin || ALLOWED_CORS_ORIGINS.includes(origin)) {
+    if (
+      !origin ||
+      ALLOWED_CORS_ORIGINS.includes(origin) ||
+      /^http:\/\/localhost(:\d+)?$/.test(origin)
+    ) {
       return callback(null, true);
     }
     return callback(new Error('Not allowed by CORS'));
