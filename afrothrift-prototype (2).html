@@ -1659,12 +1659,18 @@
       return "";
     }
 
-    function fetchWithTimeout(url, options = {}, timeoutMs = 3500) {
+    function fetchWithTimeout(url, options = {}, timeoutMs = 15000) {
       if (typeof AbortController === "undefined") {
         return fetch(url, options);
       }
       const controller = new AbortController();
-      const id = setTimeout(() => controller.abort(), timeoutMs);
+      const id = setTimeout(() => {
+        try {
+          controller.abort(new Error(`Request timed out after ${Math.round(timeoutMs / 1000)}s`));
+        } catch (_) {
+          controller.abort();
+        }
+      }, timeoutMs);
       return fetch(url, { ...options, signal: controller.signal })
         .finally(() => clearTimeout(id));
     }
@@ -4652,9 +4658,12 @@
         const formWrap = document.getElementById("ratingFormWrap");
         const listEl = document.getElementById("productReviewsList");
         const isOwn = isProductOwnedByCurrentUser(product);
+        const isBulkProduct = Number(product.stock || 1) > 5;
 
         if (formWrap) {
-          if (!currentUser) {
+          if (!isBulkProduct) {
+            formWrap.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:10px 12px;background:#f8fafc;border-radius:10px;border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span>Ratings apply to seller shops or bulk listings (more than 5 in stock).</span><button type="button" class="link-btn" onclick="openShopViewModal()">View Shop →</button></div>`;
+          } else if (!currentUser) {
             formWrap.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:8px 10px;background:#f8fafc;border-radius:10px;border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;"><span>Sign in as a buyer to rate this item.</span><button type="button" class="link-btn" onclick="openModal('signinModal')">Sign in →</button></div>`;
           } else if (isOwn) {
             formWrap.innerHTML = `<div style="font-size:12px;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:8px 10px;font-weight:700;">🔒 Shop owners cannot rate their own products.</div>`;
@@ -4852,9 +4861,12 @@
             ? '<div class="stock-pill stock-low">⚡ Only 1 left</div>'
             : `<div class="stock-pill stock-ok">📦 ${stock} in stock</div>`);
         const rat = getProductRatingSummary(p.id);
-        const ratHtml = rat.count > 0
-          ? `<span class="rating-pill">★ ${rat.avg} (${rat.count})</span>`
-          : `<span class="rating-pill" style="opacity:0.75;">☆ Unrated</span>`;
+        const isBulkProduct = Number(p.stock || 1) > 5;
+        const ratHtml = isBulkProduct
+          ? (rat.count > 0
+              ? `<span class="rating-pill">★ ${rat.avg} (${rat.count})</span>`
+              : `<span class="rating-pill" style="opacity:0.75;">☆ Unrated</span>`)
+          : "";
         return `
         <article class="product-card" style="${isSoldOut ? 'opacity:0.8;' : ''}">
           <div style="position:relative;cursor:pointer;" onclick="if(!event.target.closest('.heart'))viewProduct('${escapeHTML(String(p.id))}')">${imageOrEmoji(p)}<button type="button" class="heart" onclick="event.stopPropagation();this.classList.toggle('liked');this.textContent=this.classList.contains('liked')?'♥':'♡'">♡</button></div>
@@ -4866,7 +4878,6 @@
               ${stockHtml}
             </div>
             <div class="location">${escapeHTML(p.location || "Zambia")} · ${escapeHTML(p.seller)}</div>
-            ${p.description ? `<p style="font-size:12px;color:var(--muted);line-height:1.45;margin:8px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${escapeHTML(p.description)}</p>` : ""}
             <div class="product-card-actions" style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
               <button type="button" class="button ghost" style="padding:8px 6px;font-size:12px;font-weight:800;" onclick="viewProduct('${escapeHTML(String(p.id))}')">More Details →</button>
               <button type="button" class="button" style="padding:8px 6px;font-size:12px;" ${isSoldOut ? 'disabled style="padding:8px 6px;font-size:12px;opacity:0.5;cursor:not-allowed;background:#94a3b8;"' : ''} onclick="addToCart('${escapeHTML(String(p.id))}', this)">${isSoldOut ? 'Sold Out' : '+ Cart'}</button>
@@ -5993,7 +6004,7 @@
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify(bilaRequestBody)
-            }, 8000);
+            }, 25000);
             const serverBilaData = await serverBilaRes.json().catch(() => ({}));
             if (serverBilaRes.ok && serverBilaData.success) {
               const ok = await finalizeOrder({

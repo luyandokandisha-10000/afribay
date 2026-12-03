@@ -3,7 +3,7 @@
 // Offline resiliency, shell caching, and instant startup
 // ─────────────────────────────────────────────────────────────
 
-const CACHE_NAME = 'afribay-cache-v4.0';
+const CACHE_NAME = 'afribay-cache-v4.1';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -51,8 +51,8 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
 
-  // Skip non-GET
-  if (request.method !== 'GET') return;
+  // Skip non-GET and never intercept /api/ serverless endpoints
+  if (request.method !== 'GET' || url.pathname.startsWith('/api/')) return;
 
   // Network-First with cache bypass for HTML page navigation so users ALWAYS get the freshest app update
   if (request.mode === 'navigate' || request.destination === 'document') {
