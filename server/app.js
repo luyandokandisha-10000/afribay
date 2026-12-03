@@ -518,9 +518,9 @@ export async function requestHandler(req, res) {
   // Endpoint: Health & Diagnostic (Bila Production)
   if (url.pathname === '/api/health' && req.method === 'GET') {
     res.setHeader('Content-Type', 'application/json');
-    const secretKey = String(process.env.BILA_SECRET_KEY || '').trim();
-    const publicKey = String(process.env.BILA_PUBLIC_KEY || '').trim();
-    const walletId = String(process.env.BILA_WALLET_ID || '').trim();
+    const secretKey = String(process.env.BILA_SECRET_KEY || '').trim().replace(/^['"]|['"]$/g, '');
+    const publicKey = String(process.env.BILA_PUBLIC_KEY || '').trim().replace(/^['"]|['"]$/g, '');
+    const walletId = String(process.env.BILA_WALLET_ID || '').trim().replace(/^['"]|['"]$/g, '');
 
     res.writeHead(200);
     res.end(JSON.stringify({
@@ -530,6 +530,7 @@ export async function requestHandler(req, res) {
       environment: 'production',
       bilaBaseUrl: BILA_BASE_URL,
       bilaConfigured: Boolean(secretKey),
+      bilaKeyPrefix: secretKey ? `${secretKey.slice(0, 8)}... (len ${secretKey.length})` : null,
       bilaPublicKeyConfigured: Boolean(publicKey),
       bilaWalletConfigured: Boolean(walletId),
       escrowActive: true,
@@ -594,8 +595,8 @@ export async function requestHandler(req, res) {
     res.setHeader('Content-Type', 'application/json');
     try {
       const payload = await readRequestJson(req);
-      const secretKey = String(process.env.BILA_SECRET_KEY || '').trim();
-      const walletId = String(process.env.BILA_WALLET_ID || payload.walletId || '').trim();
+      const secretKey = String(process.env.BILA_SECRET_KEY || '').trim().replace(/^['"]|['"]$/g, '');
+      const walletId = String(process.env.BILA_WALLET_ID || payload.walletId || '').trim().replace(/^['"]|['"]$/g, '');
       const paymentMethod = String(payload.paymentMethod || 'mobile_money').toLowerCase();
       const allowMock = process.env.ALLOW_BILA_MOCK === 'true' || process.env.NODE_ENV === 'test';
       const reference = String(payload.reference || payload.orderId || `AFB-${Date.now()}`);
