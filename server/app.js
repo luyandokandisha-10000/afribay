@@ -743,15 +743,23 @@ export async function requestHandler(req, res) {
         return;
       }
 
+      const normalizedRef = ref ? String(ref).replace(/^payout-/i, '') : '';
       const existing = (ref && escrowOrders.get(ref))
-        || (txId && Array.from(escrowOrders.values()).find(o => o.bilaTransactionId === txId));
+        || (normalizedRef && escrowOrders.get(normalizedRef))
+        || (txId && Array.from(escrowOrders.values()).find(o => o.bilaTransactionId === txId || o.bilaPayoutId === txId));
       if (!existing) {
         res.writeHead(200);
         res.end(JSON.stringify({ received: true, warning: 'Order not found', reference: ref || txId }));
         return;
       }
 
-      if (
+      if (eventName === 'transfer.completed') {
+        existing.payoutStatus = 'paid';
+        existing.escrowStatus = ESCROW_STATES.RELEASED_TO_SELLER;
+      } else if (eventName === 'transfer.failed') {
+        existing.payoutStatus = 'failed';
+        existing.payoutError = payloadData.message || payloadData.reason || 'Transfer failed';
+      } else if (
         ['processed', 'completed', 'success', 'succeeded', 'successful', 'paid'].includes(rawStatus) ||
         ['payment.completed', 'collection.completed'].includes(eventName)
       ) {
@@ -1325,59 +1333,78 @@ export async function requestHandler(req, res) {
         return;
       }
 
-      // Single-use invalidation
+      // Single-use atomic lock before calling Bila Transfers API (prevents double payout)
       order.qrVerified = true;
       order.qrToken = null;
       order.backupCode = null;
+      order.payoutStatus = 'processing';
+      order.updatedAt = new Date().toISOString();
+      escrowOrders.set(trackingId, order);
 
-        // PIN is valid: Mark Delivered & Release Escrow Funds to Seller via Bila Payout (or manual console fallback)
-        const payoutAmount = Number(order.vendorPayoutZMW ?? order.subtotal ?? 0);
-        const sellerPhone = formatBilaPhone(order.vendorDetails?.mtnPhone || order.vendorDetails?.airtelPhone || '');
-        const secretKey = String(process.env.BILA_SECRET_KEY || '').trim();
-        const walletId = String(process.env.BILA_WALLET_ID || '').trim();
-        let payoutMode = 'manual_console';
-        let bilaPayoutId = null;
+      const netSellerAmount = Number(Number(order.vendorPayoutZMW ?? order.subtotal ?? 0).toFixed(2));
+      const rawSellerPhone = payload.payoutPhone || order.vendorDetails?.payoutPhone || order.vendorDetails?.mtnPhone || order.vendorDetails?.airtelPhone || '';
+      const sellerPhone = formatBilaPhone(rawSellerPhone);
+      const sellerOperator = normalizeBilaOperator(payload.payoutOperator || order.vendorDetails?.payoutOperator || 'mtn', sellerPhone);
+      const sellerName = String(order.vendorDetails?.shopName || 'AfriBay Seller').trim();
+      const secretKey = String(process.env.BILA_SECRET_KEY || '').trim().replace(/^['"]|['"]$/g, '');
+      const walletId = String(process.env.BILA_WALLET_ID || '').trim().replace(/^['"]|['"]$/g, '');
+      const bilaBase = secretKey.startsWith('sk_test_') ? 'https://sandbox.usebila.com/api/v1' : BILA_BASE_URL;
+      let payoutMode = 'manual_console';
+      let bilaPayoutId = null;
+      let bilaPayoutReference = `payout-${trackingId}`;
 
-        if (secretKey && sellerPhone && payoutAmount > 0 && process.env.NODE_ENV !== 'test' && process.env.BILA_AUTO_PAYOUT !== 'false') {
-          try {
-            const transferRes = await fetch(`${BILA_BASE_URL}/bila/transfers/mobile-money`, {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'x-api-key': secretKey
-              },
-              body: JSON.stringify({
-                amount: Number(payoutAmount.toFixed(2)),
-                reference: `PAYOUT-${trackingId}`,
-                phone: sellerPhone,
-                operator: normalizeBilaOperator('mtn', sellerPhone),
-                country: 'zm',
-                ...(walletId ? { walletId } : {})
-              })
-            });
-            const transferJson = await transferRes.json().catch(() => ({}));
-            if (transferRes.ok) {
-              payoutMode = 'bila_transfer';
-              bilaPayoutId = transferJson.id || transferJson.transactionId || `PAYOUT-${trackingId}`;
-            } else {
-              console.warn('[Bila Payout Console Fallback]:', transferJson.message || `HTTP ${transferRes.status}`);
-            }
-          } catch (payoutErr) {
-            console.warn('[Bila Payout Network Note]:', payoutErr.message);
+      if (secretKey && sellerPhone && netSellerAmount > 0 && process.env.NODE_ENV !== 'test' && process.env.BILA_AUTO_PAYOUT !== 'false') {
+        try {
+          const transferRes = await fetch(`${bilaBase}/bila/transfers/mobile-money`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-api-key': secretKey
+            },
+            body: JSON.stringify({
+              amount: netSellerAmount,
+              reference: bilaPayoutReference,
+              phone: sellerPhone,
+              operator: sellerOperator,
+              country: 'zm',
+              narration: `AfriBay order payout #${trackingId}`,
+              recipientName: sellerName,
+              ...(walletId ? { walletId } : {})
+            })
+          });
+          const transferJson = await transferRes.json().catch(() => ({}));
+          console.log('[Bila Transfer Response]', { trackingId, status: transferRes.status, raw: transferJson });
+          const tStatus = String(transferJson.status || '').toLowerCase();
+          if (transferRes.ok && (transferJson.status === true || ['processed', 'completed', 'successful', 'succeeded', 'paid', 'pending'].includes(tStatus))) {
+            payoutMode = 'bila_transfer';
+            bilaPayoutId = transferJson.id || transferJson.transactionId || bilaPayoutReference;
+            bilaPayoutReference = transferJson.reference || bilaPayoutReference;
+            order.payoutStatus = ['processed', 'completed', 'successful', 'succeeded', 'paid'].includes(tStatus) || transferJson.status === true ? 'paid' : 'processing';
+          } else {
+            order.payoutStatus = 'failed';
+            order.payoutError = transferJson.message || transferJson.error || `HTTP ${transferRes.status}`;
+            console.warn('[Bila Payout Failed]:', order.payoutError);
           }
+        } catch (payoutErr) {
+          order.payoutStatus = 'failed';
+          order.payoutError = payoutErr.message;
+          console.warn('[Bila Payout Network Note]:', payoutErr.message);
         }
-
-        order.escrowStatus = ESCROW_STATES.RELEASED_TO_SELLER;
-        order.deliveryStatus = ESCROW_STATES.DELIVERED;
+      } else {
         order.payoutStatus = ESCROW_STATES.RELEASED_TO_SELLER;
-        order.payoutMode = payoutMode;
-        if (bilaPayoutId) order.bilaPayoutId = bilaPayoutId;
-        order.completedAt = new Date().toISOString();
-        order.releasedAt = new Date().toISOString();
-        order.verifiedBy = verifiedBy;
-        order.updatedAt = new Date().toISOString();
+      }
 
-        escrowOrders.set(trackingId, order);
+      order.escrowStatus = order.payoutStatus === 'failed' ? ESCROW_STATES.DELIVERED : ESCROW_STATES.RELEASED_TO_SELLER;
+      order.deliveryStatus = ESCROW_STATES.DELIVERED;
+      order.payoutMode = payoutMode;
+      if (bilaPayoutId) order.bilaPayoutId = bilaPayoutId;
+      order.bilaPayoutReference = bilaPayoutReference;
+      order.completedAt = new Date().toISOString();
+      order.releasedAt = new Date().toISOString();
+      order.verifiedBy = verifiedBy;
+      order.updatedAt = new Date().toISOString();
+
+      escrowOrders.set(trackingId, order);
 
         // Send release notification email to OWNER_EMAIL
         try {
