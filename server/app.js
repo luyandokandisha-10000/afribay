@@ -603,6 +603,111 @@ export async function requestHandler(req, res) {
     return;
   }
 
+  // Endpoint: Poll Payment Status (queries Bila transaction verification and transitions PENDING_PAYMENT -> PAID_IN_ESCROW or payment_failed)
+  if (url.pathname.startsWith('/api/orders/') && url.pathname.endsWith('/payment-status') && req.method === 'GET') {
+    res.setHeader('Content-Type', 'application/json');
+    const parts = url.pathname.split('/').filter(Boolean);
+    const orderId = parts[2];
+    const order = orderId ? escrowOrders.get(orderId) : null;
+
+    if (!order) {
+      res.writeHead(404);
+      res.end(JSON.stringify({ success: false, status: 'not_found', message: 'Order not found' }));
+      return;
+    }
+
+    if (order.escrowStatus === ESCROW_STATES.PAID_IN_ESCROW || order.escrowStatus === ESCROW_STATES.RELEASED_TO_SELLER) {
+      res.writeHead(200);
+      res.end(JSON.stringify({
+        success: true,
+        orderId,
+        status: 'escrow_held',
+        escrowStatus: order.escrowStatus,
+        qrToken: order.qrToken || null,
+        backupCode: order.backupCode || null,
+        qrVerified: Boolean(order.qrVerified)
+      }));
+      return;
+    }
+
+    if (order.paymentStatus === 'payment_failed' || order.paymentStatus === 'FAILED') {
+      res.writeHead(200);
+      res.end(JSON.stringify({
+        success: true,
+        orderId,
+        status: 'payment_failed',
+        escrowStatus: order.escrowStatus,
+        failureReason: order.failureReason || 'Mobile money payment failed or was declined.'
+      }));
+      return;
+    }
+
+    const secretKey = String(process.env.BILA_SECRET_KEY || '').trim().replace(/^['"]|['"]$/g, '');
+    const bilaBase = secretKey.startsWith('sk_test_') ? 'https://sandbox.usebila.com/api/v1' : BILA_BASE_URL;
+    if (secretKey && order.bilaTransactionId) {
+      try {
+        const verifyRes = await fetch(`${bilaBase}/bila/transactions/${encodeURIComponent(order.bilaTransactionId)}`, {
+          method: 'GET',
+          headers: { 'x-api-key': secretKey }
+        });
+        const verifyJson = await verifyRes.json().catch(() => ({}));
+        const txData = verifyJson.data || verifyJson;
+        const txStatus = String(txData.status || '').toLowerCase();
+
+        if (['completed', 'success', 'succeeded', 'successful', 'paid'].includes(txStatus)) {
+          order.escrowStatus = ESCROW_STATES.PAID_IN_ESCROW;
+          order.paymentStatus = 'PAID';
+          if (!order.qrToken && !order.qrVerified) {
+            Object.assign(order, generateEscrowVerificationCredentials());
+          }
+          order.updatedAt = new Date().toISOString();
+          escrowOrders.set(orderId, order);
+
+          res.writeHead(200);
+          res.end(JSON.stringify({
+            success: true,
+            orderId,
+            status: 'escrow_held',
+            escrowStatus: order.escrowStatus,
+            qrToken: order.qrToken,
+            backupCode: order.backupCode,
+            qrVerified: false
+          }));
+          return;
+        }
+
+        if (['failed', 'declined', 'cancelled', 'rejected'].includes(txStatus)) {
+          order.escrowStatus = ESCROW_STATES.DISPUTED;
+          order.paymentStatus = 'payment_failed';
+          order.failureReason = txData.message || txData.reason || verifyJson.message || 'Payment was declined or failed.';
+          order.updatedAt = new Date().toISOString();
+          escrowOrders.set(orderId, order);
+
+          res.writeHead(200);
+          res.end(JSON.stringify({
+            success: true,
+            orderId,
+            status: 'payment_failed',
+            escrowStatus: order.escrowStatus,
+            failureReason: order.failureReason
+          }));
+          return;
+        }
+      } catch (err) {
+        console.warn('[Bila Status Poll Note]:', err.message);
+      }
+    }
+
+    res.writeHead(200);
+    res.end(JSON.stringify({
+      success: true,
+      orderId,
+      status: 'pending_payment',
+      escrowStatus: order.escrowStatus || ESCROW_STATES.PENDING_PAYMENT
+    }));
+    return;
+  }
+
   // Endpoint: Bila Webhook Handler (PENDING_PAYMENT -> PAID_IN_ESCROW / DISPUTED / REFUNDED)
   if (url.pathname === '/api/webhooks/bila' && req.method === 'POST') {
     res.setHeader('Content-Type', 'application/json');
@@ -829,7 +934,7 @@ export async function requestHandler(req, res) {
       }
 
       const rawStatus = String(bilaJson.status || 'pending').toLowerCase();
-      const escrowStatus = ['completed', 'processed', 'paid', 'success', 'succeeded'].includes(rawStatus)
+      const escrowStatus = (paymentMethod !== 'mobile_money' && ['completed', 'processed', 'paid', 'success', 'succeeded'].includes(rawStatus))
         ? ESCROW_STATES.PAID_IN_ESCROW
         : ESCROW_STATES.PENDING_PAYMENT;
       const txId = bilaJson.id || bilaJson.transactionId || bilaJson.reference || reference;

@@ -6045,15 +6045,58 @@
             }, 25000);
             const serverBilaData = await serverBilaRes.json().catch(() => ({}));
             if (serverBilaRes.ok && serverBilaData.success) {
+              let finalEscrowData = serverBilaData;
+
+              if (serverBilaData.escrowStatus === "PENDING_PAYMENT") {
+                if (submitBtn) {
+                  submitBtn.disabled = true;
+                  submitBtn.textContent = "⏳ Check your phone for the USSD PIN prompt...";
+                }
+                setAuthError("checkoutError", "");
+                const pollRef = serverBilaData.reference || trackingId;
+                const maxAttempts = 30; // 30 * 3s = 90 seconds
+                let confirmed = false;
+                for (let attempt = 0; attempt < maxAttempts; attempt++) {
+                  await new Promise(r => setTimeout(r, 3000));
+                  try {
+                    const pollRes = await fetchWithTimeout(`${backendBase || ''}/api/orders/${encodeURIComponent(pollRef)}/payment-status`, {
+                      method: "GET"
+                    }, 8000);
+                    const pollData = await pollRes.json().catch(() => ({}));
+                    if (pollData.status === "escrow_held" || pollData.escrowStatus === "PAID_IN_ESCROW") {
+                      finalEscrowData = { ...serverBilaData, ...pollData, escrowStatus: "PAID_IN_ESCROW" };
+                      confirmed = true;
+                      break;
+                    }
+                    if (pollData.status === "payment_failed") {
+                      bilaFailReason = pollData.failureReason || "Mobile money payment failed or was declined.";
+                      confirmed = false;
+                      break;
+                    }
+                  } catch (_) {}
+                }
+                if (!confirmed) {
+                  if (!bilaFailReason) {
+                    bilaFailReason = "Payment confirmation timed out. Please check your phone and try again.";
+                  }
+                  if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = "Try Again";
+                  }
+                  setAuthError("checkoutError", `Bila payment failed: ${bilaFailReason}`);
+                  return;
+                }
+              }
+
               const ok = await finalizeOrder({
-                transaction_id: serverBilaData.transactionId,
-                reference: serverBilaData.reference || trackingId,
-                cardLast4: serverBilaData.cardLast4 || cardDetails?.cardLast4 || null,
-                qrToken: serverBilaData.qrToken || null,
-                backupCode: serverBilaData.backupCode || null,
-                status: serverBilaData.status,
-                escrowStatus: serverBilaData.escrowStatus || "PAID_IN_ESCROW",
-                mode: serverBilaData.mode || "live_production",
+                transaction_id: finalEscrowData.transactionId,
+                reference: finalEscrowData.reference || trackingId,
+                cardLast4: finalEscrowData.cardLast4 || cardDetails?.cardLast4 || null,
+                qrToken: finalEscrowData.qrToken || null,
+                backupCode: finalEscrowData.backupCode || null,
+                status: finalEscrowData.status,
+                escrowStatus: finalEscrowData.escrowStatus || "PAID_IN_ESCROW",
+                mode: finalEscrowData.mode || "live_production",
                 gateway: "bila"
               });
               if (ok) {
