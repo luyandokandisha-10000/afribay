@@ -1291,9 +1291,9 @@ export async function requestHandler(req, res) {
         return;
       }
 
-      if (order.qrVerified === true || order.escrowStatus === ESCROW_STATES.RELEASED_TO_SELLER) {
+      if (order.qrVerified === true || order.payoutStatus === 'paid' || order.escrowStatus === ESCROW_STATES.RELEASED_TO_SELLER) {
         res.writeHead(409);
-        res.end(JSON.stringify({ success: false, message: 'Escrow has already been released for this order.' }));
+        res.end(JSON.stringify({ success: false, message: 'Escrow has already been released and paid out for this order.' }));
         return;
       }
 
@@ -1413,14 +1413,29 @@ export async function requestHandler(req, res) {
           console.warn('[Escrow Release Alert] Email notify note:', emailErr.message);
         }
 
+        if (order.payoutStatus === 'failed') {
+          res.writeHead(502);
+          res.end(JSON.stringify({
+            success: false,
+            message: `Payout failed: ${order.payoutError || 'Bila transfer could not be completed.'}`,
+            trackingId,
+            escrowStatus: order.escrowStatus,
+            deliveryStatus: order.deliveryStatus,
+            payoutStatus: 'failed',
+            payoutError: order.payoutError,
+            order
+          }));
+          return;
+        }
+
         res.writeHead(200);
         res.end(JSON.stringify({
           success: true,
-          message: 'Delivery PIN confirmed! Escrow funds released to seller.',
+          message: 'Delivery confirmed! Escrow funds released and paid out to seller.',
           trackingId,
           escrowStatus: ESCROW_STATES.RELEASED_TO_SELLER,
           deliveryStatus: ESCROW_STATES.DELIVERED,
-          payoutStatus: ESCROW_STATES.RELEASED_TO_SELLER,
+          payoutStatus: order.payoutStatus,
           payoutMode,
           bilaPayoutId,
           vendorPayoutZMW: order.vendorPayoutZMW,
