@@ -752,10 +752,26 @@ export async function requestHandler(req, res) {
       const sigHeader = String(req.headers['x-bila-signature'] || req.headers['x-webhook-signature'] || req.headers['x-signature'] || '').trim();
       const rawBodyForHmac = req.rawBody ? req.rawBody : Buffer.from(JSON.stringify(event), 'utf8');
       const payloadData = event.data || event;
-      const ref = payloadData.reference || payloadData.txRef || payloadData.orderId || event.reference;
-      const txId = payloadData.id || payloadData.collectionId || payloadData.transactionId || event.id;
+      const candidateRefs = [
+        event.reference,
+        event.data?.reference,
+        event.txRef,
+        event.data?.txRef,
+        event.orderId,
+        event.data?.orderId
+      ].filter(Boolean).map(String);
+      const candidateIds = [
+        event.id,
+        event.transactionId,
+        event.collectionId,
+        event.data?.id,
+        event.data?.transactionId,
+        event.data?.collectionId
+      ].filter(Boolean).map(String);
+      const ref = candidateRefs[0] || '';
+      const txId = candidateIds[0] || '';
       const eventName = String(event.event || event.type || '').toLowerCase();
-      const rawStatus = String(payloadData.status || event.status || '').toLowerCase();
+      const rawStatus = String(event.status || event.data?.status || '').toLowerCase();
 
       console.log('[Bila Webhook Received]', {
         eventName,
@@ -775,19 +791,39 @@ export async function requestHandler(req, res) {
         }
       }
 
-      if (!ref && !txId) {
+      if (!candidateRefs.length && !candidateIds.length) {
         res.writeHead(400);
         res.end(JSON.stringify({ success: false, message: 'Missing reference or collection ID in Bila webhook payload' }));
         return;
       }
 
-      const normalizedRef = ref ? String(ref).replace(/^payout-/i, '') : '';
-      const existing = (ref && escrowOrders.get(ref))
-        || (normalizedRef && escrowOrders.get(normalizedRef))
-        || (txId && Array.from(escrowOrders.values()).find(o => o.bilaTransactionId === txId || o.bilaPayoutId === txId));
+      let existing = null;
+      for (const r of candidateRefs) {
+        const stripped = r.replace(/^payout-/i, '');
+        if (escrowOrders.has(r)) { existing = escrowOrders.get(r); break; }
+        if (escrowOrders.has(stripped)) { existing = escrowOrders.get(stripped); break; }
+      }
       if (!existing) {
+        existing = Array.from(escrowOrders.values()).find(o =>
+          candidateRefs.includes(String(o.bilaReference || '')) ||
+          candidateRefs.includes(String(o.trackingId || '')) ||
+          candidateIds.includes(String(o.bilaTransactionId || '')) ||
+          candidateIds.includes(String(o.bilaCollectionId || '')) ||
+          candidateIds.includes(String(o.bilaPayoutId || ''))
+        );
+      }
+
+      if (!existing) {
+        console.warn('[Bila Webhook Unmatched]', { rawStatus, candidateRefs, candidateIds });
         res.writeHead(200);
         res.end(JSON.stringify({ received: true, warning: 'Order not found', reference: ref || txId }));
+        return;
+      }
+
+      if (['processing', 'awaiting funds', 'pending'].includes(rawStatus)) {
+        console.log('[Bila Webhook Processing]', { orderId: existing.trackingId, rawStatus });
+        res.writeHead(200);
+        res.end(JSON.stringify({ received: true, status: rawStatus, reference: existing.trackingId }));
         return;
       }
 
@@ -802,6 +838,7 @@ export async function requestHandler(req, res) {
         ['payment.completed', 'collection.completed'].includes(eventName)
       ) {
         await confirmOrderEscrow(existing);
+        console.log(`[Escrow Confirmed] orderId=${existing.trackingId} reference=${existing.bilaReference || ref}`);
       } else if (['refunded', 'reversed'].includes(rawStatus)) {
         existing.escrowStatus = ESCROW_STATES.REFUNDED;
         existing.paymentStatus = 'REFUNDED';
