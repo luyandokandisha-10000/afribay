@@ -1,8 +1,20 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import cors from 'cors';
+
+function generateEscrowVerificationCredentials() {
+  const qrToken = crypto.randomBytes(24).toString('hex');
+  const codeSuffix = crypto.randomBytes(3).toString('hex').toUpperCase().slice(0, 4);
+  return {
+    qrToken,
+    backupCode: `AFB-${codeSuffix}`,
+    qrVerified: false,
+    backupCodeAttempts: 0
+  };
+}
 
 const ALLOWED_CORS_ORIGINS = [
   'https://afribay-amber.vercel.app'
@@ -616,6 +628,9 @@ export async function requestHandler(req, res) {
       if (['completed', 'success', 'succeeded', 'processed', 'paid'].includes(rawStatus)) {
         existing.escrowStatus = ESCROW_STATES.PAID_IN_ESCROW;
         existing.paymentStatus = 'PAID';
+        if (!existing.qrToken && !existing.qrVerified) {
+          Object.assign(existing, generateEscrowVerificationCredentials());
+        }
       } else if (['refunded', 'reversed'].includes(rawStatus)) {
         existing.escrowStatus = ESCROW_STATES.REFUNDED;
         existing.paymentStatus = 'REFUNDED';
@@ -714,6 +729,9 @@ export async function requestHandler(req, res) {
           if (cardLast4) orderRecord.cardLast4 = cardLast4;
           orderRecord.escrowStatus = ESCROW_STATES.PAID_IN_ESCROW;
           orderRecord.paymentStatus = 'PAID_IN_ESCROW';
+          if (!orderRecord.qrToken && !orderRecord.qrVerified) {
+            Object.assign(orderRecord, generateEscrowVerificationCredentials());
+          }
           orderRecord.updatedAt = new Date().toISOString();
           escrowOrders.set(reference, orderRecord);
 
@@ -726,7 +744,10 @@ export async function requestHandler(req, res) {
             transactionId: mockTxId,
             ...(cardLast4 ? { cardLast4 } : {}),
             status: ESCROW_STATES.PAID_IN_ESCROW,
-            escrowStatus: ESCROW_STATES.PAID_IN_ESCROW
+            escrowStatus: ESCROW_STATES.PAID_IN_ESCROW,
+            qrToken: orderRecord.qrToken,
+            backupCode: orderRecord.backupCode,
+            qrVerified: false
           }));
           return;
         }
@@ -819,6 +840,9 @@ export async function requestHandler(req, res) {
       existing.escrowStatus = escrowStatus;
       existing.paymentMethod = paymentMethod === 'card' ? 'card' : `mobile_money_${operator}`;
       if (cardLast4) existing.cardLast4 = cardLast4;
+      if (escrowStatus === ESCROW_STATES.PAID_IN_ESCROW && !existing.qrToken && !existing.qrVerified) {
+        Object.assign(existing, generateEscrowVerificationCredentials());
+      }
       existing.updatedAt = new Date().toISOString();
       escrowOrders.set(reference, existing);
 
@@ -832,6 +856,11 @@ export async function requestHandler(req, res) {
         ...(cardLast4 ? { cardLast4 } : {}),
         status: bilaJson.status || 'pending',
         escrowStatus,
+        ...(escrowStatus === ESCROW_STATES.PAID_IN_ESCROW ? {
+          qrToken: existing.qrToken,
+          backupCode: existing.backupCode,
+          qrVerified: false
+        } : {}),
         checkoutUrl: bilaJson.checkoutUrl || bilaJson.authorization_url || bilaJson.url || null,
         data: bilaJson
       }));
@@ -1093,40 +1122,84 @@ export async function requestHandler(req, res) {
     return;
   }
 
-  // Endpoint: Verify Delivery Drop-off PIN & Trigger Bila Payout / Escrow Release (DELIVERED -> RELEASED_TO_SELLER)
-  if ((url.pathname === '/api/escrow/verify-delivery' || url.pathname === '/api/escrow/release') && req.method === 'POST') {
+  // Endpoint: Unified QR Code & Backup Code Delivery Verification (PAID_IN_ESCROW / DELIVERED -> RELEASED_TO_SELLER)
+  if ((url.pathname === '/api/orders/verify-delivery' || url.pathname === '/api/escrow/verify-delivery' || url.pathname === '/api/escrow/release') && req.method === 'POST') {
     res.setHeader('Content-Type', 'application/json');
     try {
       const payload = await readRequestJson(req);
-        const trackingId = payload.trackingId || payload.txRef;
-        const inputPin = String(payload.deliveryPin || payload.pin || '').trim();
-        const verifiedBy = payload.verifiedBy || 'Deliverer PIN Entry';
+      const trackingId = payload.orderId || payload.trackingId || payload.txRef;
+      const sellerId = payload.sellerId ? String(payload.sellerId).trim() : '';
+      const qrToken = payload.qrToken ? String(payload.qrToken).trim() : '';
+      const backupCode = payload.backupCode ? String(payload.backupCode).trim().toUpperCase() : '';
+      const inputPin = String(payload.deliveryPin || payload.pin || '').trim();
+      const verifiedBy = payload.verifiedBy || (qrToken ? 'Seller QR Scan' : 'Seller Backup Code');
 
-        if (!trackingId || !inputPin) {
-          res.writeHead(400);
-          res.end(JSON.stringify({ success: false, message: 'trackingId and deliveryPin are required' }));
+      if (!trackingId || (!qrToken && !backupCode && !inputPin)) {
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, message: 'orderId and either qrToken or backupCode are required.' }));
+        return;
+      }
+
+      let order = escrowOrders.get(trackingId) || payload.orderData;
+
+      if (!order) {
+        res.writeHead(404);
+        res.end(JSON.stringify({ success: false, message: 'Escrow order not found in registry.' }));
+        return;
+      }
+
+      if (sellerId && order.sellerId && String(order.sellerId) !== sellerId) {
+        res.writeHead(403);
+        res.end(JSON.stringify({ success: false, message: 'Unauthorized: order does not belong to this seller.' }));
+        return;
+      }
+
+      if (order.qrVerified === true || order.escrowStatus === ESCROW_STATES.RELEASED_TO_SELLER) {
+        res.writeHead(409);
+        res.end(JSON.stringify({ success: false, message: 'Escrow has already been released for this order.' }));
+        return;
+      }
+
+      if (![ESCROW_STATES.PAID_IN_ESCROW, ESCROW_STATES.DELIVERED, 'escrow_held', 'paid'].includes(order.escrowStatus)) {
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, message: `Order is not in escrow_held state (current: ${order.escrowStatus}).` }));
+        return;
+      }
+
+      const expectedQr = String(order.qrToken || '').trim();
+      const expectedBackup = String(order.backupCode || '').trim().toUpperCase();
+      const expectedPin = String(order.deliveryPin || '').trim();
+
+      if (backupCode) {
+        order.backupCodeAttempts = Number(order.backupCodeAttempts || 0);
+        if (order.backupCodeAttempts >= 5) {
+          res.writeHead(429);
+          res.end(JSON.stringify({ success: false, message: 'Too many invalid backup code attempts. Use QR scan or contact support.' }));
           return;
         }
+      }
 
-        let order = escrowOrders.get(trackingId) || payload.orderData;
+      const qrMatched = Boolean(qrToken && expectedQr && qrToken === expectedQr);
+      const backupMatched = Boolean(backupCode && expectedBackup && backupCode === expectedBackup);
+      const legacyPinMatched = Boolean(inputPin && expectedPin && inputPin === expectedPin);
 
-        if (!order) {
-          res.writeHead(404);
-          res.end(JSON.stringify({ success: false, message: 'Escrow order not found in registry' }));
-          return;
+      if (!qrMatched && !backupMatched && !legacyPinMatched) {
+        if (backupCode) {
+          order.backupCodeAttempts = Number(order.backupCodeAttempts || 0) + 1;
+          escrowOrders.set(trackingId, order);
         }
+        res.writeHead(400);
+        res.end(JSON.stringify({
+          success: false,
+          message: 'Invalid QR token or backup code. Escrow funds remain securely held.'
+        }));
+        return;
+      }
 
-        const expectedPin = String(order.deliveryPin || '').trim();
-
-        if (expectedPin && expectedPin !== inputPin) {
-          console.warn(`⚠️ [ESCROW PIN MISMATCH] Order ${trackingId}: expected "${expectedPin}", received "${inputPin}"`);
-          res.writeHead(400);
-          res.end(JSON.stringify({
-            success: false,
-            message: 'Invalid delivery confirmation PIN. Escrow funds remain securely held.'
-          }));
-          return;
-        }
+      // Single-use invalidation
+      order.qrVerified = true;
+      order.qrToken = null;
+      order.backupCode = null;
 
         // PIN is valid: Mark Delivered & Release Escrow Funds to Seller via Bila Payout (or manual console fallback)
         const payoutAmount = Number(order.vendorPayoutZMW ?? order.subtotal ?? 0);

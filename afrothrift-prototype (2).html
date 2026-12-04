@@ -391,6 +391,8 @@
       .detail-slide-viewer { height: 220px; }
     }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -5808,7 +5810,7 @@
           renderProducts();
 
           const resolvedEscrowState = bilaRes.escrowStatus || "PAID_IN_ESCROW";
-          const deliveryPin = String(Math.floor(100000 + Math.random() * 900000));
+          const isEscrowConfirmed = resolvedEscrowState === "PAID_IN_ESCROW";
           const order = {
             trackingId,
             gateway: "bila",
@@ -5839,7 +5841,9 @@
               airtelPhone: vendorAirtel,
               payoutPreference: vendorPref
             },
-            deliveryPin,
+            qrToken: isEscrowConfirmed ? (bilaRes.qrToken || null) : null,
+            backupCode: isEscrowConfirmed ? (bilaRes.backupCode || null) : null,
+            qrVerified: false,
             deliveryAddress,
             delivery_lat,
             delivery_lng,
@@ -5902,7 +5906,21 @@
 
           const recTrack = document.getElementById("receiptTracking"); if (recTrack) recTrack.textContent = trackingId;
           const recAmt = document.getElementById("receiptAmount"); if (recAmt) recAmt.textContent = money(totalZMW);
-          const recPin = document.getElementById("receiptPin"); if (recPin) recPin.textContent = deliveryPin;
+          const recPin = document.getElementById("receiptPin");
+          if (recPin) {
+            recPin.textContent = order.backupCode || "Pending confirmation";
+          }
+          if (window.QRCode && order.qrToken && isEscrowConfirmed) {
+            const qrWrap = document.getElementById("receiptQrWrap");
+            if (qrWrap) {
+              const qrPayload = JSON.stringify({ orderId: trackingId, qrToken: order.qrToken });
+              window.QRCode.toString(qrPayload, { type: "svg", errorCorrectionLevel: "M", margin: 2, color: { dark: "#0f172a", light: "#ffffff" } }, (err, svg) => {
+                if (!err && svg) {
+                  qrWrap.innerHTML = `<div style="background:#ffffff;padding:10px;border-radius:12px;display:inline-block;border:1px solid var(--border);">${svg}</div><div style="margin-top:8px;font-size:12px;color:var(--muted);">Show QR code to seller to release escrow. If camera fails, give backup code: <code style="font-family:monospace;font-weight:800;background:#f1f5f9;padding:3px 8px;border-radius:6px;color:#0f172a;">${escapeHTML(order.backupCode || "")}</code></div>`;
+                }
+              });
+            }
+          }
           const recPinChk = document.getElementById("receiptPinSavedCheck"); if (recPinChk) recPinChk.checked = false;
           const recBadge = document.getElementById("receiptEscrowBadge");
           const recEyebrow = document.getElementById("receiptEyebrow");
@@ -6031,6 +6049,8 @@
                 transaction_id: serverBilaData.transactionId,
                 reference: serverBilaData.reference || trackingId,
                 cardLast4: serverBilaData.cardLast4 || cardDetails?.cardLast4 || null,
+                qrToken: serverBilaData.qrToken || null,
+                backupCode: serverBilaData.backupCode || null,
                 status: serverBilaData.status,
                 escrowStatus: serverBilaData.escrowStatus || "PAID_IN_ESCROW",
                 mode: serverBilaData.mode || "live_production",
@@ -6264,6 +6284,111 @@
           .catch(err => console.log('[AfriBay PWA] Service Worker note:', err.message));
       });
     }
+    let activeQrScanner = null;
+    let activeScannerOrderId = null;
+
+    window.openQrScannerModal = async function(orderId) {
+      activeScannerOrderId = orderId;
+      const modal = document.getElementById("qrScannerModal");
+      const statusEl = document.getElementById("qrScannerStatus");
+      const errEl = document.getElementById("qrScannerError");
+      if (errEl) errEl.textContent = "";
+      if (statusEl) statusEl.textContent = "Starting rear camera...";
+      if (modal) modal.style.display = "flex";
+
+      if (window.Html5Qrcode) {
+        try {
+          activeQrScanner = new window.Html5Qrcode("qrReaderBox");
+          await activeQrScanner.start(
+            { facingMode: "environment" },
+            { fps: 10, qrbox: { width: 220, height: 220 } },
+            async (decodedText) => {
+              try {
+                const parsed = JSON.parse(decodedText);
+                await verifyDeliveryEscrow({ orderId: parsed.orderId || activeScannerOrderId, qrToken: parsed.qrToken });
+              } catch (_) {
+                if (errEl) errEl.textContent = "Invalid QR code format. Ask buyer for backup code.";
+              }
+            }
+          );
+          if (statusEl) statusEl.textContent = "Point your rear camera at the buyer's Order QR code.";
+        } catch (camErr) {
+          if (statusEl) statusEl.textContent = "Camera unavailable. Use the backup code below.";
+        }
+      } else if (statusEl) {
+        statusEl.textContent = "Scanner library loading. Use the backup code below if needed.";
+      }
+    };
+
+    window.closeQrScannerModal = async function() {
+      if (activeQrScanner) {
+        try { await activeQrScanner.stop(); } catch (_) {}
+        try { activeQrScanner.clear(); } catch (_) {}
+        activeQrScanner = null;
+      }
+      const modal = document.getElementById("qrScannerModal");
+      if (modal) modal.style.display = "none";
+    };
+
+    window.submitSellerBackupCode = async function() {
+      const code = document.getElementById("sellerBackupCodeInput")?.value?.trim().toUpperCase();
+      const errEl = document.getElementById("qrScannerError");
+      if (!code) {
+        if (errEl) errEl.textContent = "Enter the buyer's backup code (e.g. AFB-9K4M).";
+        return;
+      }
+      await verifyDeliveryEscrow({ orderId: activeScannerOrderId, backupCode: code });
+    };
+
+    async function verifyDeliveryEscrow({ orderId, qrToken, backupCode }) {
+      const errEl = document.getElementById("qrScannerError");
+      if (errEl) errEl.textContent = "";
+      try {
+        const res = await fetch(`${getApiBase()}/api/orders/verify-delivery`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            orderId,
+            sellerId: currentUser?.firebaseUid || currentUser?.email || "",
+            ...(qrToken ? { qrToken } : {}),
+            ...(backupCode ? { backupCode } : {})
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          if (errEl) errEl.textContent = data.message || "Verification failed.";
+          return;
+        }
+        await window.closeQrScannerModal();
+        showToast("✓ Delivered & Escrow Released! Funds credited to your balance.");
+        if (typeof renderSellerDashboard === "function") renderSellerDashboard();
+      } catch (err) {
+        if (errEl) errEl.textContent = err.message || "Network error verifying delivery.";
+      }
+    }
   </script>
+  <div id="qrScannerModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="qrScannerTitle" style="display:none;">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">Escrow Payout Verification</div>
+          <h3 id="qrScannerTitle" style="margin:2px 0 0;">Scan Buyer's QR Code</h3>
+        </div>
+        <button type="button" class="close-btn" onclick="closeQrScannerModal()" aria-label="Close">✕</button>
+      </div>
+      <div style="padding:14px 0;">
+        <div id="qrReaderBox" style="width:100%;min-height:240px;background:#0f172a;border-radius:12px;overflow:hidden;"></div>
+        <div id="qrScannerStatus" style="margin-top:10px;font-size:12px;color:var(--muted);">Point your rear camera at the buyer's Order QR code.</div>
+        <details style="margin-top:14px;border:1px solid var(--border);border-radius:10px;padding:10px;background:#f8fafc;">
+          <summary style="font-size:12px;font-weight:700;cursor:pointer;">Camera not working? Enter backup code</summary>
+          <div style="display:flex;gap:8px;margin-top:10px;">
+            <input id="sellerBackupCodeInput" type="text" placeholder="e.g. AFB-9K4M" style="flex:1;text-transform:uppercase;font-family:monospace;" />
+            <button type="button" class="button" onclick="submitSellerBackupCode()">Verify &amp; Release</button>
+          </div>
+        </details>
+        <div id="qrScannerError" class="auth-error" style="margin-top:8px;"></div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
