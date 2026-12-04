@@ -16,6 +16,28 @@ function generateEscrowVerificationCredentials() {
   };
 }
 
+async function confirmOrderEscrow(order) {
+  if (!order) return null;
+  order.escrowStatus = ESCROW_STATES.PAID_IN_ESCROW;
+  order.paymentStatus = 'PAID';
+  if (!order.qrToken && !order.qrVerified) {
+    Object.assign(order, generateEscrowVerificationCredentials());
+  }
+  order.updatedAt = new Date().toISOString();
+  if (order.trackingId) {
+    escrowOrders.set(order.trackingId, order);
+  }
+  if (!order.sellerPaidNotified && typeof sendOrderNotificationEmail === 'function') {
+    order.sellerPaidNotified = true;
+    try {
+      await sendOrderNotificationEmail(order);
+    } catch (notifyErr) {
+      console.warn('[Escrow Confirm Seller Notify Note]:', notifyErr.message);
+    }
+  }
+  return order;
+}
+
 const ALLOWED_CORS_ORIGINS = [
   'https://afribay-amber.vercel.app'
 ];
@@ -513,10 +535,13 @@ async function readRequestJson(req) {
     return raw.trim() ? JSON.parse(raw) : {};
   }
   return new Promise((resolve, reject) => {
-    let bodyData = '';
-    req.on('data', chunk => { bodyData += chunk; });
+    const chunks = [];
+    req.on('data', chunk => { chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)); });
     req.on('end', () => {
       try {
+        const rawBuf = Buffer.concat(chunks);
+        req.rawBody = rawBuf;
+        const bodyData = rawBuf.toString('utf8');
         resolve(bodyData.trim() ? JSON.parse(bodyData) : {});
       } catch (err) {
         reject(err);
@@ -725,20 +750,30 @@ export async function requestHandler(req, res) {
       const event = await readRequestJson(req);
       const webhookSecret = String(process.env.BILA_WEBHOOK_SECRET || '').trim();
       const sigHeader = String(req.headers['x-bila-signature'] || req.headers['x-webhook-signature'] || req.headers['x-signature'] || '').trim();
+      const rawBodyForHmac = req.rawBody ? req.rawBody : Buffer.from(JSON.stringify(event), 'utf8');
+      const payloadData = event.data || event;
+      const ref = payloadData.reference || payloadData.txRef || payloadData.orderId || event.reference;
+      const txId = payloadData.id || payloadData.collectionId || payloadData.transactionId || event.id;
+      const eventName = String(event.event || event.type || '').toLowerCase();
+      const rawStatus = String(payloadData.status || event.status || '').toLowerCase();
+
+      console.log('[Bila Webhook Received]', {
+        eventName,
+        rawStatus,
+        ref,
+        txId,
+        hasSignature: Boolean(sigHeader),
+        rawBody: rawBodyForHmac.toString('utf8').slice(0, 500)
+      });
+
       if (webhookSecret && sigHeader) {
-        const expectedSig = crypto.createHmac('sha256', webhookSecret).update(JSON.stringify(event)).digest('hex');
+        const expectedSig = crypto.createHmac('sha256', webhookSecret).update(rawBodyForHmac).digest('hex');
         if (sigHeader !== expectedSig && sigHeader !== `sha256=${expectedSig}`) {
           res.writeHead(401);
           res.end(JSON.stringify({ success: false, message: 'Invalid webhook signature' }));
           return;
         }
       }
-
-      const payloadData = event.data || event;
-      const ref = payloadData.reference || payloadData.txRef || payloadData.orderId || event.reference;
-      const txId = payloadData.id || payloadData.collectionId || payloadData.transactionId || event.id;
-      const eventName = String(event.event || event.type || '').toLowerCase();
-      const rawStatus = String(payloadData.status || event.status || '').toLowerCase();
 
       if (!ref && !txId) {
         res.writeHead(400);
@@ -766,11 +801,7 @@ export async function requestHandler(req, res) {
         ['processed', 'completed', 'success', 'succeeded', 'successful', 'paid'].includes(rawStatus) ||
         ['payment.completed', 'collection.completed'].includes(eventName)
       ) {
-        existing.escrowStatus = ESCROW_STATES.PAID_IN_ESCROW;
-        existing.paymentStatus = 'PAID';
-        if (!existing.qrToken && !existing.qrVerified) {
-          Object.assign(existing, generateEscrowVerificationCredentials());
-        }
+        await confirmOrderEscrow(existing);
       } else if (['refunded', 'reversed'].includes(rawStatus)) {
         existing.escrowStatus = ESCROW_STATES.REFUNDED;
         existing.paymentStatus = 'REFUNDED';
@@ -1882,6 +1913,32 @@ Logistics and vendor review required immediately.
 
 const server = http.createServer(requestHandler);
 
+async function reconcilePendingBilaOrders() {
+  const secretKey = String(process.env.BILA_SECRET_KEY || '').trim().replace(/^['"]|['"]$/g, '');
+  if (!secretKey) return;
+  const bilaBase = secretKey.startsWith('sk_test_') ? 'https://sandbox.usebila.com/api/v1' : BILA_BASE_URL;
+  const cutoffMs = Date.now() - 24 * 60 * 60 * 1000;
+
+  for (const [orderId, order] of escrowOrders.entries()) {
+    if (order.escrowStatus !== ESCROW_STATES.PENDING_PAYMENT || !order.bilaTransactionId) continue;
+    const createdMs = order.createdAt ? new Date(order.createdAt).getTime() : Date.now();
+    if (createdMs < cutoffMs) continue;
+    try {
+      const res = await fetch(`${bilaBase}/bila/collections/${encodeURIComponent(order.bilaTransactionId)}`, {
+        method: 'GET',
+        headers: { 'x-api-key': secretKey }
+      });
+      if (!res.ok) continue;
+      const json = await res.json().catch(() => ({}));
+      const txStatus = String((json.data || json).status || '').toLowerCase();
+      if (['processed', 'completed', 'success', 'succeeded', 'successful', 'paid'].includes(txStatus)) {
+        await confirmOrderEscrow(order);
+        console.log(`[Bila Reconcile] Confirmed order ${orderId} -> PAID_IN_ESCROW`);
+      }
+    } catch (_) {}
+  }
+}
+
 if (!process.env.VERCEL) {
   server.listen(PORT, () => {
     const startupKey = String(process.env.BILA_SECRET_KEY || '').trim().replace(/^['"]|['"]$/g, '');
@@ -1892,6 +1949,10 @@ if (!process.env.VERCEL) {
     console.log(` Diagnostics: http://localhost:${PORT}/api/health`);
     console.log(` Escrow Registry: http://localhost:${PORT}/api/escrow/orders`);
     console.log(`======================================================\n`);
+    if (process.env.NODE_ENV !== 'test') {
+      reconcilePendingBilaOrders().catch(() => {});
+      setInterval(() => reconcilePendingBilaOrders().catch(() => {}), 30000);
+    }
   });
 }
 

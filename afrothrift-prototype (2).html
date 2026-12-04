@@ -5317,6 +5317,41 @@
       return markOrderDelivered(trackingId, entered);
     }
 
+    let ordersPollTimer = null;
+    window.refreshOrderPaymentStatus = async function(trackingId, silent = false) {
+      if (!trackingId) return;
+      try {
+        const res = await fetchWithTimeout(`${getApiBase()}/api/orders/${encodeURIComponent(trackingId)}/payment-status`, {
+          method: "GET"
+        }, 8000);
+        const data = await res.json().catch(() => ({}));
+        if (data.status === "escrow_held" || data.escrowStatus === "PAID_IN_ESCROW") {
+          const key = currentUser ? (currentUser.firebaseUid || currentUser.email) : "guest";
+          [`afribay_orders_${key}`, "afribay_all_orders"].forEach(storageKey => {
+            try {
+              const list = JSON.parse(localStorage.getItem(storageKey) || "[]");
+              const idx = list.findIndex(o => o.trackingId === trackingId);
+              if (idx !== -1) {
+                list[idx].escrowStatus = "PAID_IN_ESCROW";
+                list[idx].paymentStatus = "PAID_IN_ESCROW";
+                if (data.qrToken) list[idx].qrToken = data.qrToken;
+                if (data.backupCode) list[idx].backupCode = data.backupCode;
+                localStorage.setItem(storageKey, JSON.stringify(list));
+              }
+            } catch (_) {}
+          });
+          if (typeof renderOrdersView === "function") renderOrdersView();
+          if (!silent) showToast("✓ Payment confirmed! Your QR code is ready.");
+        } else if (data.status === "payment_failed") {
+          if (!silent) showToast(data.failureReason || "Payment failed or was declined.");
+        } else if (!silent) {
+          showToast("Payment still processing — checking again shortly...");
+        }
+      } catch (err) {
+        if (!silent) showToast("Could not check status right now.");
+      }
+    };
+
     function openOrdersModal() {
       try {
         if (!currentUser) {
@@ -5327,6 +5362,20 @@
         }
         renderOrdersView();
         openModal("ordersModal");
+        if (ordersPollTimer) clearInterval(ordersPollTimer);
+        ordersPollTimer = setInterval(() => {
+          const modal = document.getElementById("ordersModal");
+          if (!modal || modal.style.display === "none") {
+            clearInterval(ordersPollTimer);
+            ordersPollTimer = null;
+            return;
+          }
+          const key = currentUser ? (currentUser.firebaseUid || currentUser.email) : "guest";
+          const list = JSON.parse(localStorage.getItem(`afribay_orders_${key}`) || "[]");
+          list.filter(o => o.escrowStatus === "PENDING_PAYMENT" || o.escrowStatus === "pending_payment").forEach(o => {
+            window.refreshOrderPaymentStatus(o.trackingId, true);
+          });
+        }, 5000);
       } catch (err) {
         console.error("openOrdersModal error:", err);
       }
