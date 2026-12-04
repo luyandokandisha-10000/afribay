@@ -6076,14 +6076,19 @@
                   } catch (_) {}
                 }
                 if (!confirmed) {
-                  if (!bilaFailReason) {
-                    bilaFailReason = "Payment confirmation timed out. Please check your phone and try again.";
+                  if (bilaFailReason) {
+                    if (submitBtn) {
+                      submitBtn.disabled = false;
+                      submitBtn.textContent = "Try Again";
+                    }
+                    setAuthError("checkoutError", `Bila payment failed: ${bilaFailReason}`);
+                  } else {
+                    if (submitBtn) {
+                      submitBtn.disabled = false;
+                      setCheckoutSubmitLabel(getCurrentCheckoutTotal());
+                    }
+                    setAuthError("checkoutError", "Payment still processing — check My Orders shortly.");
                   }
-                  if (submitBtn) {
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = "Try Again";
-                  }
-                  setAuthError("checkoutError", `Bila payment failed: ${bilaFailReason}`);
                   return;
                 }
               }

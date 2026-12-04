@@ -646,15 +646,22 @@ export async function requestHandler(req, res) {
     const bilaBase = secretKey.startsWith('sk_test_') ? 'https://sandbox.usebila.com/api/v1' : BILA_BASE_URL;
     if (secretKey && order.bilaTransactionId) {
       try {
-        const verifyRes = await fetch(`${bilaBase}/bila/transactions/${encodeURIComponent(order.bilaTransactionId)}`, {
+        let verifyRes = await fetch(`${bilaBase}/bila/collections/${encodeURIComponent(order.bilaTransactionId)}`, {
           method: 'GET',
           headers: { 'x-api-key': secretKey }
         });
+        if (verifyRes.status === 404) {
+          verifyRes = await fetch(`${bilaBase}/bila/transactions/${encodeURIComponent(order.bilaTransactionId)}`, {
+            method: 'GET',
+            headers: { 'x-api-key': secretKey }
+          });
+        }
         const verifyJson = await verifyRes.json().catch(() => ({}));
+        console.log('[Bila Collection Status]', { orderId, collectionId: order.bilaTransactionId, status: verifyRes.status, raw: verifyJson });
         const txData = verifyJson.data || verifyJson;
         const txStatus = String(txData.status || '').toLowerCase();
 
-        if (['completed', 'success', 'succeeded', 'successful', 'paid'].includes(txStatus)) {
+        if (['processed', 'completed', 'success', 'succeeded', 'successful', 'paid'].includes(txStatus)) {
           order.escrowStatus = ESCROW_STATES.PAID_IN_ESCROW;
           order.paymentStatus = 'PAID';
           if (!order.qrToken && !order.qrVerified) {
@@ -713,24 +720,41 @@ export async function requestHandler(req, res) {
     res.setHeader('Content-Type', 'application/json');
     try {
       const event = await readRequestJson(req);
+      const webhookSecret = String(process.env.BILA_WEBHOOK_SECRET || '').trim();
+      const sigHeader = String(req.headers['x-bila-signature'] || req.headers['x-webhook-signature'] || req.headers['x-signature'] || '').trim();
+      if (webhookSecret && sigHeader) {
+        const expectedSig = crypto.createHmac('sha256', webhookSecret).update(JSON.stringify(event)).digest('hex');
+        if (sigHeader !== expectedSig && sigHeader !== `sha256=${expectedSig}`) {
+          res.writeHead(401);
+          res.end(JSON.stringify({ success: false, message: 'Invalid webhook signature' }));
+          return;
+        }
+      }
+
       const payloadData = event.data || event;
       const ref = payloadData.reference || payloadData.txRef || payloadData.orderId || event.reference;
+      const txId = payloadData.id || payloadData.collectionId || payloadData.transactionId || event.id;
+      const eventName = String(event.event || event.type || '').toLowerCase();
       const rawStatus = String(payloadData.status || event.status || '').toLowerCase();
 
-      if (!ref) {
+      if (!ref && !txId) {
         res.writeHead(400);
-        res.end(JSON.stringify({ success: false, message: 'Missing reference in Bila webhook payload' }));
+        res.end(JSON.stringify({ success: false, message: 'Missing reference or collection ID in Bila webhook payload' }));
         return;
       }
 
-      const existing = escrowOrders.get(ref);
+      const existing = (ref && escrowOrders.get(ref))
+        || (txId && Array.from(escrowOrders.values()).find(o => o.bilaTransactionId === txId));
       if (!existing) {
         res.writeHead(200);
-        res.end(JSON.stringify({ received: true, warning: 'Order not found', reference: ref }));
+        res.end(JSON.stringify({ received: true, warning: 'Order not found', reference: ref || txId }));
         return;
       }
 
-      if (['completed', 'success', 'succeeded', 'processed', 'paid'].includes(rawStatus)) {
+      if (
+        ['processed', 'completed', 'success', 'succeeded', 'successful', 'paid'].includes(rawStatus) ||
+        ['payment.completed', 'collection.completed'].includes(eventName)
+      ) {
         existing.escrowStatus = ESCROW_STATES.PAID_IN_ESCROW;
         existing.paymentStatus = 'PAID';
         if (!existing.qrToken && !existing.qrVerified) {
