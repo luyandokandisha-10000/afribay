@@ -546,6 +546,26 @@ export async function requestHandler(req, res) {
   }
   const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
 
+  // Endpoint: Outbound IP Diagnostic (for Bila IP whitelisting)
+  if (url.pathname === '/api/outbound-ip' && req.method === 'GET') {
+    res.setHeader('Content-Type', 'application/json');
+    try {
+      const ipRes = await fetch('https://api.ipify.org?format=json');
+      const ipJson = await ipRes.json().catch(() => ({}));
+      console.log('[Outbound IP]', ipJson);
+      res.writeHead(ipRes.ok ? 200 : 502);
+      res.end(JSON.stringify({
+        success: ipRes.ok,
+        outboundIp: ipJson.ip || null,
+        raw: ipJson
+      }));
+    } catch (err) {
+      res.writeHead(502);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
   // Endpoint: Health & Diagnostic (Bila Production)
   if (url.pathname === '/api/health' && req.method === 'GET') {
     res.setHeader('Content-Type', 'application/json');
