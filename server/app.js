@@ -25,6 +25,7 @@ const corsMiddleware = cors({
     if (
       !origin ||
       ALLOWED_CORS_ORIGINS.includes(origin) ||
+      /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin) ||
       /^http:\/\/localhost(:\d+)?$/.test(origin)
     ) {
       return callback(null, true);
@@ -546,6 +547,8 @@ export async function requestHandler(req, res) {
     res.end();
     return;
   }
+
+  try {
 
   const rawUrl = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
   const rewrittenPath = rawUrl.searchParams.get('__path');
@@ -1868,6 +1871,13 @@ Logistics and vendor review required immediately.
 
   res.writeHead(404, { 'Content-Type': 'application/json' });
   res.end(JSON.stringify({ error: 'Endpoint not found' }));
+  } catch (unhandledErr) {
+    console.error('[Server Unhandled Error]', unhandledErr);
+    if (!res.headersSent) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+    }
+    res.end(JSON.stringify({ success: false, message: unhandledErr.message || 'Internal server error' }));
+  }
 }
 
 const server = http.createServer(requestHandler);
